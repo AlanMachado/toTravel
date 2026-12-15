@@ -305,6 +305,8 @@ const GEN = {rodando: false, passos: [], trip: null, erro: '', ctrl: new AbortCo
 function passo(id, nome, fase) { GEN.passos.push({id, nome, fase, status: 'pendente', nota: ''}); }
 function status(id, s, nota = '') {
   const p = GEN.passos.find(x => x.id === id); if (!p) return;
+  if (s === 'rodando' && !p.t0) p.t0 = Date.now();
+  if (s !== 'rodando' && s !== 'pendente') p.t1 = Date.now();
   p.status = s; p.nota = nota; desenharProgresso();
 }
 async function emLotes(tarefas, n = 3) {
@@ -313,10 +315,17 @@ async function emLotes(tarefas, n = 3) {
   for (let i = 0; i < n; i++) ativos.push(roda());
   await Promise.all(ativos);
 }
-function registrar(T, agente, fase, secoes, st, obs) { T.meta.geracao.push({agente, fase, secoes, status: st, ...(obs ? {observacao: obs.slice(0, 400)} : {})}); }
+const seg = ms => ms >= 60000 ? `${Math.floor(ms / 60000)} min ${Math.round(ms % 60000 / 1000)} s` : `${Math.round(ms / 1000)} s`;
+function registrar(T, agente, fase, secoes, st, obs) {
+  const pid = {orquestrador: fase === 0 ? 'plano' : '', rota: 'rota', hospedagem: 'hosp', custos: 'custos'}[agente] ?? `${agente}-${String(secoes[0]).split(':')[1]}`;
+  const p = GEN.passos.find(x => x.id === pid);
+  const partes = [obs, p && p.nota && p.nota !== obs ? p.nota : '', p && p.t0 ? 'levou ' + seg((p.t1 || Date.now()) - p.t0) : ''].filter(Boolean);
+  if (agente === 'orquestrador' && fase === 3 && GEN.t0) partes.push('geração completa em ' + seg(Date.now() - GEN.t0));
+  T.meta.geracao.push({agente, fase, secoes, status: st, ...(partes.length ? {observacao: partes.join(' · ').slice(0, 400)} : {})});
+}
 
 async function gerar(pedido) {
-  Object.assign(GEN, {rodando: true, passos: [], trip: null, erro: '', ctrl: new AbortController(), pedido, prontas: new Set()});
+  Object.assign(GEN, {rodando: true, passos: [], trip: null, erro: '', ctrl: new AbortController(), pedido, prontas: new Set(), t0: Date.now()});
   const sample = await use('sample');
   WEB = !!(sample && (await sample.limits?.())?.webSearch);
   passo('plano', 'Orquestrador: entender o pedido e escolher destinos e bases', 0);

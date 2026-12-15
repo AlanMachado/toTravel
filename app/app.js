@@ -29,6 +29,8 @@ const dm = s => fdate(s, {day: 'numeric', month: 'short'}).replace('.', '');
 const wd = s => fdate(s, {weekday: 'short'}).replace('.', '');
 const fmt = (n, m, o = {}) => { try { return new Intl.NumberFormat('pt-BR', {style: 'currency', currency: m || 'USD', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0, ...o}).format(n); } catch { return Math.round(n).toLocaleString('pt-BR') + ' ' + E(m); } };
 const money = (n, m) => fmt(n, m);
+const moedaDaViagem = () => V.custos?.moeda || V.hospedagens?.[0]?.opcoes?.[0]?.diaria?.moeda || V.trajeto?.trechos?.[0]?.opcoes?.[0]?.custo?.moeda || 'USD';
+const simbolo = () => { try { return new Intl.NumberFormat('pt-BR', {style: 'currency', currency: moedaDaViagem(), currencyDisplay: 'narrowSymbol'}).formatToParts(0).find(x => x.type === 'currency').value; } catch { return '$'; } };
 const moneyK = (n, m) => fmt(n, m, n >= 1e4 ? {notation: 'compact', maximumFractionDigits: n >= 1e6 ? 2 : 0} : {});
 const dur = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + ' min';
 const fonte = f => f && !f.verificado ? 'estimativa não verificada' : 'verificado';
@@ -75,7 +77,7 @@ function home() {
   const p = V.perfil.datas;
   return `<section class="band"><div class="wrap hero">
     <div><p class="mute">${dm(p.chegada)} a ${dm(p.partida)} de ${ymd(p.partida).getUTCFullYear()}</p><h1>${E(V.meta.titulo)}</h1><p style="font-size:18px">${E(V.meta.subtitulo || '')}</p>
-    ${GEN.rodando && V === GEN.trip ? `<p class="note">Os agentes ainda estão montando esta viagem. <a href="#gerando">Ver progresso</a></p>` : ''}<div class="actions"><a class="btn pri" href="#viagens">Nova viagem</a><a class="btn" href="#viagens">Minhas viagens</a></div><div class="facts"><div><b>${p.dias}</b><span>dias</span></div><div><b>${V.destinos.length}</b><span>bases</span></div><div><b>${V.pontos.length}</b><span>lugares</span></div><div><b>${longas}</b><span>noites longas</span></div></div></div>
+    ${GEN.rodando && V === GEN.trip ? `<p class="note">Os agentes ainda estão montando esta viagem. <a href="#gerando">Ver progresso</a></p>` : ''}<div class="actions"><a class="btn pri" href="#viagens">Nova viagem</a><a class="btn" href="#viagens">Minhas viagens</a><a class="btn" href="#agentes">Agentes</a></div><div class="facts"><div><b>${p.dias}</b><span>dias</span></div><div><b>${V.destinos.length}</b><span>bases</span></div><div><b>${V.pontos.length}</b><span>lugares</span></div><div><b>${longas}</b><span>noites longas</span></div></div></div>
     <div>${map({pts, lines, pad: .3, labels: true})}<p class="mute small">Toque numa cidade para abrir.</p></div>
   </div></section>
   <section class="band" style="padding-top:0"><div class="wrap cards">${V.sessoes.map(card).join('')}</div></section>`;
@@ -94,7 +96,7 @@ function visao() {
     <div><h2>Ritmo</h2><ul class="plain">${P.ritmo.regras.map(r => `<li>${E(r)}</li>`).join('')}</ul>
     <h2 class="sec" style="margin-bottom:8px">O que foi assumido</h2><ul class="plain">${P.premissas.map(r => `<li>${E(r)}</li>`).join('')}</ul></div>
   </div>
-  <div class="wrap sec"><h2>Como foi montado</h2><div class="steps">${fases.map((f, i) => {
+  <div class="wrap sec"><h2>Como foi montado</h2><p><a class="btn" href="#agentes">Ver o histórico dos agentes</a></p><div class="steps">${fases.map((f, i) => {
     const g = V.meta.geracao.filter(x => x.fase === i);
     return `<div class="step"><small>Fase ${i}</small><h3>${f}</h3><p class="mute small">${E(g.map(x => x.agente).filter((x, j, a) => a.indexOf(x) === j).join(', '))}</p></div>`;
   }).join('')}</div></div></section>`;
@@ -143,7 +145,7 @@ function destPois(d, g) {
 }
 function poiItem(p, n) {
   const g = grp(p.categoria);
-  return `<li id="p-${E(p.id)}"><span class="num" style="background:${g.cor}">${n}</span><div class="poi-d"><h3>${E(p.nome)}</h3><span class="mute small">${E(CAT[p.categoria] || p.categoria)} · ${E(p.bairro || '')} · ${dur(p.duracao_min)}${p.preco != null ? ' · ' + (p.preco ? '¥'.repeat(p.preco) : 'grátis') : ''}${p.horario ? ' · ' + E(p.horario) : ''}</span><p>${E(p.por_que)}</p>${p.dica ? `<p class="small"><b>Dica:</b> ${E(p.dica)}</p>` : ''}${p.fonte?.url ? `<p class="small src"><a href="${E(p.fonte.url)}" rel="noopener">Fonte</a></p>` : ''}</div></li>`;
+  return `<li id="p-${E(p.id)}"><span class="num" style="background:${g.cor}">${n}</span><div class="poi-d"><h3>${E(p.nome)}</h3><span class="mute small">${E(CAT[p.categoria] || p.categoria)} · ${E(p.bairro || '')} · ${dur(p.duracao_min)}${p.preco != null ? ' · ' + (p.preco ? simbolo().repeat(p.preco) : 'grátis') : ''}${p.horario ? ' · ' + E(p.horario) : ''}</span><p>${E(p.por_que)}</p>${p.dica ? `<p class="small"><b>Dica:</b> ${E(p.dica)}</p>` : ''}${p.fonte?.url ? `<p class="small src"><a href="${E(p.fonte.url)}" rel="noopener">Fonte</a></p>` : ''}</div></li>`;
 }
 
 function dia(n) {
@@ -188,6 +190,21 @@ function custos() {
   `<section class="band"><div class="wrap"><div class="rows">${its.map(i => `<div class="row"><div><b>${E(i.descricao)}</b><div class="mute small">${E(NM[i.categoria] || i.categoria)}</div></div><div class="trk"><span class="rg lo" style="left:0;width:${i.min / max * 100}%"></span><span class="rg" style="left:${i.min / max * 100}%;width:${(i.max - i.min) / max * 100}%"></span></div><div class="v">${moneyK(i.min, K.moeda)} a ${moneyK(i.max, K.moeda)}</div></div>`).join('')}</div>
   <details class="sec"><summary>Como cada valor foi calculado</summary><ul class="plain">${K.itens.map(i => `<li><b>${E(i.descricao)}:</b> ${E(i.base)}</li>`).join('')}</ul></details>
   <ul class="plain sec">${K.observacoes.map(o => `<li>${E(o)}</li>`).join('')}</ul></div></section>`;
+}
+
+
+const ST_NOME = {ok: 'pronto', parcial: 'parcial', erro: 'falhou', pendente: 'pendente'};
+function nomeAgente(g) {
+  const ref = String(g.secoes[0] || '').split(':')[1], dn = ref && dest[ref]?.nome;
+  return {orquestrador: g.fase === 0 ? 'Orquestrador: entender o pedido, destinos e bases' : 'Orquestrador: montagem final', rota: 'Rota entre as bases', pontos: `Lugares em ${dn || ref}`, roteiro: `Roteiro de ${dn || ref}`, hospedagem: 'Hospedagens', custos: 'Custos', manual: 'Feito à mão'}[g.agente] || g.agente;
+}
+function agentesPag() {
+  const G = V.meta.geracao || [];
+  const fases = ['Fase 0 · entender o pedido', 'Fase 1 · rota e lugares', 'Fase 2 · roteiro', 'Fase 3 · hospedagem, custos e montagem'];
+  return head('Histórico dos agentes', `Gerado em ${new Date(V.meta.gerado_em).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}`, '#1c1b1f',
+    `<p style="margin-top:14px">“${E(V.meta.prompt_original)}”</p>`) +
+  `<section class="band"><div class="wrap">${fases.map((f, i) => { const L = G.filter(g => g.fase === i); return L.length ? `<h2 class="sec" style="font-size:24px">${f}</h2><ol class="prog" style="margin-top:12px">${L.map(g => `<li class="${E(g.status)}"><span class="st"></span><div><b>${E(nomeAgente(g))}</b>${g.observacao ? `<div class="small mute">${E(g.observacao)}</div>` : ''}</div><span class="small mute">${E(ST_NOME[g.status] || g.status)}</span></li>`).join('')}</ol>` : ''; }).join('')}
+  ${G.some(g => g.agente === 'manual' || /à mão/.test(g.observacao || '')) ? '<p class="note">Esta viagem é o exemplo montado à mão: o histórico simula o que cada agente faria.</p>' : ''}</div></section>`;
 }
 
 function notFound() { return `<section class="band"><div class="wrap"><h2>Página não encontrada</h2><p><a href="#">Voltar à capa</a></p></div></section>`; }
@@ -324,6 +341,7 @@ function route() {
   if (V === GEN.trip) setTrip(GEN.trip);
   if (!h) html = home();
   else if (h === 'viagens') { html = viagens(); trail = [[h, 'Minhas viagens']]; after = ligarViagens; }
+  else if (h === 'agentes') { html = agentesPag(); trail = [['visao-geral', sess['visao-geral']?.titulo || 'Por que este roteiro'], [h, 'Agentes']]; }
   else if (h === 'gerando') { html = gerando(); trail = [[h, 'Montando a viagem']]; after = ligarGerando; }
   else if (/^dia-\d+$/.test(h)) { const n = +h.slice(4); html = dia(n); const x = V.dias.find(d => d.numero === n); if (x) { const sid = sessOfDest[x.destino]; trail = [[sid, sess[sid].titulo], [h, `Dia ${n}`]]; } }
   else if (sess[h]) {
