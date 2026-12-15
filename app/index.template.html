@@ -28,7 +28,7 @@ p{margin:.4em 0;max-width:68ch}
 .top a.home{font-weight:900;text-decoration:none;font-size:18px;display:flex;gap:8px;align-items:center;min-height:44px}
 .top .crumb{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden}
 .top .crumb a:not(.home){text-decoration:none;overflow:hidden;text-overflow:ellipsis}.top .crumb a:not(.home):hover{text-decoration:underline}
-.top .back{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
+.top .back{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
 .top .back[hidden]{display:none}
 @media(max-width:600px){.top .crumb a:not(.home),.top .crumb .sep{display:none}}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--acc);flex:none;display:inline-block}
@@ -113,7 +113,7 @@ ul.plain{margin:.4em 0;padding-left:1.2em}ul.plain li{margin:.3em 0}
 </style>
 </head>
 <body>
-<header class="top"><a class="back" id="back" href="#" hidden>← <span id="backl">Voltar</span></a><nav class="crumb" id="crumb" aria-label="Você está em"><a class="home" href="#"><span class="dot"></span><span id="brand">Roteiro</span></a></nav></header>
+<header class="top"><nav class="crumb" id="crumb" aria-label="Você está em"><a class="home" href="#"><span class="dot"></span><span id="brand">Roteiro</span></a></nav><a class="back" id="back" href="#" hidden>← <span id="backl">Voltar</span></a></header>
 <main id="app"><div class="band"><p>Carregando roteiro…</p></div></main>
 <script type="application/json" id="viagem">__VIAGEM__</script>
 <script type="application/json" id="geo">__GEO__</script>
