@@ -1,0 +1,3182 @@
+{
+  "meta": {
+    "id": "japao-2027",
+    "titulo": "Japão em 19 dias",
+    "subtitulo": "Compras, comida e noites longas, com pausas no Fuji, em Nikko e Nagano",
+    "versao_schema": "0.1.0",
+    "idioma": "pt-BR",
+    "prompt_original": "viagem ao japão por 19 dias, chegada planejada para dia 15/11/2027 saida  03/12/2027, principais cidades e locais \ntokyo, nagano, nikko, mt fuji\nos primeiros 2 dias queremos focar em compras de roupas casuais, tenis, oculos, e algumas de luxo, também eletronicos e artigos de anime. apos isso queremos curtir muita culinaria e conhecer os locais e a vida noturna, precisamos de um ritmo ideal que nos permitar estar inteiros para noites mais longas",
+    "gerado_em": "2026-12-15T00:30:00Z",
+    "geracao": [
+      {
+        "agente": "orquestrador",
+        "fase": 0,
+        "secoes": [
+          "perfil",
+          "destinos"
+        ],
+        "status": "ok",
+        "observacao": "Exemplo montado à mão, simulando a saída deste agente."
+      },
+      {
+        "agente": "rota",
+        "fase": 1,
+        "secoes": [
+          "trajeto"
+        ],
+        "status": "ok",
+        "observacao": "Exemplo montado à mão, simulando a saída deste agente."
+      },
+      {
+        "agente": "pontos",
+        "fase": 1,
+        "secoes": [
+          "pontos"
+        ],
+        "status": "ok",
+        "observacao": "Exemplo montado à mão, simulando a saída deste agente."
+      },
+      {
+        "agente": "roteiro",
+        "fase": 2,
+        "secoes": [
+          "dias",
+          "destinos.base"
+        ],
+        "status": "ok",
+        "observacao": "Exemplo montado à mão, simulando a saída deste agente. Ajustou a base de Nagano."
+      },
+      {
+        "agente": "hospedagem",
+        "fase": 3,
+        "secoes": [
+          "hospedagens"
+        ],
+        "status": "ok",
+        "observacao": "Exemplo montado à mão, simulando a saída deste agente."
+      },
+      {
+        "agente": "custos",
+        "fase": 3,
+        "secoes": [
+          "custos"
+        ],
+        "status": "ok",
+        "observacao": "Exemplo montado à mão, simulando a saída deste agente."
+      },
+      {
+        "agente": "orquestrador",
+        "fase": 3,
+        "secoes": [
+          "sessoes"
+        ],
+        "status": "ok",
+        "observacao": "Montagem final."
+      }
+    ]
+  },
+  "perfil": {
+    "datas": {
+      "chegada": "2027-11-15",
+      "partida": "2027-12-03",
+      "dias": 19,
+      "noites": 18
+    },
+    "viajantes": {
+      "adultos": 2,
+      "observacao": "Assumido pelo 'queremos' do prompt."
+    },
+    "objetivos": [
+      {
+        "id": "compras-casual",
+        "descricao": "Roupas casuais, tênis e óculos",
+        "peso": 3,
+        "categorias": [
+          "compras_casual",
+          "tenis",
+          "oculos"
+        ],
+        "quando": "primeiros 2 dias"
+      },
+      {
+        "id": "compras-luxo",
+        "descricao": "Algumas compras de luxo",
+        "peso": 2,
+        "categorias": [
+          "compras_luxo"
+        ],
+        "quando": "primeiros 2 dias"
+      },
+      {
+        "id": "eletronicos-anime",
+        "descricao": "Eletrônicos e artigos de anime",
+        "peso": 3,
+        "categorias": [
+          "eletronicos",
+          "anime"
+        ],
+        "quando": "primeiros 2 dias"
+      },
+      {
+        "id": "culinaria",
+        "descricao": "Curtir muita culinária",
+        "peso": 3,
+        "categorias": [
+          "gastronomia",
+          "mercado",
+          "bar"
+        ]
+      },
+      {
+        "id": "locais",
+        "descricao": "Conhecer os locais e a vida local",
+        "peso": 3,
+        "categorias": [
+          "templo_santuario",
+          "cultura",
+          "bairro",
+          "natureza",
+          "mirante",
+          "onsen"
+        ]
+      },
+      {
+        "id": "vida-noturna",
+        "descricao": "Vida noturna",
+        "peso": 3,
+        "categorias": [
+          "vida_noturna",
+          "bar"
+        ]
+      }
+    ],
+    "ritmo": {
+      "tipo": "equilibrado",
+      "regras": [
+        "Depois de uma noite longa, o dia seguinte começa às 11h ou mais tarde.",
+        "No máximo duas noites longas seguidas; a terceira noite é calma.",
+        "Dias de deslocamento entre cidades não terminam em noite longa.",
+        "Noites longas concentradas em Tóquio, onde transporte e opções vão até tarde.",
+        "Fora de Tóquio, noites em ryokan e onsen servem de recuperação."
+      ]
+    },
+    "orcamento": {
+      "nivel": "medio"
+    },
+    "premissas": [
+      "Dois adultos viajando juntos.",
+      "Voos ainda não definidos: chegada à tarde em Haneda ou Narita, saída à tarde em 03/12.",
+      "Os 'primeiros 2 dias' de compras são 16 e 17/11; o dia 15 é só chegada.",
+      "Orçamento médio, com hospedagens confortáveis e uma ou outra experiência especial.",
+      "Mt Fuji interpretado como a região dos Cinco Lagos, com base em Kawaguchiko.",
+      "Tóquio aparece duas vezes: no início (compras) e no fim (comida e noite), para não carregar compras pelas outras cidades e terminar perto do aeroporto."
+    ]
+  },
+  "destinos": [
+    {
+      "id": "tokyo-shinjuku",
+      "nome": "Tóquio (parte 1)",
+      "tipo": "cidade",
+      "pais": "Japão",
+      "coordenadas": {
+        "lat": 35.6896,
+        "lng": 139.7006
+      },
+      "periodo": {
+        "inicio": "2027-11-15",
+        "fim": "2027-11-22"
+      },
+      "noites": 7,
+      "motivo": "Concentra todos os objetivos de compras (Harajuku, Ginza, Akihabara) e começa a parte de comida e vida noturna.",
+      "objetivos": [
+        "compras-casual",
+        "compras-luxo",
+        "eletronicos-anime",
+        "culinaria",
+        "vida-noturna"
+      ],
+      "base": {
+        "nome": "Shinjuku",
+        "coordenadas": {
+          "lat": 35.6896,
+          "lng": 139.7006
+        },
+        "status": "confirmada",
+        "motivo": "Ginza seria a base ideal só para luxo, mas Shinjuku liga Harajuku (4 min), Akihabara (linha Chuo, 15 min) e Ginza (Marunouchi, 17 min), tem Golden Gai e Omoide Yokocho a pé e é de onde saem trens para Nikko e Fuji. Voltar a pé depois de noites longas pesa mais que ficar perto das lojas.",
+        "alternativas": [
+          {
+            "nome": "Ginza",
+            "quando_escolher": "Se o foco fosse compras de luxo e noites mais calmas."
+          },
+          {
+            "nome": "Ueno/Asakusa",
+            "quando_escolher": "Se o orçamento de hospedagem precisar cair."
+          }
+        ]
+      },
+      "clima": "Outono ameno, 8 a 17 °C, dias secos.",
+      "sazonal": [
+        "Folhagem de outono começa nos parques (Meiji Jingu, Shinjuku Gyoen) no fim de novembro.",
+        "Iluminações de Natal começam em meados de novembro."
+      ],
+      "cor": "#E4572E",
+      "imagem_query": "Shinjuku night neon"
+    },
+    {
+      "id": "nikko",
+      "nome": "Nikko",
+      "tipo": "cidade",
+      "pais": "Japão",
+      "coordenadas": {
+        "lat": 36.75,
+        "lng": 139.6
+      },
+      "periodo": {
+        "inicio": "2027-11-22",
+        "fim": "2027-11-24"
+      },
+      "noites": 2,
+      "motivo": "Templos e santuários Patrimônio da Humanidade, natureza (cachoeira Kegon, lago Chuzenji) e primeira pausa de recuperação em onsen.",
+      "objetivos": [
+        "locais",
+        "culinaria"
+      ],
+      "base": {
+        "nome": "Centro de Nikko (perto da estação Tobu-Nikko)",
+        "coordenadas": {
+          "lat": 36.748,
+          "lng": 139.6197
+        },
+        "status": "confirmada",
+        "motivo": "Fica a 10 min de ônibus do Toshogu e é o ponto de saída do ônibus para o lago Chuzenji, o que facilita os dois dias.",
+        "alternativas": [
+          {
+            "nome": "Kinugawa Onsen",
+            "quando_escolher": "Se o onsen for prioridade sobre o tempo nos templos (30 min de trem)."
+          }
+        ]
+      },
+      "clima": "Frio, 1 a 10 °C; pode haver geada no lago Chuzenji.",
+      "sazonal": [
+        "A folhagem já terá passado nas partes altas; na cidade, últimas cores no início do período.",
+        "23/11 é feriado (Dia do Trabalho): mais movimento."
+      ],
+      "cor": "#7A5195",
+      "imagem_query": "Nikko Toshogu shrine"
+    },
+    {
+      "id": "nagano",
+      "nome": "Nagano",
+      "tipo": "regiao",
+      "pais": "Japão",
+      "coordenadas": {
+        "lat": 36.6431,
+        "lng": 138.1889
+      },
+      "periodo": {
+        "inicio": "2027-11-24",
+        "fim": "2027-11-27"
+      },
+      "noites": 3,
+      "motivo": "Zenko-ji, macacos das neves de Jigokudani, vilas de onsen (Shibu) e Obuse: vida local fora das grandes cidades, com soba e saquê.",
+      "objetivos": [
+        "locais",
+        "culinaria"
+      ],
+      "base": {
+        "nome": "Estação de Nagano",
+        "coordenadas": {
+          "lat": 36.6431,
+          "lng": 138.1889
+        },
+        "status": "ajustada",
+        "motivo": "A fase 0 propôs Yudanaka, perto dos macacos, mas o roteiro mostrou que Zenko-ji e Obuse ficam do lado de Nagano. A estação é o meio-termo: 2 noites lá e 1 noite em ryokan em Shibu Onsen.",
+        "alternativas": [
+          {
+            "nome": "Yudanaka / Shibu Onsen (3 noites)",
+            "quando_escolher": "Se a experiência de ryokan importar mais que a cidade."
+          }
+        ]
+      },
+      "clima": "Frio, -1 a 9 °C; primeiras neves possíveis em Jigokudani.",
+      "sazonal": [
+        "Fim de novembro costuma ter as primeiras neves nas montanhas."
+      ],
+      "cor": "#2E86AB",
+      "imagem_query": "Jigokudani snow monkeys"
+    },
+    {
+      "id": "kawaguchiko",
+      "nome": "Monte Fuji (Kawaguchiko)",
+      "tipo": "regiao",
+      "pais": "Japão",
+      "coordenadas": {
+        "lat": 35.4986,
+        "lng": 138.7688
+      },
+      "periodo": {
+        "inicio": "2027-11-27",
+        "fim": "2027-11-29"
+      },
+      "noites": 2,
+      "motivo": "Melhor acesso às vistas clássicas do Fuji (Chureito, lago Kawaguchi) e ryokan com vista; segunda pausa antes das noites finais em Tóquio.",
+      "objetivos": [
+        "locais",
+        "culinaria"
+      ],
+      "base": {
+        "nome": "Margem do lago Kawaguchi",
+        "coordenadas": {
+          "lat": 35.51,
+          "lng": 138.76
+        },
+        "status": "confirmada",
+        "motivo": "Hospedagens com vista do Fuji, ônibus turístico para todos os mirantes e conexão direta com Tóquio.",
+        "alternativas": [
+          {
+            "nome": "Fujiyoshida",
+            "quando_escolher": "Mais barato e perto do Chureito, mas com menos vista do quarto."
+          }
+        ]
+      },
+      "clima": "Frio e seco, 0 a 12 °C; manhãs limpas são as melhores para ver o Fuji.",
+      "sazonal": [
+        "Novembro tem alta chance de céu limpo.",
+        "Corredor de bordos do lago Kawaguchi pode estar no fim."
+      ],
+      "cor": "#3BB273",
+      "imagem_query": "Chureito pagoda Mount Fuji autumn"
+    },
+    {
+      "id": "tokyo-shibuya",
+      "nome": "Tóquio (parte 2)",
+      "tipo": "cidade",
+      "pais": "Japão",
+      "coordenadas": {
+        "lat": 35.658,
+        "lng": 139.7016
+      },
+      "periodo": {
+        "inicio": "2027-11-29",
+        "fim": "2027-12-03"
+      },
+      "noites": 4,
+      "motivo": "Fechar a viagem com bairros de vida local (Koenji, Yanaka, Kichijoji), as noites mais longas e compras de última hora.",
+      "objetivos": [
+        "culinaria",
+        "vida-noturna",
+        "locais"
+      ],
+      "base": {
+        "nome": "Shibuya",
+        "coordenadas": {
+          "lat": 35.658,
+          "lng": 139.7016
+        },
+        "status": "confirmada",
+        "motivo": "Troca de bairro para variar: Shibuya tem clubes, Nonbei Yokocho e Ebisu ao lado, ônibus direto de Kawaguchiko e trem expresso para Haneda e Narita no dia da saída.",
+        "alternativas": [
+          {
+            "nome": "Shinjuku de novo",
+            "quando_escolher": "Se preferirem não trocar de hotel e já conhecerem a região."
+          }
+        ]
+      },
+      "clima": "Início de dezembro, 5 a 14 °C.",
+      "sazonal": [
+        "Iluminações de inverno (Ao no Dokutsu em Shibuya, Roppongi, Marunouchi).",
+        "Folhagem dos ginkgos no auge no início de dezembro."
+      ],
+      "cor": "#F18F01",
+      "imagem_query": "Shibuya crossing night"
+    }
+  ],
+  "trajeto": {
+    "resumo": "Tóquio → Nikko → Nagano → (Tóquio) → Kawaguchiko → Tóquio. O sentido horário evita voltar a Tóquio entre Nikko e Nagano, usando a conexão em Omiya.",
+    "passes": [
+      {
+        "nome": "JR Pass nacional 7 dias",
+        "custo": {
+          "valor": 50000,
+          "moeda": "JPY",
+          "por": "pessoa"
+        },
+        "recomendado": false,
+        "motivo": "Os trechos somam cerca de 30 a 40 mil ienes por pessoa e se espalham por 14 dias; parte deles nem é JR (Tobu, Fujikyu)."
+      },
+      {
+        "nome": "Nikko Pass World Heritage Area (Tobu)",
+        "custo": {
+          "valor": 2120,
+          "moeda": "JPY",
+          "por": "pessoa"
+        },
+        "recomendado": true,
+        "motivo": "Cobre trem de Asakusa a Nikko (sem a taxa expressa) e ônibus locais até os santuários."
+      }
+    ],
+    "trechos": [
+      {
+        "id": "t-chegada",
+        "de": "aeroporto:HND",
+        "para": "tokyo-shinjuku",
+        "data": "2027-11-15",
+        "opcoes": [
+          {
+            "meio": "onibus",
+            "servico": "Airport Limousine Bus até hotéis de Shinjuku",
+            "duracao_min": 50,
+            "custo": {
+              "valor": 1400,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": true,
+            "observacao": "Deixa na porta de vários hotéis, bom com malas.",
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          },
+          {
+            "meio": "trem",
+            "servico": "Keikyu + JR Yamanote",
+            "duracao_min": 45,
+            "custo": {
+              "valor": 650,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": false,
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          },
+          {
+            "meio": "trem",
+            "servico": "Narita Express (se chegar em Narita)",
+            "duracao_min": 80,
+            "custo": {
+              "valor": 3250,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": false,
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "t-nikko",
+        "de": "tokyo-shinjuku",
+        "para": "nikko",
+        "data": "2027-11-22",
+        "opcoes": [
+          {
+            "meio": "trem",
+            "servico": "Tobu Spacia X, Asakusa → Tobu-Nikko",
+            "duracao_min": 115,
+            "custo": {
+              "valor": 3900,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": true,
+            "observacao": "Inclui ~25 min de metrô de Shinjuku a Asakusa.",
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          },
+          {
+            "meio": "trem",
+            "servico": "JR/Tobu Nikko direto de Shinjuku",
+            "duracao_min": 120,
+            "custo": {
+              "valor": 4000,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": false,
+            "observacao": "Poucos horários por dia.",
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "t-nagano",
+        "de": "nikko",
+        "para": "nagano",
+        "data": "2027-11-24",
+        "opcoes": [
+          {
+            "meio": "shinkansen",
+            "servico": "JR Nikko → Utsunomiya → Tohoku Shinkansen → Omiya → Hokuriku Shinkansen",
+            "duracao_min": 170,
+            "custo": {
+              "valor": 11800,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": true,
+            "observacao": "Duas conexões, sem precisar passar por Tóquio.",
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "t-fuji",
+        "de": "nagano",
+        "para": "kawaguchiko",
+        "data": "2027-11-27",
+        "opcoes": [
+          {
+            "meio": "shinkansen",
+            "servico": "Hokuriku Shinkansen até Tóquio + Fuji Excursion (Shinjuku)",
+            "duracao_min": 250,
+            "custo": {
+              "valor": 12400,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": true,
+            "observacao": "Possível deixar parte da bagagem em Tóquio com takkyubin.",
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          },
+          {
+            "meio": "trem",
+            "servico": "Shinano + Azusa via Matsumoto e Otsuki",
+            "duracao_min": 270,
+            "custo": {
+              "valor": 9500,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": false,
+            "observacao": "Mais barato e com paisagem, mas com mais trocas.",
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "t-shibuya",
+        "de": "kawaguchiko",
+        "para": "tokyo-shibuya",
+        "data": "2027-11-29",
+        "opcoes": [
+          {
+            "meio": "onibus",
+            "servico": "Ônibus expresso Kawaguchiko → Shibuya Mark City",
+            "duracao_min": 135,
+            "custo": {
+              "valor": 2200,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": true,
+            "observacao": "Reservar com antecedência; deixa ao lado da base.",
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          },
+          {
+            "meio": "trem",
+            "servico": "Fuji Excursion até Shinjuku",
+            "duracao_min": 115,
+            "custo": {
+              "valor": 4130,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": false,
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "t-saida",
+        "de": "tokyo-shibuya",
+        "para": "aeroporto:HND",
+        "data": "2027-12-03",
+        "opcoes": [
+          {
+            "meio": "onibus",
+            "servico": "Airport Limousine Bus de Shibuya",
+            "duracao_min": 50,
+            "custo": {
+              "valor": 1400,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": true,
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          },
+          {
+            "meio": "trem",
+            "servico": "Narita Express (se sair por Narita)",
+            "duracao_min": 75,
+            "custo": {
+              "valor": 3250,
+              "moeda": "JPY",
+              "por": "pessoa"
+            },
+            "recomendada": false,
+            "fonte": {
+              "tipo": "modelo",
+              "verificado": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "pontos": [
+    {
+      "id": "omoide-yokocho",
+      "destino": "tokyo-shinjuku",
+      "nome": "Omoide Yokocho",
+      "nome_local": "思い出横丁",
+      "categoria": "bar",
+      "objetivos": [
+        "culinaria",
+        "vida-noturna"
+      ],
+      "bairro": "Shinjuku",
+      "coordenadas": {
+        "lat": 35.693,
+        "lng": 139.6993
+      },
+      "duracao_min": 90,
+      "preco": 2,
+      "por_que": "Vielas de yakitori e cerveja ao lado da estação: jantar leve no dia da chegada.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "takeshita",
+      "destino": "tokyo-shinjuku",
+      "nome": "Takeshita-dori",
+      "categoria": "compras_casual",
+      "objetivos": [
+        "compras-casual"
+      ],
+      "bairro": "Harajuku",
+      "coordenadas": {
+        "lat": 35.6716,
+        "lng": 139.7031
+      },
+      "duracao_min": 60,
+      "preco": 1,
+      "por_que": "Moda jovem e acessórios baratos.",
+      "dica": "Vá cedo, antes das 11h, para fugir da multidão.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "cat-street",
+      "destino": "tokyo-shinjuku",
+      "nome": "Cat Street",
+      "categoria": "compras_casual",
+      "objetivos": [
+        "compras-casual"
+      ],
+      "bairro": "Harajuku/Shibuya",
+      "coordenadas": {
+        "lat": 35.668,
+        "lng": 139.7055
+      },
+      "duracao_min": 120,
+      "preco": 2,
+      "por_que": "Lojas de streetwear, marcas japonesas (Beams, United Arrows) e lojas conceito.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "atmos-harajuku",
+      "destino": "tokyo-shinjuku",
+      "nome": "Lojas de tênis de Harajuku (atmos, Kicks Lab, Billy's)",
+      "categoria": "tenis",
+      "objetivos": [
+        "compras-casual"
+      ],
+      "bairro": "Harajuku",
+      "coordenadas": {
+        "lat": 35.6696,
+        "lng": 139.7058
+      },
+      "duracao_min": 90,
+      "preco": 3,
+      "por_que": "Concentração de lojas de tênis com modelos exclusivos do Japão.",
+      "dica": "Leve o passaporte para compras tax-free acima de 5.000 ienes.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "oculos-omotesando",
+      "destino": "tokyo-shinjuku",
+      "nome": "Óticas de Omotesando (999.9, JINS)",
+      "categoria": "oculos",
+      "objetivos": [
+        "compras-casual"
+      ],
+      "bairro": "Omotesando",
+      "coordenadas": {
+        "lat": 35.6655,
+        "lng": 139.7122
+      },
+      "duracao_min": 60,
+      "preco": 2,
+      "por_que": "999.9 para armações japonesas premium; JINS faz lentes com grau em cerca de 30 minutos.",
+      "dica": "Leve a receita com grau atual.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "omotesando-hills",
+      "destino": "tokyo-shinjuku",
+      "nome": "Omotesando e Omotesando Hills",
+      "categoria": "compras_luxo",
+      "objetivos": [
+        "compras-luxo"
+      ],
+      "bairro": "Omotesando",
+      "coordenadas": {
+        "lat": 35.6673,
+        "lng": 139.7087
+      },
+      "duracao_min": 90,
+      "preco": 4,
+      "por_que": "Avenida das maisons de luxo com arquitetura assinada (Prada, Dior, Tod's).",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "shibuya-nonbei",
+      "destino": "tokyo-shinjuku",
+      "nome": "Nonbei Yokocho",
+      "categoria": "bar",
+      "objetivos": [
+        "vida-noturna",
+        "culinaria"
+      ],
+      "bairro": "Shibuya",
+      "coordenadas": {
+        "lat": 35.6593,
+        "lng": 139.7027
+      },
+      "duracao_min": 90,
+      "preco": 2,
+      "por_que": "Ruela de bares minúsculos para fechar o dia de compras sem ir longe.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "ginza-six",
+      "destino": "tokyo-shinjuku",
+      "nome": "Ginza Six",
+      "categoria": "compras_luxo",
+      "objetivos": [
+        "compras-luxo"
+      ],
+      "bairro": "Ginza",
+      "coordenadas": {
+        "lat": 35.6697,
+        "lng": 139.764
+      },
+      "duracao_min": 120,
+      "preco": 4,
+      "por_que": "Shopping de luxo com marcas internacionais e japonesas, e terraço no topo.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "dsm-ginza",
+      "destino": "tokyo-shinjuku",
+      "nome": "Dover Street Market Ginza",
+      "categoria": "compras_luxo",
+      "objetivos": [
+        "compras-luxo",
+        "compras-casual"
+      ],
+      "bairro": "Ginza",
+      "coordenadas": {
+        "lat": 35.6716,
+        "lng": 139.768
+      },
+      "duracao_min": 60,
+      "preco": 4,
+      "por_que": "Comme des Garçons e marcas de vanguarda num só prédio.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "uniqlo-ginza",
+      "destino": "tokyo-shinjuku",
+      "nome": "Uniqlo Ginza (loja-conceito)",
+      "categoria": "compras_casual",
+      "objetivos": [
+        "compras-casual"
+      ],
+      "bairro": "Ginza",
+      "coordenadas": {
+        "lat": 35.6702,
+        "lng": 139.7638
+      },
+      "duracao_min": 45,
+      "preco": 1,
+      "por_que": "12 andares, com coleções e colaborações que não chegam ao Brasil.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "yodobashi-akiba",
+      "destino": "tokyo-shinjuku",
+      "nome": "Yodobashi Akiba",
+      "categoria": "eletronicos",
+      "objetivos": [
+        "eletronicos-anime"
+      ],
+      "bairro": "Akihabara",
+      "coordenadas": {
+        "lat": 35.699,
+        "lng": 139.7745
+      },
+      "duracao_min": 90,
+      "preco": 2,
+      "por_que": "Maior loja de eletrônicos da região, com tax-free e preços competitivos.",
+      "dica": "Confira voltagem e tomada antes de comprar.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "radio-kaikan",
+      "destino": "tokyo-shinjuku",
+      "nome": "Akihabara Radio Kaikan",
+      "categoria": "anime",
+      "objetivos": [
+        "eletronicos-anime"
+      ],
+      "bairro": "Akihabara",
+      "coordenadas": {
+        "lat": 35.6982,
+        "lng": 139.7716
+      },
+      "duracao_min": 60,
+      "preco": 2,
+      "por_que": "Andares de figures, cartas e colecionáveis.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "mandarake-akiba",
+      "destino": "tokyo-shinjuku",
+      "nome": "Mandarake Complex",
+      "categoria": "anime",
+      "objetivos": [
+        "eletronicos-anime"
+      ],
+      "bairro": "Akihabara",
+      "coordenadas": {
+        "lat": 35.7006,
+        "lng": 139.7712
+      },
+      "duracao_min": 60,
+      "preco": 2,
+      "por_que": "Itens usados e raros de anime e mangá.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "tsukiji",
+      "destino": "tokyo-shinjuku",
+      "nome": "Mercado Externo de Tsukiji",
+      "categoria": "mercado",
+      "objetivos": [
+        "culinaria"
+      ],
+      "bairro": "Tsukiji",
+      "coordenadas": {
+        "lat": 35.6654,
+        "lng": 139.7707
+      },
+      "horario": "7h–14h",
+      "duracao_min": 120,
+      "preco": 2,
+      "por_que": "Café da manhã de frutos do mar, tamagoyaki e petiscos de barraca.",
+      "dica": "Muitas barracas fecham por volta das 14h.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "sensoji",
+      "destino": "tokyo-shinjuku",
+      "nome": "Senso-ji",
+      "nome_local": "浅草寺",
+      "categoria": "templo_santuario",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Asakusa",
+      "coordenadas": {
+        "lat": 35.7148,
+        "lng": 139.7967
+      },
+      "duracao_min": 90,
+      "preco": 0,
+      "por_que": "Templo mais antigo de Tóquio e a rua Nakamise de petiscos.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "ameyoko",
+      "destino": "tokyo-shinjuku",
+      "nome": "Ameya-Yokocho",
+      "categoria": "mercado",
+      "objetivos": [
+        "culinaria",
+        "locais"
+      ],
+      "bairro": "Ueno",
+      "coordenadas": {
+        "lat": 35.7101,
+        "lng": 139.7745
+      },
+      "duracao_min": 60,
+      "preco": 1,
+      "por_que": "Mercado de rua barulhento, bom para comer em pé.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "golden-gai",
+      "destino": "tokyo-shinjuku",
+      "nome": "Golden Gai",
+      "categoria": "vida_noturna",
+      "objetivos": [
+        "vida-noturna"
+      ],
+      "bairro": "Shinjuku",
+      "coordenadas": {
+        "lat": 35.694,
+        "lng": 139.7046
+      },
+      "duracao_min": 180,
+      "preco": 3,
+      "por_que": "Cerca de 200 bares de 6 a 10 lugares, cada um com um tema.",
+      "dica": "Alguns cobram taxa de entrada (500 a 1.000 ienes); procure os que aceitam turistas na porta.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "shimokita",
+      "destino": "tokyo-shinjuku",
+      "nome": "Shimokitazawa",
+      "categoria": "bairro",
+      "objetivos": [
+        "locais",
+        "compras-casual"
+      ],
+      "bairro": "Setagaya",
+      "coordenadas": {
+        "lat": 35.6614,
+        "lng": 139.668
+      },
+      "duracao_min": 180,
+      "preco": 2,
+      "por_que": "Brechós, cafés e lojas de discos: vida local e compras casuais sem pressa.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "nakameguro",
+      "destino": "tokyo-shinjuku",
+      "nome": "Nakameguro",
+      "categoria": "bairro",
+      "objetivos": [
+        "locais",
+        "culinaria"
+      ],
+      "bairro": "Meguro",
+      "coordenadas": {
+        "lat": 35.644,
+        "lng": 139.699
+      },
+      "duracao_min": 120,
+      "preco": 2,
+      "por_que": "Canal arborizado com cafés e bares pequenos.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "ebisu-yokocho",
+      "destino": "tokyo-shinjuku",
+      "nome": "Ebisu Yokocho",
+      "categoria": "bar",
+      "objetivos": [
+        "culinaria",
+        "vida-noturna"
+      ],
+      "bairro": "Ebisu",
+      "coordenadas": {
+        "lat": 35.6467,
+        "lng": 139.7106
+      },
+      "duracao_min": 120,
+      "preco": 2,
+      "por_que": "Galeria de balcões de comida e bebida, animada desde cedo.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "teamlab",
+      "destino": "tokyo-shinjuku",
+      "nome": "teamLab Planets",
+      "categoria": "experiencia",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Toyosu",
+      "coordenadas": {
+        "lat": 35.6491,
+        "lng": 139.7898
+      },
+      "duracao_min": 120,
+      "preco": 3,
+      "por_que": "Arte digital imersiva, boa atividade de dia.",
+      "dica": "Compre com horário marcado.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "shibuya-sky",
+      "destino": "tokyo-shinjuku",
+      "nome": "Shibuya Sky",
+      "categoria": "mirante",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Shibuya",
+      "coordenadas": {
+        "lat": 35.6585,
+        "lng": 139.702
+      },
+      "duracao_min": 75,
+      "preco": 2,
+      "por_que": "Vista 360° de Tóquio; ao pôr do sol dá para ver o Fuji em dias limpos.",
+      "dica": "Reserve o horário do pôr do sol com antecedência.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "roppongi",
+      "destino": "tokyo-shinjuku",
+      "nome": "Roppongi",
+      "categoria": "vida_noturna",
+      "objetivos": [
+        "vida-noturna"
+      ],
+      "bairro": "Roppongi",
+      "coordenadas": {
+        "lat": 35.6628,
+        "lng": 139.7314
+      },
+      "duracao_min": 240,
+      "preco": 3,
+      "por_que": "Bares e clubes que vão até de manhã.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "isetan-depachika",
+      "destino": "tokyo-shinjuku",
+      "nome": "Depachika do Isetan Shinjuku",
+      "categoria": "gastronomia",
+      "objetivos": [
+        "culinaria"
+      ],
+      "bairro": "Shinjuku",
+      "coordenadas": {
+        "lat": 35.6916,
+        "lng": 139.7046
+      },
+      "duracao_min": 75,
+      "preco": 2,
+      "por_que": "Andar de comida do magazine: doces, bentôs e petiscos de alto nível.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "kagurazaka",
+      "destino": "tokyo-shinjuku",
+      "nome": "Kagurazaka",
+      "categoria": "bairro",
+      "objetivos": [
+        "culinaria",
+        "locais"
+      ],
+      "bairro": "Shinjuku",
+      "coordenadas": {
+        "lat": 35.7016,
+        "lng": 139.7405
+      },
+      "duracao_min": 150,
+      "preco": 3,
+      "por_que": "Ladeiras com izakayas e restaurantes tradicionais, noite calma.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "fuunji",
+      "destino": "tokyo-shinjuku",
+      "nome": "Fuunji (tsukemen)",
+      "categoria": "gastronomia",
+      "objetivos": [
+        "culinaria"
+      ],
+      "bairro": "Shinjuku",
+      "coordenadas": {
+        "lat": 35.6875,
+        "lng": 139.6965
+      },
+      "duracao_min": 45,
+      "preco": 1,
+      "por_que": "Tsukemen famoso perto da base.",
+      "dica": "Fila de 20 a 40 minutos.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "toshogu",
+      "destino": "nikko",
+      "nome": "Nikko Toshogu",
+      "nome_local": "日光東照宮",
+      "categoria": "templo_santuario",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Sannai",
+      "coordenadas": {
+        "lat": 36.758,
+        "lng": 139.5989
+      },
+      "horario": "9h–16h",
+      "duracao_min": 120,
+      "preco": 1,
+      "por_que": "Santuário ornamentado do xogum Tokugawa Ieyasu.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "shinkyo",
+      "destino": "nikko",
+      "nome": "Ponte Shinkyo",
+      "categoria": "cultura",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Sannai",
+      "coordenadas": {
+        "lat": 36.7536,
+        "lng": 139.6036
+      },
+      "duracao_min": 20,
+      "preco": 1,
+      "por_que": "Ponte laqueada de vermelho na entrada da área sagrada.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "kanmangafuchi",
+      "destino": "nikko",
+      "nome": "Kanmangafuchi",
+      "categoria": "natureza",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Nikko",
+      "coordenadas": {
+        "lat": 36.7468,
+        "lng": 139.5904
+      },
+      "duracao_min": 45,
+      "preco": 0,
+      "por_que": "Trilha curta à beira do rio com fileira de estátuas Jizo.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "kegon",
+      "destino": "nikko",
+      "nome": "Cachoeira Kegon",
+      "categoria": "natureza",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Okunikko",
+      "coordenadas": {
+        "lat": 36.7383,
+        "lng": 139.5016
+      },
+      "duracao_min": 60,
+      "preco": 1,
+      "por_que": "Queda de 97 m, uma das três mais famosas do Japão.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "chuzenji",
+      "destino": "nikko",
+      "nome": "Lago Chuzenji",
+      "categoria": "natureza",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Okunikko",
+      "coordenadas": {
+        "lat": 36.74,
+        "lng": 139.48
+      },
+      "duracao_min": 90,
+      "preco": 0,
+      "por_que": "Lago vulcânico aos pés do monte Nantai.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "akechidaira",
+      "destino": "nikko",
+      "nome": "Mirante Akechidaira",
+      "categoria": "mirante",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Irohazaka",
+      "coordenadas": {
+        "lat": 36.733,
+        "lng": 139.514
+      },
+      "duracao_min": 45,
+      "preco": 1,
+      "por_que": "Teleférico com vista da cachoeira e do lago juntos.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "yuba-nikko",
+      "destino": "nikko",
+      "nome": "Almoço de yuba",
+      "categoria": "gastronomia",
+      "objetivos": [
+        "culinaria"
+      ],
+      "bairro": "Nikko",
+      "coordenadas": {
+        "lat": 36.7495,
+        "lng": 139.61
+      },
+      "duracao_min": 60,
+      "preco": 2,
+      "por_que": "Yuba (película de leite de soja) é a especialidade local.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "zenkoji",
+      "destino": "nagano",
+      "nome": "Zenko-ji",
+      "nome_local": "善光寺",
+      "categoria": "templo_santuario",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Motozenmachi",
+      "coordenadas": {
+        "lat": 36.6614,
+        "lng": 138.1878
+      },
+      "duracao_min": 120,
+      "preco": 1,
+      "por_que": "Templo budista do século 7; o corredor escuro do Okaidan é a experiência marcante.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "gondo",
+      "destino": "nagano",
+      "nome": "Rua Gondo e bares de saquê",
+      "categoria": "bar",
+      "objetivos": [
+        "culinaria",
+        "vida-noturna"
+      ],
+      "bairro": "Gondo",
+      "coordenadas": {
+        "lat": 36.6519,
+        "lng": 138.1871
+      },
+      "duracao_min": 120,
+      "preco": 2,
+      "por_que": "Galeria coberta com izakayas frequentados por locais.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "jigokudani",
+      "destino": "nagano",
+      "nome": "Parque dos Macacos de Jigokudani",
+      "categoria": "natureza",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Yamanouchi",
+      "coordenadas": {
+        "lat": 36.7327,
+        "lng": 138.4621
+      },
+      "horario": "9h–16h",
+      "duracao_min": 150,
+      "preco": 1,
+      "por_que": "Macacos-japoneses nas fontes termais; trilha de 1,6 km pela floresta.",
+      "dica": "Vá com calçado de trilha; pode haver lama ou neve.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "shibu-onsen",
+      "destino": "nagano",
+      "nome": "Shibu Onsen",
+      "categoria": "onsen",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Yamanouchi",
+      "coordenadas": {
+        "lat": 36.73,
+        "lng": 138.431
+      },
+      "duracao_min": 150,
+      "preco": 2,
+      "por_que": "Vila de ruas estreitas com nove banhos públicos para hóspedes.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "obuse",
+      "destino": "nagano",
+      "nome": "Obuse",
+      "categoria": "cultura",
+      "objetivos": [
+        "locais",
+        "culinaria"
+      ],
+      "bairro": "Obuse",
+      "coordenadas": {
+        "lat": 36.6969,
+        "lng": 138.315
+      },
+      "duracao_min": 240,
+      "preco": 2,
+      "por_que": "Cidadezinha de castanhas, museu Hokusai e cervejarias de saquê.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "soba-nagano",
+      "destino": "nagano",
+      "nome": "Soba de Shinshu",
+      "categoria": "gastronomia",
+      "objetivos": [
+        "culinaria"
+      ],
+      "bairro": "Nagano",
+      "coordenadas": {
+        "lat": 36.656,
+        "lng": 138.188
+      },
+      "duracao_min": 60,
+      "preco": 2,
+      "por_que": "Nagano é famosa pelo soba de trigo sarraceno local.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "chureito",
+      "destino": "kawaguchiko",
+      "nome": "Pagode Chureito",
+      "categoria": "mirante",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Fujiyoshida",
+      "coordenadas": {
+        "lat": 35.5012,
+        "lng": 138.8016
+      },
+      "duracao_min": 90,
+      "preco": 0,
+      "por_que": "A vista clássica do Fuji com pagode; ~400 degraus.",
+      "dica": "Manhã cedo tem céu mais limpo e menos gente.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "oishi-park",
+      "destino": "kawaguchiko",
+      "nome": "Parque Oishi",
+      "categoria": "mirante",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Kawaguchiko norte",
+      "coordenadas": {
+        "lat": 35.5203,
+        "lng": 138.7444
+      },
+      "duracao_min": 60,
+      "preco": 0,
+      "por_que": "Margem norte do lago com o Fuji refletido.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "kachikachi",
+      "destino": "kawaguchiko",
+      "nome": "Teleférico Kachi Kachi",
+      "categoria": "mirante",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Kawaguchiko",
+      "coordenadas": {
+        "lat": 35.5014,
+        "lng": 138.771
+      },
+      "duracao_min": 60,
+      "preco": 1,
+      "por_que": "Sobe ao mirante sobre o lago em 3 minutos.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "oshino-hakkai",
+      "destino": "kawaguchiko",
+      "nome": "Oshino Hakkai",
+      "categoria": "cultura",
+      "objetivos": [
+        "locais",
+        "culinaria"
+      ],
+      "bairro": "Oshino",
+      "coordenadas": {
+        "lat": 35.46,
+        "lng": 138.833
+      },
+      "duracao_min": 90,
+      "preco": 1,
+      "por_que": "Lagos de água de degelo do Fuji, vila tradicional e petiscos.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "hoto",
+      "destino": "kawaguchiko",
+      "nome": "Jantar de hoto",
+      "categoria": "gastronomia",
+      "objetivos": [
+        "culinaria"
+      ],
+      "bairro": "Kawaguchiko",
+      "coordenadas": {
+        "lat": 35.5,
+        "lng": 138.775
+      },
+      "duracao_min": 60,
+      "preco": 2,
+      "por_que": "Ensopado de massa grossa com abóbora, o prato da região.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "yanaka",
+      "destino": "tokyo-shibuya",
+      "nome": "Yanaka Ginza e Nezu",
+      "categoria": "bairro",
+      "objetivos": [
+        "locais",
+        "culinaria"
+      ],
+      "bairro": "Yanaka",
+      "coordenadas": {
+        "lat": 35.7276,
+        "lng": 139.7658
+      },
+      "duracao_min": 180,
+      "preco": 1,
+      "por_que": "Tóquio antiga, que sobreviveu à guerra: rua comercial de bairro, templos e gatos.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "tsukishima",
+      "destino": "tokyo-shibuya",
+      "nome": "Rua do Monja (Tsukishima)",
+      "categoria": "gastronomia",
+      "objetivos": [
+        "culinaria"
+      ],
+      "bairro": "Tsukishima",
+      "coordenadas": {
+        "lat": 35.663,
+        "lng": 139.7826
+      },
+      "duracao_min": 90,
+      "preco": 2,
+      "por_que": "Monjayaki feito na chapa da mesa, prato típico de Tóquio.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "kichijoji",
+      "destino": "tokyo-shibuya",
+      "nome": "Kichijoji e Parque Inokashira",
+      "categoria": "bairro",
+      "objetivos": [
+        "locais"
+      ],
+      "bairro": "Musashino",
+      "coordenadas": {
+        "lat": 35.6998,
+        "lng": 139.5736
+      },
+      "duracao_min": 150,
+      "preco": 1,
+      "por_que": "Parque com lago e o bairro preferido dos moradores de Tóquio.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "harmonica",
+      "destino": "tokyo-shibuya",
+      "nome": "Harmonica Yokocho",
+      "categoria": "bar",
+      "objetivos": [
+        "culinaria",
+        "vida-noturna"
+      ],
+      "bairro": "Kichijoji",
+      "coordenadas": {
+        "lat": 35.7035,
+        "lng": 139.5797
+      },
+      "duracao_min": 90,
+      "preco": 2,
+      "por_que": "Labirinto de bares e petiscos ao lado da estação.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "koenji",
+      "destino": "tokyo-shibuya",
+      "nome": "Koenji",
+      "categoria": "vida_noturna",
+      "objetivos": [
+        "vida-noturna",
+        "locais",
+        "compras-casual"
+      ],
+      "bairro": "Suginami",
+      "coordenadas": {
+        "lat": 35.7052,
+        "lng": 139.6498
+      },
+      "duracao_min": 240,
+      "preco": 2,
+      "por_que": "Brechós de dia; à noite, bares de música ao vivo e izakayas baratos.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "shibuya-clubs",
+      "destino": "tokyo-shibuya",
+      "nome": "Clubes de Shibuya",
+      "categoria": "vida_noturna",
+      "objetivos": [
+        "vida-noturna"
+      ],
+      "bairro": "Shibuya",
+      "coordenadas": {
+        "lat": 35.6595,
+        "lng": 139.697
+      },
+      "duracao_min": 240,
+      "preco": 3,
+      "por_que": "Cena eletrônica a poucos minutos da base.",
+      "dica": "A maioria pede documento com foto na entrada.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "donki",
+      "destino": "tokyo-shibuya",
+      "nome": "Mega Don Quijote Shibuya",
+      "categoria": "compras_casual",
+      "objetivos": [
+        "compras-casual"
+      ],
+      "bairro": "Shibuya",
+      "coordenadas": {
+        "lat": 35.661,
+        "lng": 139.6983
+      },
+      "duracao_min": 75,
+      "preco": 1,
+      "por_que": "Lembrancinhas, doces e cosméticos, aberto até tarde.",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    },
+    {
+      "id": "omakase",
+      "destino": "tokyo-shibuya",
+      "nome": "Jantar de despedida: sushi omakase",
+      "categoria": "gastronomia",
+      "objetivos": [
+        "culinaria"
+      ],
+      "bairro": "Ginza",
+      "coordenadas": {
+        "lat": 35.671,
+        "lng": 139.765
+      },
+      "duracao_min": 120,
+      "preco": 4,
+      "por_que": "Sequência de sushi no balcão, o ponto alto gastronômico da viagem.",
+      "dica": "Reservar 1 a 2 meses antes (Omakase, TableCheck).",
+      "fonte": {
+        "tipo": "modelo",
+        "verificado": false
+      }
+    }
+  ],
+  "dias": [
+    {
+      "data": "2027-11-15",
+      "numero": 1,
+      "destino": "tokyo-shinjuku",
+      "titulo": "Chegada em Tóquio",
+      "intensidade": "leve",
+      "inicio": "15:00",
+      "noite_longa": false,
+      "trecho": "t-chegada",
+      "atividades": [
+        {
+          "hora": "15:00",
+          "titulo": "Chegada e traslado para Shinjuku",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 50
+          }
+        },
+        {
+          "hora": "17:00",
+          "titulo": "Check-in e descanso",
+          "duracao_min": 90
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Jantar de yakitori no Omoide Yokocho",
+          "ponto": "omoide-yokocho",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 8
+          }
+        }
+      ],
+      "ritmo": "Dia de voo: só um jantar perto do hotel e cama cedo para acertar o fuso."
+    },
+    {
+      "data": "2027-11-16",
+      "numero": 2,
+      "destino": "tokyo-shinjuku",
+      "titulo": "Harajuku e Omotesando: roupas, tênis e óculos",
+      "intensidade": "intenso",
+      "inicio": "09:30",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "09:30",
+          "titulo": "Takeshita-dori antes da multidão",
+          "ponto": "takeshita",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "10:45",
+          "titulo": "Lojas de tênis de Harajuku",
+          "ponto": "atmos-harajuku",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "12:30",
+          "titulo": "Almoço em Harajuku",
+          "duracao_min": 60,
+          "nota": "Gyoza Lou ou café em Cat Street."
+        },
+        {
+          "hora": "13:30",
+          "titulo": "Cat Street: streetwear e marcas japonesas",
+          "ponto": "cat-street",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "15:45",
+          "titulo": "Óticas: 999.9 e JINS",
+          "ponto": "oculos-omotesando",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 10
+          },
+          "nota": "Encomendar lentes no JINS e buscar no fim da tarde."
+        },
+        {
+          "hora": "17:00",
+          "titulo": "Omotesando: maisons de luxo",
+          "ponto": "omotesando-hills",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "19:30",
+          "titulo": "Drinks no Nonbei Yokocho e volta cedo",
+          "ponto": "shibuya-nonbei",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 10
+          }
+        }
+      ],
+      "ritmo": "Dia longo de caminhada, então a noite é curta."
+    },
+    {
+      "data": "2027-11-17",
+      "numero": 3,
+      "destino": "tokyo-shinjuku",
+      "titulo": "Ginza e Akihabara: luxo, eletrônicos e anime",
+      "intensidade": "intenso",
+      "inicio": "10:30",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "10:30",
+          "titulo": "Ginza Six",
+          "ponto": "ginza-six",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 20
+          },
+          "nota": "Lojas abrem às 10h30."
+        },
+        {
+          "hora": "12:45",
+          "titulo": "Dover Street Market",
+          "ponto": "dsm-ginza",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "13:45",
+          "titulo": "Almoço em Ginza",
+          "duracao_min": 60
+        },
+        {
+          "hora": "14:45",
+          "titulo": "Uniqlo Ginza",
+          "ponto": "uniqlo-ginza",
+          "duracao_min": 45,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "16:00",
+          "titulo": "Yodobashi Akiba",
+          "ponto": "yodobashi-akiba",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 15
+          }
+        },
+        {
+          "hora": "17:45",
+          "titulo": "Radio Kaikan e Mandarake",
+          "ponto": "radio-kaikan",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "20:15",
+          "titulo": "Tsukemen no Fuunji, perto do hotel",
+          "ponto": "fuunji",
+          "duracao_min": 45,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 20
+          }
+        }
+      ],
+      "ritmo": "Encerra o bloco de compras. Sugestão: despachar as compras para o hotel da parte 2 de Tóquio com takkyubin."
+    },
+    {
+      "data": "2027-11-18",
+      "numero": 4,
+      "destino": "tokyo-shinjuku",
+      "titulo": "Tóquio tradicional e primeira noite longa",
+      "intensidade": "moderado",
+      "inicio": "09:30",
+      "noite_longa": true,
+      "atividades": [
+        {
+          "hora": "09:30",
+          "titulo": "Café da manhã de barraca em Tsukiji",
+          "ponto": "tsukiji",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 25
+          }
+        },
+        {
+          "hora": "12:00",
+          "titulo": "Senso-ji e rua Nakamise",
+          "ponto": "sensoji",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 20
+          }
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Petiscos no Ameya-Yokocho",
+          "ponto": "ameyoko",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "15:30",
+          "titulo": "Descanso no hotel",
+          "duracao_min": 150,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 15
+          },
+          "nota": "Cochilo antes da noite."
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Izakaya em Shinjuku",
+          "duracao_min": 120
+        },
+        {
+          "hora": "21:30",
+          "titulo": "Golden Gai até tarde",
+          "ponto": "golden-gai",
+          "duracao_min": 180,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        }
+      ],
+      "ritmo": "Manhã cedo e tarde livre no hotel para chegar inteiro à primeira noite longa."
+    },
+    {
+      "data": "2027-11-19",
+      "numero": 5,
+      "destino": "tokyo-shinjuku",
+      "titulo": "Shimokitazawa, Nakameguro e Ebisu",
+      "intensidade": "leve",
+      "inicio": "11:30",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "11:30",
+          "titulo": "Brunch e brechós em Shimokitazawa",
+          "ponto": "shimokita",
+          "duracao_min": 180,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 15
+          }
+        },
+        {
+          "hora": "15:00",
+          "titulo": "Café e passeio no canal de Nakameguro",
+          "ponto": "nakameguro",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 20
+          }
+        },
+        {
+          "hora": "18:30",
+          "titulo": "Jantar e drinks no Ebisu Yokocho",
+          "ponto": "ebisu-yokocho",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 5
+          }
+        }
+      ],
+      "ritmo": "Começo tarde depois da noite no Golden Gai; dia de bairro, sem pressa."
+    },
+    {
+      "data": "2027-11-20",
+      "numero": 6,
+      "destino": "tokyo-shinjuku",
+      "titulo": "Arte, pôr do sol e Roppongi",
+      "intensidade": "moderado",
+      "inicio": "11:00",
+      "noite_longa": true,
+      "atividades": [
+        {
+          "hora": "11:00",
+          "titulo": "teamLab Planets",
+          "ponto": "teamlab",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 35
+          }
+        },
+        {
+          "hora": "13:30",
+          "titulo": "Almoço de sushi de esteira em Toyosu",
+          "duracao_min": 60
+        },
+        {
+          "hora": "15:00",
+          "titulo": "Descanso no hotel",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 35
+          }
+        },
+        {
+          "hora": "16:45",
+          "titulo": "Pôr do sol no Shibuya Sky",
+          "ponto": "shibuya-sky",
+          "duracao_min": 75,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 7
+          }
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Jantar de yakiniku em Shibuya",
+          "duracao_min": 90
+        },
+        {
+          "hora": "22:00",
+          "titulo": "Roppongi até tarde",
+          "ponto": "roppongi",
+          "duracao_min": 240,
+          "deslocamento": {
+            "meio": "taxi",
+            "duracao_min": 15
+          },
+          "nota": "Volta de táxi."
+        }
+      ],
+      "ritmo": "Segunda noite longa; ainda dentro do limite de duas seguidas com um dia calmo no meio."
+    },
+    {
+      "data": "2027-11-21",
+      "numero": 7,
+      "destino": "tokyo-shinjuku",
+      "titulo": "Dia de recuperação e Kagurazaka",
+      "intensidade": "leve",
+      "inicio": "12:00",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "12:00",
+          "titulo": "Almoço no depachika do Isetan",
+          "ponto": "isetan-depachika",
+          "duracao_min": 75,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Tarde livre (sento, parque Shinjuku Gyoen ou malas)",
+          "duracao_min": 180
+        },
+        {
+          "hora": "18:30",
+          "titulo": "Jantar tranquilo em Kagurazaka",
+          "ponto": "kagurazaka",
+          "duracao_min": 150,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 15
+          }
+        }
+      ],
+      "ritmo": "Manhã livre depois de Roppongi e noite calma porque amanhã é dia de viagem."
+    },
+    {
+      "data": "2027-11-22",
+      "numero": 8,
+      "destino": "nikko",
+      "titulo": "Viagem a Nikko e santuários",
+      "intensidade": "moderado",
+      "inicio": "09:00",
+      "noite_longa": false,
+      "trecho": "t-nikko",
+      "atividades": [
+        {
+          "hora": "09:00",
+          "titulo": "Trem Spacia X de Asakusa para Nikko",
+          "duracao_min": 115,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 115
+          }
+        },
+        {
+          "hora": "11:30",
+          "titulo": "Deixar malas e almoço de yuba",
+          "ponto": "yuba-nikko",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "13:00",
+          "titulo": "Ponte Shinkyo",
+          "ponto": "shinkyo",
+          "duracao_min": 20,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "13:30",
+          "titulo": "Toshogu",
+          "ponto": "toshogu",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "15:45",
+          "titulo": "Trilha de Kanmangafuchi",
+          "ponto": "kanmangafuchi",
+          "duracao_min": 45,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 20
+          }
+        },
+        {
+          "hora": "18:00",
+          "titulo": "Jantar kaiseki e onsen no ryokan",
+          "duracao_min": 150
+        }
+      ],
+      "ritmo": "Dia de deslocamento sem noite longa; o onsen faz a recuperação."
+    },
+    {
+      "data": "2027-11-23",
+      "numero": 9,
+      "destino": "nikko",
+      "titulo": "Okunikko: cachoeira e lago",
+      "intensidade": "moderado",
+      "inicio": "08:30",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "08:30",
+          "titulo": "Ônibus pela estrada Irohazaka",
+          "duracao_min": 50,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 50
+          },
+          "nota": "Feriado: sair cedo para evitar trânsito."
+        },
+        {
+          "hora": "09:30",
+          "titulo": "Mirante Akechidaira",
+          "ponto": "akechidaira",
+          "duracao_min": 45
+        },
+        {
+          "hora": "10:45",
+          "titulo": "Cachoeira Kegon",
+          "ponto": "kegon",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "12:00",
+          "titulo": "Almoço e caminhada no lago Chuzenji",
+          "ponto": "chuzenji",
+          "duracao_min": 150,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "15:30",
+          "titulo": "Volta para o centro de Nikko",
+          "duracao_min": 50,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 50
+          }
+        },
+        {
+          "hora": "18:30",
+          "titulo": "Jantar e onsen",
+          "duracao_min": 120
+        }
+      ],
+      "ritmo": "Acordar cedo é tranquilo depois de uma noite de ryokan."
+    },
+    {
+      "data": "2027-11-24",
+      "numero": 10,
+      "destino": "nagano",
+      "titulo": "Viagem a Nagano e Zenko-ji",
+      "intensidade": "moderado",
+      "inicio": "09:30",
+      "noite_longa": false,
+      "trecho": "t-nagano",
+      "atividades": [
+        {
+          "hora": "09:30",
+          "titulo": "Trem e shinkansen de Nikko a Nagano",
+          "duracao_min": 170,
+          "deslocamento": {
+            "meio": "shinkansen",
+            "duracao_min": 170
+          },
+          "nota": "Almoço de ekiben no trem."
+        },
+        {
+          "hora": "13:30",
+          "titulo": "Check-in perto da estação",
+          "duracao_min": 30
+        },
+        {
+          "hora": "14:30",
+          "titulo": "Zenko-ji e a rua Nakamise local",
+          "ponto": "zenkoji",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "17:30",
+          "titulo": "Soba de Shinshu",
+          "ponto": "soba-nagano",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 15
+          }
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Bares de saquê na rua Gondo",
+          "ponto": "gondo",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          },
+          "nota": "Noite moderada."
+        }
+      ],
+      "ritmo": "Dia de deslocamento: a noite fica curta mesmo com os bares."
+    },
+    {
+      "data": "2027-11-25",
+      "numero": 11,
+      "destino": "nagano",
+      "titulo": "Macacos das neves e Shibu Onsen",
+      "intensidade": "moderado",
+      "inicio": "08:45",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "08:45",
+          "titulo": "Ônibus expresso para Jigokudani",
+          "duracao_min": 45,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 45
+          }
+        },
+        {
+          "hora": "09:45",
+          "titulo": "Trilha e Parque dos Macacos",
+          "ponto": "jigokudani",
+          "duracao_min": 150,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 35
+          }
+        },
+        {
+          "hora": "13:00",
+          "titulo": "Almoço em Shibu Onsen",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Check-in no ryokan e circuito dos nove banhos",
+          "ponto": "shibu-onsen",
+          "duracao_min": 180,
+          "nota": "Noite de ryokan em Shibu (troca de base por 1 noite)."
+        },
+        {
+          "hora": "18:30",
+          "titulo": "Jantar kaiseki no ryokan",
+          "duracao_min": 120
+        }
+      ],
+      "ritmo": "Base ajustada: uma noite em Shibu evita duas viagens de ida e volta."
+    },
+    {
+      "data": "2027-11-26",
+      "numero": 12,
+      "destino": "nagano",
+      "titulo": "Obuse: castanhas, Hokusai e saquê",
+      "intensidade": "leve",
+      "inicio": "10:00",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "10:00",
+          "titulo": "Trem para Obuse",
+          "duracao_min": 40,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 40
+          }
+        },
+        {
+          "hora": "11:00",
+          "titulo": "Museu Hokusai e centro histórico",
+          "ponto": "obuse",
+          "duracao_min": 240,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 10
+          },
+          "nota": "Doces de castanha e degustação de saquê."
+        },
+        {
+          "hora": "16:00",
+          "titulo": "Volta para Nagano",
+          "duracao_min": 30,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 30
+          }
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Jantar em izakaya local",
+          "ponto": "gondo",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 10
+          }
+        }
+      ],
+      "ritmo": "Dia leve antes de outro dia de deslocamento."
+    },
+    {
+      "data": "2027-11-27",
+      "numero": 13,
+      "destino": "kawaguchiko",
+      "titulo": "Viagem ao Fuji",
+      "intensidade": "moderado",
+      "inicio": "09:00",
+      "noite_longa": false,
+      "trecho": "t-fuji",
+      "atividades": [
+        {
+          "hora": "09:00",
+          "titulo": "Shinkansen para Tóquio e Fuji Excursion",
+          "duracao_min": 250,
+          "deslocamento": {
+            "meio": "shinkansen",
+            "duracao_min": 250
+          }
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Check-in no ryokan à beira do lago",
+          "duracao_min": 30
+        },
+        {
+          "hora": "15:30",
+          "titulo": "Pôr do sol no parque Oishi",
+          "ponto": "oishi-park",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 25
+          }
+        },
+        {
+          "hora": "18:00",
+          "titulo": "Jantar de hoto",
+          "ponto": "hoto",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 25
+          }
+        },
+        {
+          "hora": "19:30",
+          "titulo": "Onsen com vista do Fuji",
+          "duracao_min": 90
+        }
+      ],
+      "ritmo": "O dia mais longo de deslocamento; noite de descanso."
+    },
+    {
+      "data": "2027-11-28",
+      "numero": 14,
+      "destino": "kawaguchiko",
+      "titulo": "As vistas clássicas do Fuji",
+      "intensidade": "moderado",
+      "inicio": "07:00",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "07:00",
+          "titulo": "Pagode Chureito com o céu limpo da manhã",
+          "ponto": "chureito",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 15
+          }
+        },
+        {
+          "hora": "09:30",
+          "titulo": "Oshino Hakkai e petiscos",
+          "ponto": "oshino-hakkai",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 25
+          }
+        },
+        {
+          "hora": "12:00",
+          "titulo": "Almoço em Oshino",
+          "duracao_min": 60
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Teleférico Kachi Kachi",
+          "ponto": "kachikachi",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 30
+          }
+        },
+        {
+          "hora": "16:00",
+          "titulo": "Tarde livre no ryokan",
+          "duracao_min": 180
+        }
+      ],
+      "ritmo": "Começo cedo porque o Fuji costuma sumir nas nuvens depois das 10h; tarde de descanso antes das noites finais."
+    },
+    {
+      "data": "2027-11-29",
+      "numero": 15,
+      "destino": "tokyo-shibuya",
+      "titulo": "Volta a Tóquio e noite em Shibuya",
+      "intensidade": "moderado",
+      "inicio": "10:00",
+      "noite_longa": true,
+      "trecho": "t-shibuya",
+      "atividades": [
+        {
+          "hora": "10:00",
+          "titulo": "Ônibus expresso para Shibuya",
+          "duracao_min": 135,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 135
+          }
+        },
+        {
+          "hora": "13:00",
+          "titulo": "Check-in e retirada das compras despachadas",
+          "duracao_min": 60
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Descanso",
+          "duracao_min": 180
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Jantar em Shibuya",
+          "duracao_min": 90
+        },
+        {
+          "hora": "22:30",
+          "titulo": "Clubes de Shibuya",
+          "ponto": "shibuya-clubs",
+          "duracao_min": 240,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 10
+          }
+        }
+      ],
+      "ritmo": "Exceção à regra de deslocamento: o trecho é curto e a tarde inteira é livre."
+    },
+    {
+      "data": "2027-11-30",
+      "numero": 16,
+      "destino": "tokyo-shibuya",
+      "titulo": "Yanaka e monjayaki",
+      "intensidade": "leve",
+      "inicio": "12:00",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "12:00",
+          "titulo": "Yanaka Ginza e santuário Nezu",
+          "ponto": "yanaka",
+          "duracao_min": 180,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 30
+          }
+        },
+        {
+          "hora": "16:00",
+          "titulo": "Volta e descanso",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 30
+          }
+        },
+        {
+          "hora": "19:00",
+          "titulo": "Monjayaki em Tsukishima",
+          "ponto": "tsukishima",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 30
+          }
+        }
+      ],
+      "ritmo": "Começo tarde depois da noite de clubes; noite calma."
+    },
+    {
+      "data": "2027-12-01",
+      "numero": 17,
+      "destino": "tokyo-shibuya",
+      "titulo": "Kichijoji e noite em Koenji",
+      "intensidade": "moderado",
+      "inicio": "11:00",
+      "noite_longa": true,
+      "atividades": [
+        {
+          "hora": "11:00",
+          "titulo": "Parque Inokashira e Kichijoji",
+          "ponto": "kichijoji",
+          "duracao_min": 150,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 20
+          }
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Petiscos no Harmonica Yokocho",
+          "ponto": "harmonica",
+          "duracao_min": 60,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "15:30",
+          "titulo": "Brechós de Koenji",
+          "ponto": "koenji",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 10
+          }
+        },
+        {
+          "hora": "18:00",
+          "titulo": "Descanso no hotel",
+          "duracao_min": 90,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 20
+          }
+        },
+        {
+          "hora": "20:30",
+          "titulo": "Izakayas e música ao vivo em Koenji",
+          "ponto": "koenji",
+          "duracao_min": 240,
+          "deslocamento": {
+            "meio": "trem",
+            "duracao_min": 20
+          },
+          "nota": "Última noite longa; volta de táxi."
+        }
+      ],
+      "ritmo": "Última noite longa, com um dia calmo antes e depois."
+    },
+    {
+      "data": "2027-12-02",
+      "numero": 18,
+      "destino": "tokyo-shibuya",
+      "titulo": "Últimas compras e jantar de despedida",
+      "intensidade": "leve",
+      "inicio": "12:00",
+      "noite_longa": false,
+      "atividades": [
+        {
+          "hora": "12:00",
+          "titulo": "Lembrancinhas no Don Quijote",
+          "ponto": "donki",
+          "duracao_min": 75,
+          "deslocamento": {
+            "meio": "a_pe",
+            "duracao_min": 5
+          }
+        },
+        {
+          "hora": "14:00",
+          "titulo": "Malas e tempo livre",
+          "duracao_min": 180
+        },
+        {
+          "hora": "18:30",
+          "titulo": "Sushi omakase em Ginza",
+          "ponto": "omakase",
+          "duracao_min": 120,
+          "deslocamento": {
+            "meio": "metro",
+            "duracao_min": 20
+          },
+          "nota": "Reserva feita com antecedência."
+        }
+      ],
+      "ritmo": "Dia leve para arrumar malas; jantar especial e cama cedo."
+    },
+    {
+      "data": "2027-12-03",
+      "numero": 19,
+      "destino": "tokyo-shibuya",
+      "titulo": "Partida",
+      "intensidade": "leve",
+      "inicio": "10:00",
+      "noite_longa": false,
+      "trecho": "t-saida",
+      "atividades": [
+        {
+          "hora": "10:00",
+          "titulo": "Check-out",
+          "duracao_min": 30
+        },
+        {
+          "hora": "11:00",
+          "titulo": "Ônibus para o aeroporto",
+          "duracao_min": 50,
+          "deslocamento": {
+            "meio": "onibus",
+            "duracao_min": 50
+          }
+        }
+      ],
+      "ritmo": "Sem atividades: só o traslado."
+    }
+  ],
+  "hospedagens": [
+    {
+      "destino": "tokyo-shinjuku",
+      "check_in": "2027-11-15",
+      "check_out": "2027-11-22",
+      "noites": 7,
+      "opcoes": [
+        {
+          "nome": "Hotel Gracery Shinjuku",
+          "tipo": "hotel",
+          "faixa": "medio",
+          "bairro": "Kabukicho",
+          "coordenadas": {
+            "lat": 35.6955,
+            "lng": 139.702
+          },
+          "diaria": {
+            "valor": 25000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "A 5 min do Golden Gai e da estação; quarto pequeno, localização imbatível para noites longas.",
+          "recomendada": true,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        },
+        {
+          "nome": "Keio Plaza Hotel",
+          "tipo": "hotel",
+          "faixa": "confortavel",
+          "bairro": "Shinjuku oeste",
+          "coordenadas": {
+            "lat": 35.6907,
+            "lng": 139.6949
+          },
+          "diaria": {
+            "valor": 35000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Quartos maiores e mais silêncio, ainda a pé da estação.",
+          "recomendada": false,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        }
+      ]
+    },
+    {
+      "destino": "nikko",
+      "check_in": "2027-11-22",
+      "check_out": "2027-11-24",
+      "noites": 2,
+      "opcoes": [
+        {
+          "nome": "Nikko Kanaya Hotel",
+          "tipo": "hotel",
+          "faixa": "confortavel",
+          "bairro": "Sannai",
+          "coordenadas": {
+            "lat": 36.753,
+            "lng": 139.604
+          },
+          "diaria": {
+            "valor": 32000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Hotel histórico ao lado da ponte Shinkyo, a pé dos santuários.",
+          "recomendada": true,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        },
+        {
+          "nome": "KAI Nikko",
+          "tipo": "ryokan",
+          "faixa": "luxo",
+          "bairro": "Chuzenji",
+          "coordenadas": {
+            "lat": 36.738,
+            "lng": 139.498
+          },
+          "diaria": {
+            "valor": 80000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Ryokan com onsen e jantar à beira do lago; ótimo para o dia de Okunikko, mais longe do centro.",
+          "recomendada": false,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        }
+      ]
+    },
+    {
+      "destino": "nagano",
+      "check_in": "2027-11-24",
+      "check_out": "2027-11-27",
+      "noites": 3,
+      "opcoes": [
+        {
+          "nome": "Hotel Metropolitan Nagano (2 noites)",
+          "tipo": "hotel",
+          "faixa": "medio",
+          "bairro": "Estação de Nagano",
+          "coordenadas": {
+            "lat": 36.6435,
+            "lng": 138.1885
+          },
+          "diaria": {
+            "valor": 18000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Colado na estação: facilita Zenko-ji, Obuse e a saída para o Fuji.",
+          "recomendada": true,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        },
+        {
+          "nome": "Ryokan em Shibu Onsen, ex.: Kanaya (1 noite)",
+          "tipo": "ryokan",
+          "faixa": "confortavel",
+          "bairro": "Shibu Onsen",
+          "coordenadas": {
+            "lat": 36.73,
+            "lng": 138.431
+          },
+          "diaria": {
+            "valor": 45000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Noite de 25/11 com jantar e acesso aos nove banhos públicos.",
+          "recomendada": true,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        }
+      ]
+    },
+    {
+      "destino": "kawaguchiko",
+      "check_in": "2027-11-27",
+      "check_out": "2027-11-29",
+      "noites": 2,
+      "opcoes": [
+        {
+          "nome": "Ryokan com vista do Fuji (ex.: Kozantei Ubuya)",
+          "tipo": "ryokan",
+          "faixa": "luxo",
+          "bairro": "Margem leste do lago",
+          "coordenadas": {
+            "lat": 35.513,
+            "lng": 138.771
+          },
+          "diaria": {
+            "valor": 90000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Quarto e onsen virados para o Fuji, com jantar e café incluídos.",
+          "recomendada": true,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        },
+        {
+          "nome": "Fuji View Hotel",
+          "tipo": "hotel",
+          "faixa": "confortavel",
+          "bairro": "Margem sul",
+          "coordenadas": {
+            "lat": 35.493,
+            "lng": 138.748
+          },
+          "diaria": {
+            "valor": 30000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Opção mais barata com vista parcial.",
+          "recomendada": false,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        }
+      ]
+    },
+    {
+      "destino": "tokyo-shibuya",
+      "check_in": "2027-11-29",
+      "check_out": "2027-12-03",
+      "noites": 4,
+      "opcoes": [
+        {
+          "nome": "Shibuya Stream Excel Hotel Tokyu",
+          "tipo": "hotel",
+          "faixa": "confortavel",
+          "bairro": "Shibuya",
+          "coordenadas": {
+            "lat": 35.6575,
+            "lng": 139.703
+          },
+          "diaria": {
+            "valor": 38000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Em cima da estação: ônibus do aeroporto, clubes e Nonbei Yokocho a pé.",
+          "recomendada": true,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        },
+        {
+          "nome": "Trunk (Hotel)",
+          "tipo": "hotel",
+          "faixa": "luxo",
+          "bairro": "Shibuya/Harajuku",
+          "coordenadas": {
+            "lat": 35.6635,
+            "lng": 139.7055
+          },
+          "diaria": {
+            "valor": 70000,
+            "moeda": "JPY",
+            "por": "quarto"
+          },
+          "motivo": "Hotel boutique com bar animado, para fechar a viagem com mais conforto.",
+          "recomendada": false,
+          "fonte": {
+            "tipo": "modelo",
+            "verificado": false
+          }
+        }
+      ]
+    }
+  ],
+  "custos": {
+    "moeda": "JPY",
+    "itens": [
+      {
+        "categoria": "transporte_entre_cidades",
+        "descricao": "Seis trechos (aeroporto, Nikko, Nagano, Fuji, Tóquio, aeroporto) para 2 pessoas",
+        "min": 58000,
+        "max": 80000,
+        "base": "Soma das opções recomendadas e mais caras de cada trecho × 2 pessoas."
+      },
+      {
+        "categoria": "transporte_local",
+        "descricao": "Metrô, ônibus locais e táxis depois das noites longas",
+        "min": 45000,
+        "max": 80000,
+        "base": "1.000 a 1.500 ienes por pessoa/dia em Tóquio, passes locais nas outras cidades e 5 táxis noturnos."
+      },
+      {
+        "categoria": "hospedagem",
+        "descricao": "18 noites, quarto duplo",
+        "min": 468000,
+        "max": 990000,
+        "base": "Faixa entre a opção mais barata e a mais cara de cada destino × noites."
+      },
+      {
+        "categoria": "alimentacao",
+        "descricao": "Refeições do dia a dia para 2",
+        "min": 228000,
+        "max": 456000,
+        "base": "6.000 a 12.000 ienes por pessoa/dia × 19 dias × 2."
+      },
+      {
+        "categoria": "alimentacao",
+        "descricao": "Jantar de despedida omakase",
+        "destino": "tokyo-shibuya",
+        "min": 60000,
+        "max": 100000,
+        "base": "30.000 a 50.000 ienes por pessoa."
+      },
+      {
+        "categoria": "atracoes",
+        "descricao": "Ingressos (teamLab, Shibuya Sky, Toshogu, macacos, teleféricos, museu)",
+        "min": 30000,
+        "max": 40000,
+        "base": "15.000 a 20.000 ienes por pessoa."
+      },
+      {
+        "categoria": "vida_noturna",
+        "descricao": "Seis saídas noturnas para 2",
+        "min": 90000,
+        "max": 240000,
+        "base": "15.000 a 40.000 ienes por noite para o casal."
+      }
+    ],
+    "total": {
+      "min": 979000,
+      "max": 1986000,
+      "escopo": "Para 2 pessoas, sem voos internacionais, seguro e compras."
+    },
+    "observacoes": [
+      "Compras não estão estimadas: dependem do que for comprado. Tax-free a partir de 5.000 ienes por loja, com passaporte.",
+      "Todos os preços vêm do conhecimento do modelo (fonte 'modelo', não verificados) e devem ser conferidos perto da viagem.",
+      "Converter para reais perto da data, porque o câmbio de 2027 é desconhecido."
+    ]
+  },
+  "sessoes": [
+    {
+      "id": "visao-geral",
+      "titulo": "Por que este roteiro",
+      "subtitulo": "Objetivos, ritmo e premissas",
+      "tipo": "visao_geral"
+    },
+    {
+      "id": "rota",
+      "titulo": "O caminho",
+      "subtitulo": "5 bases, 6 trechos",
+      "tipo": "rota"
+    },
+    {
+      "id": "s-tokyo-shinjuku",
+      "titulo": "Tóquio: compras e primeiras noites",
+      "subtitulo": "15–22 nov · Shinjuku",
+      "tipo": "destino",
+      "ref": "tokyo-shinjuku"
+    },
+    {
+      "id": "s-nikko",
+      "titulo": "Nikko",
+      "subtitulo": "22–24 nov · santuários e lago",
+      "tipo": "destino",
+      "ref": "nikko"
+    },
+    {
+      "id": "s-nagano",
+      "titulo": "Nagano",
+      "subtitulo": "24–27 nov · templos, macacos e onsen",
+      "tipo": "destino",
+      "ref": "nagano"
+    },
+    {
+      "id": "s-kawaguchiko",
+      "titulo": "Monte Fuji",
+      "subtitulo": "27–29 nov · Kawaguchiko",
+      "tipo": "destino",
+      "ref": "kawaguchiko"
+    },
+    {
+      "id": "s-tokyo-shibuya",
+      "titulo": "Tóquio: comida e noite",
+      "subtitulo": "29 nov–3 dez · Shibuya",
+      "tipo": "destino",
+      "ref": "tokyo-shibuya"
+    },
+    {
+      "id": "calendario",
+      "titulo": "Dia a dia",
+      "subtitulo": "19 dias e o ritmo das noites",
+      "tipo": "calendario"
+    },
+    {
+      "id": "hospedagem",
+      "titulo": "Onde ficar",
+      "tipo": "hospedagem"
+    },
+    {
+      "id": "custos",
+      "titulo": "Quanto custa",
+      "subtitulo": "Estimativa para 2 pessoas",
+      "tipo": "custos"
+    }
+  ]
+}
