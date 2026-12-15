@@ -134,7 +134,15 @@ function destino(s) {
     <div><h2>Dias aqui</h2><div class="days" style="margin-top:16px">${ds.map(x => `<a class="day" href="#dia-${x.numero}" style="--c:${C(d.cor)}"><span class="mute small">Dia ${x.numero} · ${wd(x.data)}, ${dm(x.data)}</span><b>${E(x.titulo)}</b><span class="small mute">${E(x.intensidade)}${x.noite_longa ? ' · noite longa' : ''}</span></a>`).join('')}</div></div>
   </div>
   <div class="wrap sec"><h2>Lugares</h2><div class="filters" id="flt">${['todos', ...GROUPS.filter(g => ps.some(p => grp(p.categoria) === g)).map(g => g.id)].map((g, i) => `<button type="button" data-g="${g}" aria-pressed="${i === 0}">${g === 'todos' ? 'Todos' : GROUPS.find(x => x.id === g).nome}</button>`).join('')}</div>
-  <div class="grid2"><div id="pmap"></div><ol class="list" id="plist"></ol></div></div></section>`;
+  <div class="grid2"><div id="pmap"></div><ol class="list" id="plist"></ol></div></div>
+  <div class="wrap sec"><h2>Ajustar este destino</h2><p class="mute">Só os agentes afetados rodam de novo. O resto da viagem fica como está.</p>
+  <div class="leg" id="ajustes" style="margin-top:12px">${[
+    ['base', 'Trocar a base', 'Novo bairro ou cidade-base', `Ex.: ${d.base.alternativas?.[0]?.nome || 'outro bairro'}`, 'Refaz o roteiro, as hospedagens e os custos.'],
+    ['dias', 'Refazer os dias', 'O que mudar nos dias', 'Ex.: mais tranquilo, mais vida noturna, incluir um dia de praia', 'Refaz o roteiro e os custos.'],
+    ['cidade', 'Trocar a cidade', 'O que colocar no lugar', 'Ex.: trocar por Kyoto, ou uma cidade com mais natureza', 'Refaz a rota, os lugares, o roteiro, as hospedagens e os custos.']
+  ].map(([t, tit, lab, ph, ef]) => `<details class="t"><summary>${tit}</summary><form data-aj="${t}"><label class="small mute" for="aj-${t}">${lab}</label>
+    <input id="aj-${t}" type="text" placeholder="${E(ph)}" autocomplete="off"><div class="actions"><button class="btn pri" type="submit">Aplicar</button><span class="small mute">${ef}</span></div></form></details>`).join('')}</div>
+  <p class="small err" id="ajerr"></p></div></section>`;
 }
 
 function destPois(d, g) {
@@ -312,7 +320,7 @@ async function iniciar(pedido) {
 }
 const NOME_ST = {pendente: 'na fila', rodando: 'rodando', ok: 'pronto', parcial: 'parcial', erro: 'falhou'};
 function gerando() {
-  return head('Montando a viagem', GEN.pedido ? '“' + GEN.pedido.slice(0, 160) + (GEN.pedido.length > 160 ? '…' : '') + '”' : 'Nenhuma viagem em andamento', '#1c1b1f') +
+  return head(GEN.ajuste ? 'Ajustando a viagem' : 'Montando a viagem', GEN.pedido ? '“' + GEN.pedido.slice(0, 160) + (GEN.pedido.length > 160 ? '…' : '') + '”' : 'Nenhuma viagem em andamento', '#1c1b1f') +
   `<section class="band"><div class="wrap grid2"><div><h2>Agentes</h2><ol class="prog sec" id="prog" style="margin-top:16px"></ol><div class="actions" id="gact"></div></div>
   <div><h2>Sessões</h2><p class="small mute">Cada sessão abre assim que os agentes dela terminam.</p><div class="cards" id="gcards" style="margin-top:12px"></div></div></div></section>`;
 }
@@ -325,12 +333,28 @@ function desenharProgresso() {
     : GEN.erro ? `<p class="err">${E(GEN.erro)}</p><button class="btn pri" type="button" id="denovo">Tentar de novo</button>`
     : T ? '<a class="btn pri" href="#">Abrir a viagem</a>' : '<a class="btn pri" href="#viagens">Nova viagem</a>';
 }
+function ligarAjustes(d) {
+  $('#ajustes').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, txt = f.querySelector('input').value.trim();
+    if (txt.length < 2) { $('#ajerr').textContent = 'Escreva o que você quer mudar.'; return; }
+    if (GEN.rodando) { $('#ajerr').textContent = 'Já existe uma geração em andamento.'; return; }
+    if (!(await use('sample'))) { $('#ajerr').textContent = 'Não foi possível falar com o Claude aqui. Abra o app dentro do Claude, logado.'; return; }
+    rodarAjuste(f.dataset.aj, d.id, txt);
+  });
+}
+async function rodarAjuste(tipo, destId, txt) {
+  const k = V.destinos.findIndex(x => x.id === destId);
+  location.hash = 'gerando';
+  const T = await ajustar(tipo, destId, txt);
+  if (T) { setTrip(T); if (location.hash === '#gerando') location.hash = 's-' + T.destinos[k].id; else desenharProgresso(); }
+}
 function ligarGerando() {
   desenharProgresso();
   $('#gcards').addEventListener('click', e => { if (e.target.closest('[data-parcial]') && GEN.trip) setTrip(GEN.trip); });
   $('#gact').addEventListener('click', e => {
     if (e.target.id === 'cancelar') { GEN.ctrl.abort(); }
-    if (e.target.id === 'denovo') iniciar(GEN.pedido);
+    if (e.target.id === 'denovo') { if (GEN.ajuste) { const [t, d, x] = GEN.ajuste; if (V.destinos.some(y => y.id === d)) rodarAjuste(t, d, x); } else iniciar(GEN.pedido); }
   });
 }
 
@@ -342,13 +366,14 @@ function route() {
   if (!h) html = home();
   else if (h === 'viagens') { html = viagens(); trail = [[h, 'Minhas viagens']]; after = ligarViagens; }
   else if (h === 'agentes') { html = agentesPag(); trail = [['visao-geral', sess['visao-geral']?.titulo || 'Por que este roteiro'], [h, 'Agentes']]; }
-  else if (h === 'gerando') { html = gerando(); trail = [[h, 'Montando a viagem']]; after = ligarGerando; }
+  else if (h === 'gerando') { html = gerando(); trail = [[h, GEN.ajuste ? 'Ajustando a viagem' : 'Montando a viagem']]; after = ligarGerando; }
   else if (/^dia-\d+$/.test(h)) { const n = +h.slice(4); html = dia(n); const x = V.dias.find(d => d.numero === n); if (x) { const sid = sessOfDest[x.destino]; trail = [[sid, sess[sid].titulo], [h, `Dia ${n}`]]; } }
   else if (sess[h]) {
     const s = sess[h]; trail = [[h, s.titulo]];
     html = {visao_geral: visao, rota, calendario, hospedagem, custos}[s.tipo]?.() ?? (s.tipo === 'destino' ? destino(s) : notFound());
     if (s.tipo === 'destino' && dest[s.ref]) after = () => {
       const d = dest[s.ref]; destPois(d, 'todos');
+      ligarAjustes(d);
       $('#flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); destPois(d, b.dataset.g); });
     };
   } else if (h.startsWith('p-') && poi[h.slice(2)]) {

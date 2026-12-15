@@ -46,6 +46,7 @@ async function perguntar(st, prompt, {web = false, tier = 'default', fix}) {
     if (!r.erros.length) { status(st, 'ok', t ? 'corrigido na 2ª tentativa' : ''); return r.valor; }
     erros = r.erros.slice(0, 12); anterior = JSON.stringify(v);
   }
+  status(st, 'erro', erros.join('; '));
   const e = new Error(erros.join('; ')); e.erros = erros; throw e;
 }
 
@@ -182,7 +183,7 @@ function diasDo(T, k) {
 function trechoDoDia(T, data, destId) {
   return (T.trajeto.trechos || []).find(t => t.data === data && (t.para === destId || t.de === destId));
 }
-function fixRoteiro(v, T, k) {
+function fixRoteiro(v, T, k, baseFixa) {
   const erros = [], d = T.destinos[k], datas = diasDo(T, k);
   const L = Array.isArray(v?.dias) ? v.dias : [];
   const pts = new Set(T.pontos.filter(p => p.destino === d.id).map(p => p.id));
@@ -211,12 +212,19 @@ function fixRoteiro(v, T, k) {
     if (x.noite_longa && (i === dias.length - 1 || x.data === ult || amanha === ult)) erros.push(`${x.data}: noite longa na véspera de deslocamento ou na partida`);
   });
   const b = v?.base;
+  if (baseFixa) {
+    if (!b || !isCoord(b.coordenadas)) erros.push(`informe as coordenadas da base "${baseFixa}"`);
+    else if (longe(b.coordenadas, d.coordenadas, 1)) erros.push(`as coordenadas da base "${baseFixa}" estão longe de ${d.nome}`);
+    if (erros.length) return {erros};
+    return {erros, valor: {dias, base: {nome: baseFixa, coordenadas: b.coordenadas, motivo: String(b.motivo || 'Escolhida pelo viajante.'), status: 'ajustada',
+      alternativas: [{nome: d.base.nome, quando_escolher: 'Base anterior, sugerida pelos agentes.'}]}}};
+  }
   const base = b && b.nome && isCoord(b.coordenadas) && !longe(b.coordenadas, d.coordenadas, 1)
     ? {...d.base, nome: String(b.nome), coordenadas: b.coordenadas, motivo: String(b.motivo || d.base.motivo), status: b.nome === d.base.nome ? 'confirmada' : 'ajustada', alternativas: (b.alternativas || d.base.alternativas || []).filter(a => a && a.nome).map(a => ({nome: String(a.nome), quando_escolher: String(a.quando_escolher || '')}))}
     : {...d.base, status: 'confirmada'};
   return {erros, valor: {dias, base}};
 }
-const promptRoteiro = (T, k) => {
+const promptRoteiro = (T, k, extra = '', baseFixa = '') => {
   const d = T.destinos[k], datas = diasDo(T, k);
   const ps = T.pontos.filter(p => p.destino === d.id).map(p => ({id: p.id, nome: p.nome, categoria: p.categoria, bairro: p.bairro, coordenadas: p.coordenadas, duracao_min: p.duracao_min, horario: p.horario}));
   const chegando = trechoDoDia(T, datas[0], d.id), ult = k === T.destinos.length - 1;
@@ -224,7 +232,8 @@ const promptRoteiro = (T, k) => {
   return papel(`roteiro: ${d.nome}`, `Você organiza os dias em ${d.nome}, hora a hora, e confirma ou ajusta a base.`) + `
 Objetivos: ${JSON.stringify(T.perfil.objetivos)}
 Ritmo pedido: ${JSON.stringify(T.perfil.ritmo)}
-Base proposta: ${JSON.stringify(d.base)}
+${baseFixa ? `Base escolhida pelo viajante (use exatamente esta, informe as coordenadas dela e explique no "motivo" como o roteiro se organiza a partir dela): ${baseFixa}` : `Base proposta: ${JSON.stringify(d.base)}`}
+${extra ? `Pedido do viajante para estes dias (prioridade alta, desde que respeite as regras): ${extra}` : ''}
 Dias que você planeja (exatamente estes): ${datas.map(x => `${x} (${wd(x)})`).join(', ')}
 ${chegando ? `No primeiro dia há deslocamento: ${JSON.stringify(rec(chegando))}` : ''}
 ${ult ? `O último dia (${T.perfil.datas.partida}) é a partida: ${JSON.stringify(rec(trechoDoDia(T, T.perfil.datas.partida, d.id)) || 'ir ao aeroporto')}` : `Depois do último dia, a viagem segue para ${T.destinos[k + 1].nome}.`}
@@ -241,9 +250,9 @@ ${JSON.stringify({dia: SCHEMA.properties.dias.items, $defs: SCHEMA.$defs})}`;
 };
 
 /* ---------- fase 3: hospedagem e custos ---------- */
-function fixHosp(v, T) {
+function fixHosp(v, T, alvo = T.destinos) {
   const erros = [], L = Array.isArray(v?.hospedagens) ? v.hospedagens : [];
-  const hospedagens = T.destinos.map(d => {
+  const hospedagens = alvo.map(d => {
     const h = L.find(x => x.destino === d.id);
     if (!h || !Array.isArray(h.opcoes) || !h.opcoes.length) { erros.push(`faltam opções para "${d.id}"`); return null; }
     const opcoes = h.opcoes.map(o => ({nome: String(o.nome || ''), tipo: ['hotel', 'ryokan', 'business_hotel', 'hostel', 'apartamento', 'capsula'].includes(o.tipo) ? o.tipo : 'hotel',
@@ -254,10 +263,10 @@ function fixHosp(v, T) {
   });
   return {erros, valor: hospedagens.filter(Boolean)};
 }
-const promptHosp = T => papel('hospedagem', 'Você sugere onde ficar em cada base, perto de onde os dias acontecem.') + `
+const promptHosp = (T, alvo = T.destinos) => papel('hospedagem', 'Você sugere onde ficar em cada base, perto de onde os dias acontecem.') + `
 Viajantes: ${JSON.stringify(T.perfil.viajantes)}. Orçamento: ${T.perfil.orcamento?.nivel || 'não informado'}.
 Destinos, bases e lugares mais visitados:
-${JSON.stringify(T.destinos.map(d => ({id: d.id, nome: d.nome, check_in: d.periodo.inicio, check_out: d.periodo.fim, noites: d.noites, base: d.base, noites_longas: T.dias.filter(x => x.destino === d.id && x.noite_longa).length,
+${JSON.stringify(alvo.map(d => ({id: d.id, nome: d.nome, check_in: d.periodo.inicio, check_out: d.periodo.fim, noites: d.noites, base: d.base, noites_longas: T.dias.filter(x => x.destino === d.id && x.noite_longa).length,
     lugares: [...new Set(T.dias.filter(x => x.destino === d.id).flatMap(x => x.atividades.map(a => a.ponto)).filter(Boolean))].slice(0, 8).map(id => T.pontos.find(p => p.id === id)?.nome)})))}
 O que fazer: 2 ou 3 hospedagens reais por destino, na base ou perto dela, com diária atual por quarto na moeda local, faixa, motivo ligado ao roteiro (perto das noites longas, da estação de saída etc.) e exatamente uma recomendada.
 - ${fonteTxt()}
@@ -325,7 +334,7 @@ function registrar(T, agente, fase, secoes, st, obs) {
 }
 
 async function gerar(pedido) {
-  Object.assign(GEN, {rodando: true, passos: [], trip: null, erro: '', ctrl: new AbortController(), pedido, prontas: new Set(), t0: Date.now()});
+  Object.assign(GEN, {rodando: true, passos: [], trip: null, erro: '', ctrl: new AbortController(), pedido, prontas: new Set(), t0: Date.now(), ajuste: null});
   const sample = await use('sample');
   WEB = !!(sample && (await sample.limits?.())?.webSearch);
   passo('plano', 'Orquestrador: entender o pedido e escolher destinos e bases', 0);
@@ -384,6 +393,91 @@ async function gerar(pedido) {
   } catch (e) {
     GEN.rodando = false; GEN.erro = e.message || String(e);
     GEN.passos.filter(p => p.status === 'rodando' || p.status === 'pendente').forEach(p => p.status = 'pendente');
+    desenharProgresso();
+    return null;
+  }
+}
+
+/* ---------- regeração parcial ---------- */
+function religarTrechos(T) {
+  for (const x of T.dias) { const t = trechoDoDia(T, x.data, x.destino); if (t) x.trecho = t.id; else delete x.trecho; }
+}
+function fixTroca(v, T, k) {
+  const d0 = T.destinos[k], d = v?.destino || v, erros = [];
+  if (!d || !d.nome) return {erros: ['falta o destino']};
+  if (!isCoord(d.coordenadas)) erros.push('coordenadas do destino inválidas');
+  if (!d.base || !d.base.nome || !isCoord(d.base.coordenadas)) erros.push('base sem nome ou coordenadas');
+  else if (isCoord(d.coordenadas) && longe(d.base.coordenadas, d.coordenadas, 1)) erros.push('base longe demais do destino');
+  if (erros.length) return {erros};
+  const ids = new Set(T.destinos.filter((_, i) => i !== k).map(x => x.id));
+  const objIds = new Set(T.perfil.objetivos.map(o => o.id));
+  return {erros, valor: {id: unico(slug(d.nome), ids), nome: String(d.nome), tipo: ['cidade', 'regiao', 'bairro'].includes(d.tipo) ? d.tipo : 'cidade', ...(d.pais ? {pais: String(d.pais)} : {}),
+    coordenadas: d.coordenadas, periodo: {...d0.periodo}, noites: d0.noites, motivo: String(d.motivo || ''), objetivos: (d.objetivos || []).map(slug).filter(x => objIds.has(x)),
+    base: {nome: String(d.base.nome), coordenadas: d.base.coordenadas, motivo: String(d.base.motivo || ''), status: 'proposta', alternativas: (d.base.alternativas || []).filter(x => x && x.nome).map(x => ({nome: String(x.nome), quando_escolher: String(x.quando_escolher || '')}))},
+    ...(d.clima ? {clima: String(d.clima)} : {}), sazonal: (d.sazonal || []).map(String), cor: d0.cor, imagem_query: String(d.nome)}};
+}
+const promptTroca = (T, k, pedido) => papel('orquestrador', 'O viajante quer trocar um destino da viagem já planejada. Você define o novo destino, no mesmo período.') + `
+Objetivos: ${JSON.stringify(T.perfil.objetivos)}
+Viagem atual, em ordem: ${JSON.stringify(resumoDest(T))}
+Destino que sai: ${T.destinos[k].nome} (${T.destinos[k].periodo.inicio} a ${T.destinos[k].periodo.fim}, ${T.destinos[k].noites} noites).
+Pedido do viajante: "${pedido}"
+Escolha o novo destino conforme o pedido, com base ideal justificada pelos objetivos e pela logística entre o destino anterior e o seguinte.
+Formato: {"destino": {...}} com nome, tipo, pais, coordenadas, motivo, objetivos, base {nome, coordenadas, motivo, alternativas}, clima, sazonal. O período é mantido pelo app.
+Schema: ${JSON.stringify({destino: SCHEMA.properties.destinos.items, $defs: SCHEMA.$defs})}`;
+
+/* tipo: 'base' | 'cidade' | 'dias'. Roda só os agentes afetados numa cópia da viagem; se algo falhar, a original fica intacta. */
+async function ajustar(tipo, destId, texto) {
+  const original = V, T = JSON.parse(JSON.stringify(V));
+  const k = T.destinos.findIndex(d => d.id === destId);
+  if (k < 0 || !texto.trim()) return null;
+  const nome0 = T.destinos[k].nome;
+  const rotulo = {base: `Trocar a base de ${nome0} para "${texto}"`, cidade: `Trocar ${nome0}: "${texto}"`, dias: `Refazer os dias em ${nome0}: "${texto}"`}[tipo];
+  Object.assign(GEN, {rodando: true, passos: [], trip: T, erro: '', ctrl: new AbortController(), pedido: rotulo, prontas: new Set(T.sessoes.map(s => s.id)), t0: Date.now(), ajuste: [tipo, destId, texto]});
+  const sample = await use('sample');
+  WEB = !!(sample && (await sample.limits?.())?.webSearch);
+  const nota = `Ajuste: ${rotulo}`;
+  const did = () => T.destinos[k].id;
+  try {
+    if (tipo === 'cidade') { passo('plano', `Orquestrador: escolher o destino no lugar de ${nome0}`, 0); passo('rota', 'Rota entre as bases', 1); passo('pontos-novo', 'Lugares no novo destino', 1); }
+    passo('roteiro-aj', tipo === 'dias' ? `Roteiro de ${nome0}` : 'Roteiro do destino ajustado', 2);
+    if (tipo !== 'dias') passo('hosp', 'Hospedagens do destino ajustado', 3);
+    passo('custos', 'Custos', 3);
+    ['s-' + destId, 'calendario', 'custos', ...(tipo !== 'dias' ? ['hospedagem'] : []), ...(tipo === 'cidade' ? ['rota'] : [])].forEach(x => GEN.prontas.delete(x));
+    desenharProgresso();
+    const reg = (agente, fase, secoes, pid) => { const p = GEN.passos.find(x => x.id === pid); T.meta.geracao.push({agente, fase, secoes, status: 'ok', observacao: [nota, p?.nota, p?.t0 ? 'levou ' + seg((p.t1 || Date.now()) - p.t0) : ''].filter(Boolean).join(' · ').slice(0, 400)}); };
+
+    if (tipo === 'cidade') {
+      const novo = await perguntar('plano', promptTroca(T, k, texto), {tier: 'complex', fix: v => fixTroca(v, T, k)});
+      T.pontos = T.pontos.filter(p => p.destino !== destId);
+      T.dias = T.dias.filter(x => x.destino !== destId);
+      T.hospedagens = T.hospedagens.filter(h => h.destino !== destId);
+      T.destinos[k] = novo; T.sessoes = sessoesDe(T); reg('orquestrador', 0, ['destinos:' + novo.id], 'plano');
+      const [tr, ps] = await Promise.all([
+        perguntar('rota', promptRota(T), {web: true, fix: v => fixRota(v, T)}),
+        perguntar('pontos-novo', promptPontos(T, novo), {web: true, fix: v => fixPontos(v, T, novo, new Set(T.pontos.map(p => p.id)))})]);
+      T.trajeto = tr; T.pontos = [...T.pontos, ...ps]; religarTrechos(T);
+      reg('rota', 1, ['trajeto'], 'rota'); reg('pontos', 1, ['pontos:' + novo.id], 'pontos-novo'); GEN.prontas.add('rota');
+    }
+    const r = await perguntar('roteiro-aj', promptRoteiro(T, k, tipo === 'dias' ? texto : '', tipo === 'base' ? texto : ''), {fix: v => fixRoteiro(v, T, k, tipo === 'base' ? texto : '')});
+    T.destinos[k].base = r.base;
+    T.dias = [...T.dias.filter(x => x.destino !== did()), ...r.dias].sort((a, b) => a.data.localeCompare(b.data)).map(x => ({...x, numero: entre(T.perfil.datas.chegada, x.data) + 1}));
+    T.sessoes = sessoesDe(T); reg('roteiro', 2, ['dias:' + did(), 'destinos.base'], 'roteiro-aj');
+    GEN.prontas.add('s-' + did()); GEN.prontas.add('calendario'); desenharProgresso();
+    if (tipo !== 'dias') {
+      const hs = await perguntar('hosp', promptHosp(T, [T.destinos[k]]), {web: true, fix: v => fixHosp(v, T, [T.destinos[k]])});
+      T.hospedagens = T.destinos.map(d => d.id === did() ? hs[0] : T.hospedagens.find(h => h.destino === d.id)).filter(Boolean);
+      reg('hospedagem', 3, ['hospedagens:' + did()], 'hosp'); GEN.prontas.add('hospedagem');
+    }
+    T.custos = await perguntar('custos', promptCustos(T), {fix: v => fixCustos(v, T)}); reg('custos', 3, ['custos'], 'custos');
+    GEN.prontas.add('custos');
+    if (T.meta.id === EXEMPLO.meta.id) { T.meta.id = 'v-' + Date.now().toString(36); T.meta.titulo = (T.meta.titulo + ' (ajustada)').slice(0, 60); }
+    T.meta.gerado_em = new Date().toISOString();
+    GEN.rodando = false;
+    await salvarViagem(T);
+    return T;
+  } catch (e) {
+    const f = GEN.passos.find(x => x.status === 'erro'); GEN.rodando = false; GEN.erro = (f ? `${f.nome} falhou: ` : '') + (e.message || String(e)) + '. A viagem original não foi alterada.'; GEN.trip = null;
+    if (V === T) setTrip(original);
     desenharProgresso();
     return null;
   }
