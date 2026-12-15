@@ -26,7 +26,11 @@ p{margin:.4em 0;max-width:68ch}
 .mute{color:var(--mute)}.small{font-size:14px}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px max(4vw,16px);min-height:56px}
 .top a.home{font-weight:900;text-decoration:none;font-size:18px;display:flex;gap:8px;align-items:center;min-height:44px}
-.top .crumb{color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .crumb{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden}
+.top .crumb a:not(.home){text-decoration:none;overflow:hidden;text-overflow:ellipsis}.top .crumb a:not(.home):hover{text-decoration:underline}
+.top .back{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
+.top .back[hidden]{display:none}
+@media(max-width:600px){.top .crumb a:not(.home),.top .crumb .sep{display:none}}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--acc);flex:none;display:inline-block}
 main{animation:in .28s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
@@ -109,7 +113,7 @@ ul.plain{margin:.4em 0;padding-left:1.2em}ul.plain li{margin:.3em 0}
 </style>
 </head>
 <body>
-<header class="top"><a class="home" href="#"><span class="dot"></span><span id="brand">Roteiro</span></a><span class="crumb" id="crumb"></span></header>
+<header class="top"><a class="back" id="back" href="#" hidden>← <span id="backl">Voltar</span></a><nav class="crumb" id="crumb" aria-label="Você está em"><a class="home" href="#"><span class="dot"></span><span id="brand">Roteiro</span></a></nav></header>
 <main id="app"><div class="band"><p>Carregando roteiro…</p></div></main>
 <script type="application/json" id="viagem">__VIAGEM__</script>
 <script type="application/json" id="geo">__GEO__</script>
@@ -304,11 +308,11 @@ function notFound() { return `<section class="band"><div class="wrap"><h2>Págin
 
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  let html, crumb = '', after;
+  let html, trail = [], after;
   if (!h) html = home();
-  else if (/^dia-\d+$/.test(h)) { const n = +h.slice(4); html = dia(n); const x = V.dias.find(d => d.numero === n); crumb = x ? `Dia ${n}` : ''; }
+  else if (/^dia-\d+$/.test(h)) { const n = +h.slice(4); html = dia(n); const x = V.dias.find(d => d.numero === n); if (x) { const sid = sessOfDest[x.destino]; trail = [[sid, sess[sid].titulo], [h, `Dia ${n}`]]; } }
   else if (sess[h]) {
-    const s = sess[h]; crumb = s.titulo;
+    const s = sess[h]; trail = [[h, s.titulo]];
     html = {visao_geral: visao, rota, calendario, hospedagem, custos}[s.tipo]?.() ?? (s.tipo === 'destino' ? destino(s) : notFound());
     if (s.tipo === 'destino' && dest[s.ref]) after = () => {
       const d = dest[s.ref]; destPois(d, 'todos');
@@ -322,7 +326,10 @@ function route() {
   else html = notFound();
   const app = $('#app');
   app.innerHTML = html; app.style.animation = 'none'; void app.offsetWidth; app.style.animation = '';
-  $('#crumb').textContent = crumb ? '· ' + crumb : '';
+  const crumb = $('#crumb'); crumb.querySelectorAll(':scope > :not(.home)').forEach(x => x.remove());
+  for (const [id, t] of trail) { const sp = document.createElement('span'); sp.className = 'sep'; sp.textContent = '›'; const a = document.createElement('a'); a.href = '#' + id; a.textContent = t; crumb.append(sp, a); }
+  const back = $('#back'), par = trail.length > 1 ? trail[trail.length - 2] : ['', 'Capa'];
+  back.hidden = !h; back.href = '#' + par[0]; $('#backl').textContent = par[1].length > 22 ? 'Voltar' : par[1];
   if (after) after();
   window.scrollTo(0, 0);
 }
