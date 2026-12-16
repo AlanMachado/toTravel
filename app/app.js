@@ -1,6 +1,5 @@
 const EXEMPLO = JSON.parse(document.getElementById('viagem').textContent);
 let V, dest, poi, sess, sessOfDest;
-const G = JSON.parse(document.getElementById('geo').textContent);
 const $ = s => document.querySelector(s);
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C = s => /^#[0-9a-f]{6}$/i.test(s) ? s : '#233a6e';
@@ -13,7 +12,8 @@ function setTrip(v) {
   $('#brand').textContent = V.meta.titulo;
 }
 const AIR = {HND: {lat: 35.5494, lng: 139.7798, nome: 'Haneda'}, NRT: {lat: 35.772, lng: 140.3929, nome: 'Narita'}};
-const where = id => id.startsWith('aeroporto:') ? AIR[id.slice(10)] : dest[id] && {...dest[id].coordenadas, nome: dest[id].nome};
+const aero = c => { const a = V.trajeto?.aeroportos?.[c]; return a ? {...a.coordenadas, nome: a.nome} : AIR[c]; };
+const where = id => id.startsWith('aeroporto:') ? aero(id.slice(10)) : dest[id] && {...dest[id].coordenadas, nome: dest[id].nome};
 const GROUPS = [
   {id: 'compras', nome: 'Compras', cor: '#e0401f', cats: ['compras_luxo','compras_casual','tenis','oculos','eletronicos','anime']},
   {id: 'comida', nome: 'Comida e bares', cor: '#c77800', cats: ['gastronomia','mercado','bar']},
@@ -35,12 +35,61 @@ const moneyK = (n, m) => fmt(n, m, n >= 1e4 ? {notation: 'compact', maximumFract
 const dur = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + ' min';
 const fonte = f => f && !f.verificado ? 'estimativa não verificada' : 'verificado';
 
-/* Mapa: projeção equirretangular igual à do contorno pré-calculado */
-const proj = (lat, lng) => [(lng - G.W) * G.K * G.C, (G.N - lat) * G.K];
-function map({pts, lines = [], pad = 0.18, coast = true, min = 0.12, labels = true}) {
+/* Mapa: contorno do mundo (Natural Earth, gerado por scripts/gerar_contornos.py) carregado dos arquivos do próprio app.
+   Projeção equirretangular com escala cos(lat0) por mapa: boa para regiões e cidades. */
+const K = 100;
+const GEO = {};
+function decodeGeo(g) {
+  return g.p.map(([x0, y0, x1, y1, aneis]) => ({b: [x0, y0, x1, y1], rings: aneis.map(r => {
+    const pts = []; let x = 0, y = 0;
+    for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; pts.push([x / g.q, y / g.q]); }
+    return pts;
+  })}));
+}
+function carregarGeo(nivel) {
+  const k = 'p' + nivel;
+  if (!GEO[k]) GEO[k] = fetch(nivel === 'd' ? 'geo/contorno-detalhe.json' : 'geo/contorno-media.json')
+    .then(r => r.ok ? r.json() : null).then(t => t && decodeGeo(t)).catch(() => null)
+    .then(x => { GEO[nivel] = x; if (x) requestAnimationFrame(pintar); return x; });
+  return GEO[k];
+}
+function terra(polys, [x, y, w, h, lat0]) {
+  const c = Math.cos(lat0 * Math.PI / 180), mx = w * .25, my = h * .25;
+  const L0 = (x - mx) / (K * c), L1 = (x + w + mx) / (K * c), A1 = -(y - my) / K, A0 = -(y + h + my) / K;
+  const tol = w / 500;
+  let d = '';
+  for (const p of polys) {
+    if (p.b[2] < L0 || p.b[0] > L1 || p.b[3] < A0 || p.b[1] > A1) continue;
+    for (const r of p.rings) {
+      let s = '', lx = 1e9, ly = 1e9, n = 0;
+      for (const [lng, lat] of r) {
+        const px = Math.min(Math.max(lng * K * c, x - mx), x + w + mx), py = Math.min(Math.max(-lat * K, y - my), y + h + my);
+        if (Math.abs(px - lx) + Math.abs(py - ly) < tol) continue;
+        s += (n++ ? 'L' : 'M') + px.toFixed(2) + ' ' + py.toFixed(2); lx = px; ly = py;
+      }
+      if (n > 2) d += s + 'Z';
+    }
+  }
+  return d;
+}
+function pintar() {
+  for (const g of document.querySelectorAll('svg.map g[data-v]')) {
+    const v = g.dataset.v.split(',').map(Number), span = v[2] / (K * Math.cos(v[4] * Math.PI / 180));
+    const quer = span < 6 ? 'd' : 'm';
+    if (g.dataset.ok === quer) continue;
+    const polys = GEO[quer] || (quer === 'd' && g.dataset.ok !== 'm' ? GEO.m : null);
+    if (GEO[quer] === undefined) carregarGeo(quer);
+    if (!polys) continue;
+    g.innerHTML = `<path class="land" d="${terra(polys, v)}" style="stroke-width:${v[2] / 400}"/>`;
+    g.dataset.ok = GEO[quer] ? quer : 'm';
+  }
+}
+function map({pts, lines = [], pad = 0.18, min = 0.12, labels = true}) {
+  const lat0 = pts.reduce((s, p) => s + p.lat, 0) / pts.length, c = Math.cos(lat0 * Math.PI / 180);
+  const proj = (lat, lng) => [lng * K * c, -lat * K];
   const xy = pts.map(p => proj(p.lat, p.lng));
-  let [x0, y0, x1, y1] = [Math.min(...xy.map(p => p[0])), Math.min(...xy.map(p => p[1])), Math.max(...xy.map(p => p[0])), Math.max(...xy.map(p => p[1]))];
-  let w = Math.max(x1 - x0, min * G.K), h = Math.max(y1 - y0, min * G.K * .7);
+  const [x0, y0, x1, y1] = [Math.min(...xy.map(p => p[0])), Math.min(...xy.map(p => p[1])), Math.max(...xy.map(p => p[0])), Math.max(...xy.map(p => p[1]))];
+  let w = Math.max(x1 - x0, min * K), h = Math.max(y1 - y0, min * K * .7);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   if (w / h < 1.25) w = h * 1.25;
   w *= 1 + pad * 2; h *= 1 + pad * 2;
@@ -58,7 +107,16 @@ function map({pts, lines = [], pad = 0.18, coast = true, min = 0.12, labels = tr
       (labels && p.label ? `<text x="${x + r + u * .8}" y="${y + u * .6}" style="font-size:${u * 2.6}px;stroke-width:${u * .5}px">${E(p.label)}</text>` : '');
     return p.href ? `<a href="${E(p.href)}" aria-label="${E(p.label || p.title || '')}"><title>${E(p.title || p.label || '')}</title>${inner}</a>` : `<g><title>${E(p.title || p.label || '')}</title>${inner}</g>`;
   }).join('');
-  return `<svg class="map" viewBox="${vb.join(' ')}" role="img" aria-label="Mapa">${coast ? `<path class="land" d="${G.d}" style="stroke-width:${u * .25}"/>` : ''}${ln}${dots}</svg>`;
+  return `<svg class="map" viewBox="${vb.join(' ')}" role="img" aria-label="Mapa"><g data-v="${[...vb, lat0].join(',')}"></g>${ln}${dots}</svg>`;
+}
+/* Links para ruas e rotas fora do app */
+const cidadeDe = d => d ? d.nome.replace(/ \(.*\)/, '') : '';
+const gmLugar = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([p.nome, p.bairro, cidadeDe(dest[p.destino])].filter(Boolean).join(', '));
+function gmRota(d, ps) {
+  if (!ps.length) return '';
+  const q = p => [p.nome, cidadeDe(d)].join(', ');
+  const o = [d.base.nome, cidadeDe(d)].join(', '), fim = ps[ps.length - 1], meio = ps.slice(0, -1).slice(0, 8);
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(q(fim)) + (meio.length ? '&waypoints=' + encodeURIComponent(meio.map(q).join('|')) : '');
 }
 
 function card(s) {
@@ -104,8 +162,9 @@ function visao() {
 
 function rota() {
   const T = V.trajeto;
-  const pts = V.destinos.map(d => ({...d.coordenadas, cor: d.cor, label: d.nome.replace(/ \(.*\)/, ''), href: '#' + sessOfDest[d.id], r: 2}));
-  const airs = [...new Set(T.trechos.flatMap(t => [t.de, t.para]).filter(x => x.startsWith('aeroporto:') && AIR[x.slice(10)]))].map(a => ({...AIR[a.slice(10)], cor: '#888888', label: AIR[a.slice(10)].nome, r: 1.4}));
+  const vistos = new Set();
+  const pts = V.destinos.map(d => { const l = d.nome.replace(/ \(.*\)/, ''), novo = !vistos.has(l); vistos.add(l); return {...d.coordenadas, cor: d.cor, label: novo ? l : '', title: d.nome, href: '#' + sessOfDest[d.id], r: novo ? 2 : 1.5}; });
+  const airs = [...new Set(T.trechos.flatMap(t => [t.de, t.para]).filter(x => x.startsWith('aeroporto:') && aero(x.slice(10))))].map(a => ({...aero(a.slice(10)), cor: '#888888', label: aero(a.slice(10)).nome, r: 1.4}));
   const lines = T.trechos.map(t => ({a: where(t.de), b: where(t.para), cor: '#e0401f', dash: t.de.includes(':') || t.para.includes(':')})).filter(l => l.a && l.b);
   const nm = id => (where(id) || {nome: id}).nome;
   return head('O caminho', T.resumo, '#e0401f') + `<section class="band"><div class="wrap grid2">
@@ -150,10 +209,11 @@ function destPois(d, g) {
   const show = ps.map((p, i) => ({p, n: i + 1})).filter(x => g === 'todos' || grp(x.p.categoria).id === g);
   $('#pmap').innerHTML = map({pts: [{...d.base.coordenadas, cor: '#1c1b1f', label: 'Base', r: 1.8}, ...show.map(x => ({...x.p.coordenadas, cor: grp(x.p.categoria).cor, n: x.n, title: x.p.nome, href: '#p-' + x.p.id, r: 2.8}))], pad: .12, min: .03});
   $('#plist').innerHTML = show.map(x => poiItem(x.p, x.n)).join('');
+  pintar();
 }
 function poiItem(p, n) {
   const g = grp(p.categoria);
-  return `<li id="p-${E(p.id)}"><span class="num" style="background:${g.cor}">${n}</span><div class="poi-d"><h3>${E(p.nome)}</h3><span class="mute small">${E(CAT[p.categoria] || p.categoria)} · ${E(p.bairro || '')} · ${dur(p.duracao_min)}${p.preco != null ? ' · ' + (p.preco ? simbolo().repeat(p.preco) : 'grátis') : ''}${p.horario ? ' · ' + E(p.horario) : ''}</span><p>${E(p.por_que)}</p>${p.dica ? `<p class="small"><b>Dica:</b> ${E(p.dica)}</p>` : ''}${p.fonte?.url ? `<p class="small src"><a href="${E(p.fonte.url)}" rel="noopener">Fonte</a></p>` : ''}</div></li>`;
+  return `<li id="p-${E(p.id)}"><span class="num" style="background:${g.cor}">${n}</span><div class="poi-d"><h3>${E(p.nome)}</h3><span class="mute small">${E(CAT[p.categoria] || p.categoria)} · ${E(p.bairro || '')} · ${dur(p.duracao_min)}${p.preco != null ? ' · ' + (p.preco ? simbolo().repeat(p.preco) : 'grátis') : ''}${p.horario ? ' · ' + E(p.horario) : ''}</span><p>${E(p.por_que)}</p>${p.dica ? `<p class="small"><b>Dica:</b> ${E(p.dica)}</p>` : ''}<p class="small src"><a href="${E(gmLugar(p))}" rel="noopener">Abrir no Google Maps</a>${p.fonte?.url ? ` · <a href="${E(p.fonte.url)}" rel="noopener">Fonte</a>` : ''}</p></div></li>`;
 }
 
 function dia(n) {
@@ -169,7 +229,7 @@ function dia(n) {
       const p = a.ponto && poi[a.ponto];
       return `<li><span class="h">${E(a.hora)}</span><div>${a.deslocamento ? `<div class="mv">${E(MEIO[a.deslocamento.meio] || a.deslocamento.meio)}, ${dur(a.deslocamento.duracao_min)}</div>` : ''}<h3>${E(a.titulo)}</h3>${a.duracao_min ? `<span class="mute small">${dur(a.duracao_min)}</span>` : ''}${p ? `<p class="small">${E(p.por_que)} <a href="#${E(sessOfDest[p.destino])}">Ver em ${E(d.nome.replace(/ \(.*\)/, ''))}</a></p>${p.dica ? `<p class="small"><b>Dica:</b> ${E(p.dica)}</p>` : ''}` : ''}${a.nota ? `<p class="small mute">${E(a.nota)}</p>` : ''}</div></li>`;
     }).join('')}</ol>
-    <div>${ps.length ? map({pts: [{...d.base.coordenadas, cor: '#1c1b1f', label: 'Base', r: 1.6}, ...ps.map((p, i) => ({...p.coordenadas, cor: d.cor, n: i + 1, title: p.nome, r: 3}))], lines, pad: .15, min: .03}) + `<ol class="small" style="padding-left:1.4em">${ps.map(p => `<li>${E(p.nome)}</li>`).join('')}</ol>` : ''}</div>
+    <div>${ps.length ? map({pts: [{...d.base.coordenadas, cor: '#1c1b1f', label: 'Base', r: 1.6}, ...ps.map((p, i) => ({...p.coordenadas, cor: d.cor, n: i + 1, title: p.nome, r: 3}))], lines, pad: .15, min: .03}) + `<ol class="small" style="padding-left:1.4em">${ps.map(p => `<li>${E(p.nome)}</li>`).join('')}</ol><p class="src"><a class="btn" href="${E(gmRota(d, ps))}" rel="noopener">Rota do dia no Google Maps</a></p>` : ''}</div>
   </div>
   <div class="wrap nav2">${prev ? `<a class="btn" href="#dia-${prev.numero}">← Dia ${prev.numero}</a>` : '<span></span>'}<a class="btn" href="#calendario">Calendário</a>${next ? `<a class="btn" href="#dia-${next.numero}">Dia ${next.numero} →</a>` : '<span></span>'}</div></section>`;
 }
@@ -389,9 +449,11 @@ function route() {
   const back = $('#back'), par = trail.length > 1 ? trail[trail.length - 2] : ['', 'Capa'];
   back.hidden = !h; back.href = '#' + par[0]; $('#backl').textContent = par[1].length > 22 ? 'Voltar' : par[1];
   if (after) after();
+  pintar();
   window.scrollTo(0, 0);
 }
 setTrip(EXEMPLO);
+carregarGeo('m');
 window.addEventListener('hashchange', route);
 route();
 const atual = LS.get('totravel.atual', null);

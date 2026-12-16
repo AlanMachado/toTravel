@@ -133,13 +133,16 @@ function fixRota(v, T) {
     if (a.base.nome !== b.base.nome && !trechos.some(t => t.de === a.id && t.para === b.id)) erros.push(`falta o trecho de "${a.id}" para "${b.id}" em ${b.periodo.inicio}`);
   }
   const passes = (tr.passes || []).filter(p => p && p.nome).map(p => ({nome: String(p.nome), ...(p.custo ? {custo: {valor: +p.custo.valor || 0, moeda: /^[A-Z]{3}$/.test(p.custo.moeda || '') ? p.custo.moeda : 'USD', por: 'pessoa'}} : {}), recomendado: !!p.recomendado, motivo: String(p.motivo || '')}));
-  return {erros, valor: {resumo: String(tr.resumo || ''), passes, trechos}};
+  const aeroportos = {};
+  for (const [c, x] of Object.entries(tr.aeroportos || {})) if (/^[A-Z]{3}$/.test(c) && x && isCoord(x.coordenadas)) aeroportos[c] = {nome: String(x.nome || c), coordenadas: x.coordenadas};
+  for (const t of trechos) for (const k of ['de', 'para']) if (t[k].startsWith('aeroporto:') && !aeroportos[t[k].slice(10)]) erros.push(`inclua em "aeroportos" o ${t[k].slice(10)} com nome e coordenadas`);
+  return {erros, valor: {resumo: String(tr.resumo || ''), aeroportos, passes, trechos}};
 }
 const promptRota = T => papel('rota', 'Você monta os deslocamentos entre as bases da viagem.') + `
 Datas: chegada ${T.perfil.datas.chegada}, partida ${T.perfil.datas.partida}. Viajantes: ${JSON.stringify(T.perfil.viajantes)}.
 Destinos, em ordem: ${JSON.stringify(resumoDest(T))}
 O que fazer:
-- Um trecho do aeroporto de chegada até a primeira base (data da chegada), um entre cada par de destinos consecutivos (na data de início do seguinte) e um da última base ao aeroporto (data da partida). Escolha os aeroportos mais prováveis e use "aeroporto:<IATA>".
+- Um trecho do aeroporto de chegada até a primeira base (data da chegada), um entre cada par de destinos consecutivos (na data de início do seguinte) e um da última base ao aeroporto (data da partida). Escolha os aeroportos mais prováveis, use "aeroporto:<IATA>" e inclua cada um em "aeroportos" com nome e coordenadas.
 - Para cada trecho, 1 a 3 opções com serviço, duração em minutos e preço atual por pessoa na moeda local; marque exatamente uma como recomendada.
 - Avalie passes de transporte e diga se compensam.
 - ${fonteTxt()}

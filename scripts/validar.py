@@ -58,6 +58,10 @@ def regras(v):
         for lado in ("de", "para"):
             if not t[lado].startswith("aeroporto:") and t[lado] not in destinos:
                 erros.append(f"trecho {t['id']}: {lado} desconhecido {t[lado]}")
+        aeros = v["trajeto"].get("aeroportos")
+        for lado in ("de", "para"):
+            if aeros is not None and t[lado].startswith("aeroporto:") and t[lado][10:] not in aeros:
+                erros.append(f"trecho {t['id']}: aeroporto {t[lado][10:]} sem entrada em trajeto.aeroportos")
         if sum(o["recomendada"] for o in t["opcoes"]) != 1:
             erros.append(f"trecho {t['id']}: deve ter exatamente uma opção recomendada")
 
