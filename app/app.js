@@ -112,11 +112,15 @@ function map({pts, lines = [], pad = 0.18, min = 0.12, labels = true}) {
 }
 /* Links para ruas e rotas fora do app */
 const cidadeDe = d => d ? d.nome.replace(/ \(.*\)/, '') : '';
-const gmLugar = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([p.nome, p.bairro, cidadeDe(dest[p.destino])].filter(Boolean).join(', '));
+const cidadeLocal = d => d ? d.nome_local || cidadeDe(d) : '';
+// Busca na língua local quando houver: nome e endereço locais funcionam melhor no Google Maps do que nomes traduzidos.
+const qLugar = p => p.endereco_local ? [p.nome_local || p.nome, p.endereco_local].join(' ') : [p.nome_local || p.nome, p.nome_local ? '' : p.bairro, cidadeLocal(dest[p.destino])].filter(Boolean).join(', ');
+const qBase = d => d.base.nome_local ? [d.base.nome_local, cidadeLocal(d)].join(' ') : `${d.base.coordenadas.lat},${d.base.coordenadas.lng}`;
+const gmLugar = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(qLugar(p));
 function gmRota(d, ps) {
   if (!ps.length) return '';
-  const q = p => [p.nome, cidadeDe(d)].join(', ');
-  const o = [d.base.nome, cidadeDe(d)].join(', '), fim = ps[ps.length - 1], meio = ps.slice(0, -1).slice(0, 8);
+  const q = qLugar;
+  const o = qBase(d), fim = ps[ps.length - 1], meio = ps.slice(0, -1).slice(0, 8);
   return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(q(fim)) + (meio.length ? '&waypoints=' + encodeURIComponent(meio.map(q).join('|')) : '');
 }
 
@@ -135,7 +139,7 @@ function home() {
   const longas = V.dias.filter(d => d.noite_longa).length;
   const p = V.perfil.datas;
   return `<section class="band"><div class="wrap hero">
-    <div><p class="mute">${dm(p.chegada)} a ${dm(p.partida)} de ${ymd(p.partida).getUTCFullYear()}</p><h1>${E(V.meta.titulo)}</h1><p style="font-size:18px">${E(V.meta.subtitulo || '')}</p><div class="actions"><a class="btn" href="#agentes">Como os agentes montaram</a></div><div class="facts"><div><b>${p.dias}</b><span>dias</span></div><div><b>${V.destinos.length}</b><span>bases</span></div><div><b>${V.pontos.length}</b><span>lugares</span></div><div><b>${longas}</b><span>noites longas</span></div></div></div>
+    <div><p class="mute">${dm(p.chegada)} a ${dm(p.partida)} de ${ymd(p.partida).getUTCFullYear()}</p><h1>${E(V.meta.titulo)}</h1><p style="font-size:18px">${E(V.meta.subtitulo || '')}</p><div class="facts"><div><b>${p.dias}</b><span>dias</span></div><div><b>${V.destinos.length}</b><span>bases</span></div><div><b>${V.pontos.length}</b><span>lugares</span></div><div><b>${longas}</b><span>noites longas</span></div></div></div>
     <div>${map({pts, lines, pad: .3, labels: true})}<p class="mute small">Toque numa cidade para abrir.</p></div>
   </div></section>
   <section class="band" style="padding-top:0"><div class="wrap cards">${V.sessoes.map(card).join('')}</div></section>`;
@@ -147,17 +151,13 @@ function head(t, sub, cor, extra = '') {
 
 function visao() {
   const P = V.perfil;
-  const fases = ['Entende o pedido', 'Rota e lugares', 'Roteiro dia a dia', 'Hospedagem e custos'];
-  return head('Por que este roteiro', 'Objetivos, ritmo e premissas', '#1c1b1f', `<p style="font-size:18px;margin-top:14px">${E(P.viajantes.adultos)} adultos · ritmo ${E(P.ritmo.tipo)} · orçamento ${E(P.orcamento?.nivel || 'não informado')}</p>`) +
+  return head('Por que este roteiro', 'Objetivos, ritmo e premissas', '#1c1b1f', `<p style="font-size:18px;margin-top:14px">${E(P.viajantes.adultos)} adultos · ritmo ${E(P.ritmo.tipo)} · orçamento ${E(P.orcamento?.nivel || 'não informado')}</p>${V.meta.prompt_original ? `<p class="small" style="margin-top:10px;opacity:.85">Pedido: “${E(V.meta.prompt_original)}”</p>` : ''}`) +
   `<section class="band"><div class="wrap grid2">
     <div><h2>Objetivos</h2><div class="leg" style="margin-top:16px">${P.objetivos.map(o => `<div class="t"><header><h3>${E(o.descricao)}</h3><span class="mute small">${o.peso === 3 ? 'essencial' : o.peso === 2 ? 'importante' : 'desejável'}${o.quando ? ' · ' + E(o.quando) : ''}</span></header><div class="w"><i style="width:${o.peso / 3 * 100}%"></i></div></div>`).join('')}</div></div>
     <div><h2>Ritmo</h2><ul class="plain">${P.ritmo.regras.map(r => `<li>${E(r)}</li>`).join('')}</ul>
     <h2 class="sec" style="margin-bottom:8px">O que foi assumido</h2><ul class="plain">${P.premissas.map(r => `<li>${E(r)}</li>`).join('')}</ul></div>
   </div>
-  <div class="wrap sec"><h2>Como foi montado</h2><p><a class="btn" href="#agentes">Ver o histórico dos agentes</a></p><div class="steps">${fases.map((f, i) => {
-    const g = V.meta.geracao.filter(x => x.fase === i);
-    return `<div class="step"><small>Fase ${i}</small><h3>${f}</h3><p class="mute small">${E(g.map(x => x.agente).filter((x, j, a) => a.indexOf(x) === j).join(', '))}</p></div>`;
-  }).join('')}</div></div></section>`;
+</section>`;
 }
 
 function rota() {
@@ -259,15 +259,6 @@ function nomeAgente(g) {
   const ref = String(g.secoes[0] || '').split(':')[1], dn = ref && dest[ref]?.nome;
   return {orquestrador: g.fase === 0 ? 'Orquestrador: entender o pedido, destinos e bases' : 'Orquestrador: montagem final', rota: 'Rota entre as bases', pontos: `Lugares em ${dn || ref}`, roteiro: `Roteiro de ${dn || ref}`, hospedagem: 'Hospedagens', custos: 'Custos', manual: 'Feito à mão'}[g.agente] || g.agente;
 }
-function agentesPag() {
-  const G = V.meta.geracao || [];
-  const fases = ['Fase 0 · entender o pedido', 'Fase 1 · rota e lugares', 'Fase 2 · roteiro', 'Fase 3 · hospedagem, custos e montagem'];
-  return head('Histórico dos agentes', `Gerado em ${new Date(V.meta.gerado_em).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}`, '#1c1b1f',
-    `<p style="margin-top:14px">“${E(V.meta.prompt_original)}”</p>`) +
-  `<section class="band"><div class="wrap">${fases.map((f, i) => { const L = G.filter(g => g.fase === i); return L.length ? `<h2 class="sec" style="font-size:24px">${f}</h2><ol class="prog" style="margin-top:12px">${L.map(g => `<li class="${E(g.status)}"><span class="st"></span><div><b>${E(nomeAgente(g))}</b>${g.observacao ? `<div class="small mute">${E(g.observacao)}</div>` : ''}</div><span class="small mute">${E(ST_NOME[g.status] || g.status)}</span></li>`).join('')}</ol>` : ''; }).join('')}
-  ${G.some(g => g.agente === 'manual' || /à mão/.test(g.observacao || '')) ? '<p class="note">Esta viagem é o exemplo montado à mão: o histórico simula o que cada agente faria.</p>' : ''}</div></section>`;
-}
-
 function notFound() { return `<section class="band"><div class="wrap"><h2>Página não encontrada</h2><p><a href="#">Voltar à capa</a></p></div></section>`; }
 
 
@@ -275,7 +266,6 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let html, trail = [], after;
   if (!h) html = home();
-  else if (h === 'agentes') { html = agentesPag(); trail = [['visao-geral', sess['visao-geral']?.titulo || 'Por que este roteiro'], [h, 'Agentes']]; }
   else if (/^dia-\d+$/.test(h)) { const n = +h.slice(4); html = dia(n); const x = V.dias.find(d => d.numero === n); if (x) { const sid = sessOfDest[x.destino]; trail = [[sid, sess[sid].titulo], [h, `Dia ${n}`]]; } }
   else if (sess[h]) {
     const s = sess[h]; trail = [[h, s.titulo]];

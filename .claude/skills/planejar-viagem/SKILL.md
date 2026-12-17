@@ -27,6 +27,7 @@ Cada viagem fica em `viagens/<pasta>/`, com as partes em `viagens/<pasta>/partes
    - Viajantes, orçamento e objetivos com peso de 1 a 3, categorias e "quando" (por exemplo, compras nos 2 primeiros dias).
    - O ritmo, escrito como regras concretas que o agente de roteiro consegue seguir.
    - Os destinos na ordem que evita idas e voltas, com as noites distribuídas. Para cada um, a base ideal (bairro ou cidade) justificada pelos objetivos e pela logística, com alternativas. Uma cidade pode aparecer duas vezes, por exemplo para voltar à cidade do aeroporto no fim.
+   - Em cada destino e em cada base, `nome_local` na língua e escrita locais (por exemplo 日光 e 東武日光駅). Os links do Google Maps usam esses nomes.
    - Os destinos são contíguos: o primeiro começa na chegada, cada um começa no dia em que o anterior termina e o último termina na partida.
    - O que o pedido não disser, decida e registre em `premissas`. Não faça perguntas, a menos que falte o destino ou as datas.
 4. Confira com `python3 scripts/viagem.py secao plano <pasta>` e corrija até passar.
@@ -43,8 +44,6 @@ Chame os agentes com a ferramenta de subagentes, passando a pasta e, quando for 
 Depois de cada fase, confira as partes com `secao`. Se uma parte falhar, chame o mesmo agente de novo uma vez, colando os erros. Se falhar de novo, corrija você mesmo o arquivo.
 
 Se não houver ferramenta de subagentes, faça cada parte você mesmo, seguindo as instruções do arquivo do agente.
-
-Ao final, grave em `partes/geracao.json` uma lista com um item por agente chamado: `{"agente","fase","secoes","status","observacao"}`. `agente` é um de `orquestrador`, `rota`, `pontos`, `roteiro`, `hospedagem`, `custos` ou `manual` (quando você corrigiu à mão). `status` é `ok`, `parcial` (passou depois de nova tentativa ou correção) ou `erro`. Na `observacao`, diga o destino e o que aconteceu. Essa lista aparece na página de histórico dos agentes no app.
 
 ## Montar e gerar o app
 

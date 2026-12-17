@@ -117,6 +117,9 @@ def v_plano(pasta, _):
             erros.append(f"destino {x['id']}: base longe demais do destino")
     if fim != dt["partida"]:
         erros.append(f"o último destino termina em {fim}, mas a partida é {dt['partida']}")
+    for x in p["destinos"]:
+        if not x.get("nome_local") or not x["base"].get("nome_local"):
+            erros.append(f"destino {x['id']}: informe 'nome_local' do destino e da base, na língua local")
     objs = {o["id"] for o in p["perfil"]["objetivos"]}
     for x in p["destinos"]:
         for o in x.get("objetivos", []):
@@ -178,6 +181,9 @@ def v_pontos(pasta, dest):
     for p in L:
         if p["destino"] != dest:
             erros.append(f"lugar {p['id']}: destino deve ser {dest}")
+        for c in ("nome_local", "endereco_local"):
+            if not p.get(c, "").strip():
+                erros.append(f"lugar {p['id']}: falta '{c}' (na língua e escrita locais, para o Google Maps)")
         if p["id"] in vistos or p["id"] in outros:
             erros.append(f"id de lugar repetido: {p['id']} (use um prefixo do destino)")
         vistos.add(p["id"])

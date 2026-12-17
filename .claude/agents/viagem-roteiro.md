@@ -15,6 +15,7 @@ Você recebe o caminho de uma pasta de viagem, o id de um destino e, às vezes, 
    - Agrupe lugares próximos no mesmo dia, respeite horários de funcionamento e inclua deslocamentos realistas entre as atividades.
    - No dia com deslocamento, encaixe o trem ou o ônibus recomendado. No último dia da viagem, termine com a ida ao aeroporto.
    - Siga as regras do contexto: depois de noite longa o dia começa tarde, no máximo duas noites longas seguidas e nenhuma no último dia do destino nem na véspera da partida.
+   - Na `base`, mantenha `nome_local` (o nome da base na língua local, como 東武日光駅). Se mudar a base, escreva o novo `nome_local`.
    - Se os lugares mostrarem uma base melhor que a proposta, ajuste a base e explique no `motivo`. Se o viajante escolheu a base, use exatamente essa, com as coordenadas dela.
    - Se houver um pedido extra do viajante, ele tem prioridade, desde que respeite as regras.
 3. Grave em `<pasta>/partes/roteiro-<id>.json`.
