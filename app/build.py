@@ -28,14 +28,12 @@ def main():
     ap.add_argument("--um-arquivo", action="store_true")
     a = ap.parse_args()
     viagem = json.loads(Path(a.viagem).read_text(encoding="utf-8"))
-    schema = json.loads((RAIZ / "schema" / "viagem.schema.json").read_text(encoding="utf-8"))
     js = lambda n: (RAIZ / "app" / n).read_text(encoding="utf-8")
     html = (RAIZ / "app" / "index.template.html").read_text(encoding="utf-8")
     geo = ""
     if a.um_arquivo:
         geo = "".join(f'<script type="application/json" id="geo-{k}">{(RAIZ / "app" / "geo" / f).read_text(encoding="utf-8")}</script>\n' for k, f in GEO.items())
-    html = (html.replace("__VIAGEM__", inline(viagem)).replace("__SCHEMA__", inline(schema)).replace("__GEO_INLINE__", geo)
-            .replace("__AGENTES_JS__", js("agentes.js")).replace("__APP_JS__", js("app.js")))
+    html = (html.replace("__VIAGEM__", inline(viagem)).replace("__GEO_INLINE__", geo).replace("__APP_JS__", js("app.js")))
     saida = Path(a.saida)
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "index.html").write_text(html, encoding="utf-8")

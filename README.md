@@ -27,7 +27,7 @@ schema/viagem.schema.json   contrato (JSON Schema 2020-12)
 exemplos/japao-2027.json    viagem de exemplo, montada à mão
 scripts/validar.py          valida schema + referências + regras de ritmo
 scripts/gerar_contornos.py  gera app/geo/ a partir do world-atlas (Natural Earth)
-app/                        app em artifact (template, agentes.js, app.js, build.py)
+app/                        visualizador da viagem (template, app.js, build.py)
 app/geo/                    contorno do mundo: média (capa e rota) e detalhe (cidades e dias)
 ```
 
@@ -55,5 +55,5 @@ python3 scripts/validar.py exemplos/japao-2027.json
 
 1. **Contrato e exemplo** (este passo).
 2. App em artifact com navegação por cards e mapa, usando o exemplo.
-3. Orquestrador e agentes gerando o documento, primeiro dentro do artifact.
+3. Orquestrador e agentes gerando o documento: skill planejar-viagem no Claude Code.
 4. Avaliar a qualidade e, se preciso, mover os agentes para um backend com busca na web.
