@@ -26,7 +26,14 @@ As regras de ritmo do perfil viram checagens no validador: depois de noite longa
 schema/viagem.schema.json   contrato (JSON Schema 2020-12)
 exemplos/japao-2027.json    viagem de exemplo, montada à mão
 scripts/validar.py          valida schema + referências + regras de ritmo
+scripts/gerar_contornos.py  gera app/geo/ a partir do world-atlas (Natural Earth)
+app/                        app em artifact (template, agentes.js, app.js, build.py)
+app/geo/                    contorno do mundo: média (capa e rota) e detalhe (cidades e dias)
 ```
+
+Os mapas usam o contorno de países do [Natural Earth](https://www.naturalearthdata.com/) (domínio público), via [world-atlas](https://github.com/topojson/world-atlas) (licença em `app/geo/LICENSE-world-atlas`). O artifact não carrega mapas de ruas de outros sites, então cada lugar tem um link "Abrir no Google Maps" e cada dia um link "Rota do dia".
+
+Para gerar o app: `python3 app/build.py` (gera `app/dist/index.html` e `app/dist/geo/`).
 
 ## Validar
 

@@ -172,6 +172,20 @@
       "additionalProperties": false,
       "properties": {
         "resumo": { "type": "string" },
+        "aeroportos": {
+          "type": "object",
+          "description": "Aeroportos usados nos trechos, pelo código IATA, com nome e coordenadas (para o mapa).",
+          "propertyNames": { "pattern": "^[A-Z]{3}$" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["nome", "coordenadas"],
+            "additionalProperties": false,
+            "properties": {
+              "nome": { "type": "string" },
+              "coordenadas": { "$ref": "#/$defs/coordenadas" }
+            }
+          }
+        },
         "passes": {
           "type": "array",
           "description": "Passes de transporte avaliados (vale ou não vale a pena).",

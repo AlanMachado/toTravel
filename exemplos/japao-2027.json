@@ -393,6 +393,22 @@
   ],
   "trajeto": {
     "resumo": "Tóquio → Nikko → Nagano → (Tóquio) → Kawaguchiko → Tóquio. O sentido horário evita voltar a Tóquio entre Nikko e Nagano, usando a conexão em Omiya.",
+    "aeroportos": {
+      "HND": {
+        "nome": "Haneda",
+        "coordenadas": {
+          "lat": 35.5494,
+          "lng": 139.7798
+        }
+      },
+      "NRT": {
+        "nome": "Narita",
+        "coordenadas": {
+          "lat": 35.772,
+          "lng": 140.3929
+        }
+      }
+    },
     "passes": [
       {
         "nome": "JR Pass nacional 7 dias",
