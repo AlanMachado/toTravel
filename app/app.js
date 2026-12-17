@@ -230,6 +230,25 @@ function head(t, sub, cor, extra = '', d = null) {
   return `<section class="band head" style="${faixa(cor, d)}">${marca(d)}<div class="wrap"><p class="mute">${E(sub)}</p><h1>${E(t)}</h1>${extra}</div></section>`;
 }
 
+/* Cena em corte no topo do destino: captura como fundo, a cena viva por cima (sem interface, câmera parada). */
+const cenaUrl = (c, embed) => {
+  const q0 = c.enquadramento || {}, q = matchMedia('(max-width: 719px)').matches && q0.celular ? q0.celular : q0;
+  return E(c.arquivo) + (embed ? `#embed${['x', 'h', 'span'].filter(k => q[k] != null).map(k => `&${k}=${q[k]}`).join('')}` : '');
+};
+function headCena(d, sub, extra) {
+  const c = d.cena;
+  return `<section class="band head comcena" style="--c:${C(d.cor)}${c.imagem ? `;background-image:url('${E(c.imagem)}')` : ''}">
+    <iframe class="cena-fundo" src="${cenaUrl(c, true)}" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>
+    <div class="veu"></div><div class="wrap"><p class="mute">${E(sub)}</p><h1>${E(d.nome)}</h1>${extra}
+    <p style="margin-top:16px"><a class="explorar" href="#cena-${E(d.id)}">Explorar a cena: ${E(c.titulo)} →</a></p></div></section>`;
+}
+function cena(d) {
+  const c = d.cena;
+  return `<section class="band cena-pg"><div class="wrap"><p class="mute small">${E(d.nome)} · cena em corte</p><h1 style="font-size:clamp(26px,4vw,40px)">${E(c.titulo)}</h1>
+    <p class="small mute">Arraste para andar pela cena, toque nas pessoas e nos lugares. Medidas reais; interiores e pessoas são ilustrativos.${(c.fontes || []).filter(f => f.url).map((f, i) => ` <a href="${E(f.url)}" rel="noopener">Fonte ${i + 1}</a>`).join('')}</p></div>
+    <iframe class="cena-cheia" src="${cenaUrl(c, false)}" title="${E(c.titulo)} em corte"></iframe></section>`;
+}
+
 function visao() {
   const P = V.perfil;
   return head('Por que este roteiro', 'Objetivos, ritmo e premissas', secCor('visao_geral'), `<p style="font-size:18px;margin-top:14px">${E(P.viajantes.adultos)} adultos · ritmo ${E(P.ritmo.tipo)} · orçamento ${E(P.orcamento?.nivel || 'não informado')}</p>${V.meta.prompt_original ? `<p class="small" style="margin-top:10px;opacity:.85">Pedido: “${E(V.meta.prompt_original)}”</p>` : ''}`) +
@@ -269,8 +288,9 @@ function destino(s) {
   const ds = V.dias.filter(x => x.destino === d.id);
   const b = d.base;
   const st = {proposta: 'proposta', confirmada: 'confirmada pelo roteiro', ajustada: 'ajustada pelo roteiro'}[b.status];
-  return head(d.nome, `${dm(d.periodo.inicio)} a ${dm(d.periodo.fim)} · ${d.noites} noites`, d.cor,
-    `<p style="font-size:18px;margin-top:14px">${E(d.motivo)}</p><div class="chips">${d.clima ? `<span class="chip">${E(d.clima)}</span>` : ''}${(d.sazonal || []).map(x => `<span class="chip">${E(x)}</span>`).join('')}</div>${d.cor_origem && V.tema ? `<p class="small" style="margin-top:12px;opacity:.85">A cor: ${E(d.cor_origem)}</p>` : ''}`, d) +
+  const sub = `${dm(d.periodo.inicio)} a ${dm(d.periodo.fim)} · ${d.noites} noites`;
+  const extra = `<p style="font-size:18px;margin-top:14px">${E(d.motivo)}</p><div class="chips">${d.clima ? `<span class="chip">${E(d.clima)}</span>` : ''}${(d.sazonal || []).map(x => `<span class="chip">${E(x)}</span>`).join('')}</div>${d.cor_origem && V.tema && !d.cena ? `<p class="small" style="margin-top:12px;opacity:.85">A cor: ${E(d.cor_origem)}</p>` : ''}`;
+  return (d.cena ? headCena(d, sub, extra) : head(d.nome, sub, d.cor, extra, d)) +
   `<section class="band"><div class="wrap grid2">
     <div><h2>Base: ${E(b.nome)}</h2><p class="mute small">Base ${E(st)}</p><p>${E(b.motivo)}</p>${(b.alternativas || []).map(a => `<p class="small"><b>${E(a.nome)}:</b> ${E(a.quando_escolher)}</p>`).join('')}</div>
     <div><h2>Dias aqui</h2><div class="days" style="margin-top:16px">${ds.map(x => `<a class="day" href="#dia-${x.numero}" style="--c:${C(d.cor)}"><span class="mute small">Dia ${x.numero} · ${wd(x.data)}, ${dm(x.data)}</span><b>${E(x.titulo)}</b><span class="small mute">${E(x.intensidade)}${x.noite_longa ? ' · noite longa' : ''}</span></a>`).join('')}</div></div>
@@ -350,6 +370,7 @@ function route() {
   let html, trail = [], after;
   if (!h) html = home();
   else if (/^dia-\d+$/.test(h)) { const n = +h.slice(4); html = dia(n); const x = V.dias.find(d => d.numero === n); if (x) { const sid = sessOfDest[x.destino]; trail = [[sid, sess[sid].titulo], [h, `Dia ${n}`]]; } }
+  else if (h.startsWith('cena-') && dest[h.slice(5)]?.cena) { const d = dest[h.slice(5)], sid = sessOfDest[d.id]; html = cena(d); trail = [[sid, sess[sid].titulo], [h, 'Cena']]; }
   else if (sess[h]) {
     const s = sess[h]; trail = [[h, s.titulo]];
     html = {visao_geral: visao, rota, calendario, hospedagem, custos}[s.tipo]?.() ?? (s.tipo === 'destino' ? destino(s) : notFound());

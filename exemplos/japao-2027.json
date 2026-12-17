@@ -270,7 +270,37 @@
       "cor": "#9e2a2b",
       "cor_origem": "Vermelho-laca da ponte Shinkyo e dos portões do Toshogu.",
       "padrao": "kikko",
-      "imagem_query": "Nikko Toshogu shrine"
+      "imagem_query": "Nikko Toshogu shrine",
+      "cena": {
+        "titulo": "Santuário Toshogu",
+        "ponto": "toshogu",
+        "arquivo": "cenas/nikko-toshogu/index.html",
+        "imagem": "cenas/nikko-toshogu/capa.jpg",
+        "enquadramento": {
+          "x": -116,
+          "h": 20,
+          "span": 48,
+          "celular": {
+            "x": -80,
+            "h": 19,
+            "span": 42
+          }
+        },
+        "fontes": [
+          {
+            "tipo": "web",
+            "verificado": true,
+            "url": "https://tabi-mag.jp/tg0201/",
+            "em": "2026-12-17"
+          },
+          {
+            "tipo": "web",
+            "verificado": true,
+            "url": "https://tabi-mag.jp/tg0123/",
+            "em": "2026-12-17"
+          }
+        ]
+      }
     },
     {
       "id": "nagano",
