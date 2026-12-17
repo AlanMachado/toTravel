@@ -120,6 +120,8 @@
           "id": { "$ref": "#/$defs/id" },
           "nome": { "type": "string" },
           "nome_local": { "type": "string", "description": "Nome da cidade ou região na língua local." },
+          "cor_origem": { "type": "string", "description": "De onde vem a cor do destino (por exemplo, o vermelho-laca do santuário)." },
+          "padrao": { "$ref": "#/$defs/padrao", "description": "Padrão próprio do destino; sem ele, usa o padrão do tema." },
           "tipo": { "enum": ["cidade", "regiao", "bairro"] },
           "pais": { "type": "string" },
           "coordenadas": { "$ref": "#/$defs/coordenadas" },
@@ -395,6 +397,64 @@
       }
     },
 
+    "tema": {
+      "x-agente": "tema (fase 0)",
+      "description": "Direção de arte da viagem: paleta, padrão gráfico e fontes tirados do destino e da estação. O app aplica o tema; sem ele, usa o visual padrão.",
+      "type": "object",
+      "required": ["nome", "estacao", "inspiracao", "paleta", "padrao", "fontes"],
+      "additionalProperties": false,
+      "properties": {
+        "nome": { "type": "string", "description": "Nome curto do tema, como 'Outono no Japão'." },
+        "estacao": { "enum": ["primavera", "verao", "outono", "inverno", "seca", "chuvosa"] },
+        "inspiracao": { "type": "string", "description": "Uma ou duas frases sobre de onde vêm as cores e o padrão." },
+        "paleta": {
+          "type": "object",
+          "required": ["claro", "escuro"],
+          "additionalProperties": false,
+          "properties": { "claro": {
+              "type": "object",
+              "required": ["fundo", "tinta", "suave", "linha", "cartao", "acento", "destaque", "terra", "mar", "costa"],
+              "additionalProperties": false,
+              "properties": {
+                "fundo": { "$ref": "#/$defs/hex" }, "tinta": { "$ref": "#/$defs/hex" }, "suave": { "$ref": "#/$defs/hex" },
+                "linha": { "$ref": "#/$defs/hex" }, "cartao": { "$ref": "#/$defs/hex" }, "acento": { "$ref": "#/$defs/hex" },
+                "destaque": { "$ref": "#/$defs/hex", "description": "Segunda cor de destaque, para links e detalhes." },
+                "terra": { "$ref": "#/$defs/hex" }, "mar": { "$ref": "#/$defs/hex" }, "costa": { "$ref": "#/$defs/hex" }
+              }
+            }, "escuro": {
+              "type": "object",
+              "required": ["fundo", "tinta", "suave", "linha", "cartao", "acento", "destaque", "terra", "mar", "costa"],
+              "additionalProperties": false,
+              "properties": {
+                "fundo": { "$ref": "#/$defs/hex" }, "tinta": { "$ref": "#/$defs/hex" }, "suave": { "$ref": "#/$defs/hex" },
+                "linha": { "$ref": "#/$defs/hex" }, "cartao": { "$ref": "#/$defs/hex" }, "acento": { "$ref": "#/$defs/hex" },
+                "destaque": { "$ref": "#/$defs/hex", "description": "Segunda cor de destaque, para links e detalhes." },
+                "terra": { "$ref": "#/$defs/hex" }, "mar": { "$ref": "#/$defs/hex" }, "costa": { "$ref": "#/$defs/hex" }
+              }
+            } }
+        },
+        "cores": {
+          "type": "array",
+          "description": "A história das cores principais, para mostrar ao viajante.",
+          "items": {
+            "type": "object", "required": ["nome", "hex", "origem"], "additionalProperties": false,
+            "properties": { "nome": { "type": "string" }, "hex": { "$ref": "#/$defs/hex" }, "origem": { "type": "string" } }
+          }
+        },
+        "padrao": { "$ref": "#/$defs/padrao" },
+        "fontes": {
+          "type": "object",
+          "required": ["titulo", "texto"],
+          "additionalProperties": false,
+          "properties": {
+            "titulo": { "enum": ["Shippori Mincho", "Zen Old Mincho", "Zen Kaku Gothic New", "Playfair Display", "Cormorant Garamond", "Fraunces", "DM Serif Display", "Libre Baskerville", "Josefin Sans", "Space Grotesk"] },
+            "texto": { "enum": ["Zen Kaku Gothic New", "Noto Sans JP", "Inter", "Source Sans 3", "DM Sans", "Work Sans", "Lora"] }
+          }
+        },
+        "carimbo": { "type": "boolean", "description": "Mostra o nome local de cada cidade como um carimbo nos cards." }
+      }
+    },
+
     "sessoes": {
       "x-agente": "orquestrador (montagem final)",
       "description": "Ordem dos cards da capa do app. Cada sessão aponta para dados das seções acima.",
@@ -417,6 +477,8 @@
 
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "padrao": { "enum": ["seigaiha", "asanoha", "kikko", "shippo", "ichimatsu", "azulejo", "mosaico", "ondas", "losangos", "nenhum"], "description": "Padrão gráfico desenhado pelo app em SVG." },
     "hora": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
     "coordenadas": {
       "type": "object",

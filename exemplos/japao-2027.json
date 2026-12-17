@@ -221,7 +221,9 @@
         "Folhagem de outono começa nos parques (Meiji Jingu, Shinjuku Gyoen) no fim de novembro.",
         "Iluminações de Natal começam em meados de novembro."
       ],
-      "cor": "#E4572E",
+      "cor": "#1f3a5f",
+      "cor_origem": "Índigo aizome, o azul dos tecidos tingidos de Edo, como as noites de Shinjuku.",
+      "padrao": "asanoha",
       "imagem_query": "Shinjuku night neon"
     },
     {
@@ -265,7 +267,9 @@
         "A folhagem já terá passado nas partes altas; na cidade, últimas cores no início do período.",
         "23/11 é feriado (Dia do Trabalho): mais movimento."
       ],
-      "cor": "#7A5195",
+      "cor": "#9e2a2b",
+      "cor_origem": "Vermelho-laca da ponte Shinkyo e dos portões do Toshogu.",
+      "padrao": "kikko",
       "imagem_query": "Nikko Toshogu shrine"
     },
     {
@@ -308,7 +312,9 @@
       "sazonal": [
         "Fim de novembro costuma ter as primeiras neves nas montanhas."
       ],
-      "cor": "#2E86AB",
+      "cor": "#3f5e3a",
+      "cor_origem": "Verde dos cedros que cercam o Zenko-ji e o caminho até Jigokudani.",
+      "padrao": "seigaiha",
       "imagem_query": "Jigokudani snow monkeys"
     },
     {
@@ -352,7 +358,9 @@
         "Novembro tem alta chance de céu limpo.",
         "Corredor de bordos do lago Kawaguchi pode estar no fim."
       ],
-      "cor": "#3BB273",
+      "cor": "#b4471f",
+      "cor_origem": "Laranja dos bordos do corredor do lago Kawaguchi, no fim do outono.",
+      "padrao": "shippo",
       "imagem_query": "Chureito pagoda Mount Fuji autumn"
     },
     {
@@ -397,7 +405,9 @@
         "Iluminações de inverno (Ao no Dokutsu em Shibuya, Roppongi, Marunouchi).",
         "Folhagem dos ginkgos no auge no início de dezembro."
       ],
-      "cor": "#F18F01",
+      "cor": "#6a4a7d",
+      "cor_origem": "Edo-murasaki, o roxo clássico de Tóquio, para as noites finais.",
+      "padrao": "ichimatsu",
       "imagem_query": "Shibuya crossing night"
     }
   ],
@@ -3238,6 +3248,70 @@
       "Todos os preços vêm do conhecimento do modelo (fonte 'modelo', não verificados) e devem ser conferidos perto da viagem.",
       "Converter para reais perto da data, porque o câmbio de 2027 é desconhecido."
     ]
+  },
+  "tema": {
+    "nome": "Outono no Japão",
+    "estacao": "outono",
+    "inspiracao": "Papel washi como fundo, tinta sumi no texto e o vermelho dos torii como acento. Cada cidade ganha uma cor tradicional japonesa ligada a ela e um padrão do repertório wagara.",
+    "paleta": {
+      "claro": {
+        "fundo": "#f5efe3",
+        "tinta": "#1d1915",
+        "suave": "#5c5248",
+        "linha": "#e0d5c2",
+        "cartao": "#fffaf1",
+        "acento": "#a8282c",
+        "destaque": "#1f4e79",
+        "terra": "#ece3d0",
+        "mar": "#d3dfe2",
+        "costa": "#bfb29a"
+      },
+      "escuro": {
+        "fundo": "#14120f",
+        "tinta": "#efe7d8",
+        "suave": "#b3a893",
+        "linha": "#2f2a22",
+        "cartao": "#1d1a15",
+        "acento": "#e0675c",
+        "destaque": "#8fb4d9",
+        "terra": "#27231c",
+        "mar": "#111a1f",
+        "costa": "#40392e"
+      }
+    },
+    "cores": [
+      {
+        "nome": "Shu, vermelho dos torii",
+        "hex": "#a8282c",
+        "origem": "Laca vermelha dos portões dos santuários."
+      },
+      {
+        "nome": "Sumi, tinta preta",
+        "hex": "#1d1915",
+        "origem": "Tinta da caligrafia, usada no texto."
+      },
+      {
+        "nome": "Washi, papel",
+        "hex": "#f5efe3",
+        "origem": "Papel artesanal japonês, usado no fundo."
+      },
+      {
+        "nome": "Ai, índigo",
+        "hex": "#1f4e79",
+        "origem": "Tingimento aizome, usado nos links."
+      },
+      {
+        "nome": "Momiji, bordo de outono",
+        "hex": "#b4471f",
+        "origem": "Folhas de bordo em novembro."
+      }
+    ],
+    "padrao": "seigaiha",
+    "fontes": {
+      "titulo": "Shippori Mincho",
+      "texto": "Zen Kaku Gothic New"
+    },
+    "carimbo": true
   },
   "sessoes": [
     {

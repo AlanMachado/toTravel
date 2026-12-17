@@ -13,7 +13,7 @@ Trabalhe a partir da raiz do repositório. Escreva todos os textos da viagem em 
 
 - `schema/viagem.schema.json`: o contrato da viagem. A pasta `exemplos/japao-2027.json` tem uma viagem completa de referência.
 - `scripts/viagem.py`: `contexto` mostra o que cada parte precisa, `secao` valida uma parte e `montar` junta tudo em `viagem.json` e valida a viagem inteira.
-- `.claude/agents/viagem-*.md`: os agentes de rota, lugares, roteiro, hospedagem e custos.
+- `.claude/agents/viagem-*.md`: os agentes de tema (direção de arte), rota, lugares, roteiro, hospedagem e custos.
 - `app/build.py`: gera o app de cards a partir de um `viagem.json`.
 
 Cada viagem fica em `viagens/<pasta>/`, com as partes em `viagens/<pasta>/partes/`. Escolha um nome de pasta curto em minúsculas, como `japao-2027`. Se a pasta já existir e a pessoa não pediu para ajustar, use outro nome.
@@ -37,7 +37,7 @@ Cada viagem fica em `viagens/<pasta>/`, com as partes em `viagens/<pasta>/partes
 
 Chame os agentes com a ferramenta de subagentes, passando a pasta e, quando for o caso, o id do destino. Rode em paralelo tudo o que está na mesma fase.
 
-1. **Fase 1, em paralelo:** `viagem-rota` uma vez e `viagem-lugares` uma vez para cada destino. Se dois destinos são a mesma cidade, cada um ainda tem o seu arquivo de lugares; peça ao segundo que evite repetir os do primeiro.
+1. **Fase 1, em paralelo:** `viagem-tema` uma vez, `viagem-rota` uma vez e `viagem-lugares` uma vez para cada destino. Se dois destinos são a mesma cidade, cada um ainda tem o seu arquivo de lugares; peça ao segundo que evite repetir os do primeiro.
 2. **Fase 2, em paralelo:** `viagem-roteiro` uma vez para cada destino.
 3. **Fase 3:** `viagem-hospedagem`, depois `viagem-custos`.
 
@@ -58,7 +58,8 @@ Edite as partes e rode só os agentes afetados, depois monte e gere o app de nov
 
 - **Trocar a base de um destino:** rode `viagem-roteiro` para o destino dizendo a base escolhida, depois `viagem-hospedagem` só para esse destino e `viagem-custos`.
 - **Refazer os dias com uma instrução:** rode `viagem-roteiro` para o destino com a instrução da pessoa.
-- **Trocar uma cidade:** edite o destino em `plano.json` (mesmo período, novo id), apague `pontos-<antigo>.json` e `roteiro-<antigo>.json`, rode `viagem-rota`, `viagem-lugares` e `viagem-roteiro` para o novo destino, depois hospedagem e custos.
+- **Trocar uma cidade:** edite o destino em `plano.json` (mesmo período, novo id), apague `pontos-<antigo>.json` e `roteiro-<antigo>.json`, rode `viagem-tema`, `viagem-rota`, `viagem-lugares` e `viagem-roteiro` para o novo destino, depois hospedagem e custos.
+- **Mudar o visual:** rode só `viagem-tema` com o pedido da pessoa (por exemplo, "mais sóbrio", "cores de primavera").
 - **Mudar datas ou destinos em geral:** refaça o plano e rode todas as fases.
 
 Antes de mudar uma parte, guarde a versão atual em `partes/anteriores/` para poder voltar.

@@ -3,7 +3,7 @@
 
 Cada agente grava a sua parte em viagens/<pasta>/partes/ e confere com:
     python3 scripts/viagem.py secao <tipo> viagens/<pasta> [--destino <id>]
-tipos: plano | rota | pontos | roteiro | hospedagens | custos
+tipos: plano | tema | rota | pontos | roteiro | hospedagens | custos
 
 Antes de escrever, o agente vê o que precisa saber (resumo da viagem e schema da sua parte) com:
     python3 scripts/viagem.py contexto <tipo> viagens/<pasta> [--destino <id>]
@@ -17,6 +17,7 @@ Arquivos em partes/:
     pontos-<destino>.json  {"pontos":[...]}                                                (agente lugares)
     roteiro-<destino>.json {"base":{...}, "dias":[...]}                                     (agente roteiro)
     hospedagens.json       {"hospedagens":[...]}                                            (agente hospedagem)
+    tema.json              {"tema":{...}, "destinos":{"<id>":{cor, cor_origem, padrao}}}   (agente tema)
     custos.json            o objeto "custos" (o total é calculado aqui)                    (agente custos)
     pedido.txt             o pedido original do viajante                                   (orquestrador)
     geracao.json           opcional: lista de {agente, fase, secoes, status, observacao}   (orquestrador)
@@ -282,13 +283,48 @@ def v_custos(pasta, _):
     return erros
 
 
-VALIDADORES = {"plano": v_plano, "rota": v_rota, "pontos": v_pontos, "roteiro": v_roteiro, "hospedagens": v_hospedagens, "custos": v_custos}
+def aplicar_tema(plano, t):
+    """Copia cor, origem da cor e padrão de cada destino do arquivo de tema para o plano."""
+    for x in plano["destinos"]:
+        y = t.get("destinos", {}).get(x["id"], {})
+        for k in ("cor", "cor_origem", "padrao"):
+            if k in y:
+                x[k] = y[k]
+    return plano
+
+
+def v_tema(pasta, _):
+    plano = completar_plano(ler(pasta / "partes" / "plano.json"))
+    t = ler(pasta / "partes" / "tema.json")
+    if "tema" not in t:
+        return ["falta 'tema'"]
+    erros = erros_schema(SCHEMA["properties"]["tema"], t["tema"], "tema")
+    ids = {x["id"] for x in plano["destinos"]}
+    faltam = ids - set(t.get("destinos", {}))
+    if faltam:
+        erros.append(f"faltam cores para os destinos: {', '.join(sorted(faltam))}")
+    for k in set(t.get("destinos", {})) - ids:
+        erros.append(f"destino desconhecido em 'destinos': {k}")
+    dprops = SCHEMA["properties"]["destinos"]["items"]["properties"]
+    sub = {"type": "object", "required": ["cor", "cor_origem"], "additionalProperties": False,
+           "properties": {k: dprops[k] for k in ("cor", "cor_origem", "padrao")}}
+    for k, y in t.get("destinos", {}).items():
+        erros += erros_schema(sub, y, f"destinos/{k}")
+    if erros:
+        return erros
+    return validar.regras_tema({"tema": t["tema"], "destinos": aplicar_tema(plano, t)["destinos"]})
+
+
+VALIDADORES = {"plano": v_plano, "rota": v_rota, "pontos": v_pontos, "roteiro": v_roteiro, "hospedagens": v_hospedagens, "custos": v_custos, "tema": v_tema}
 
 
 # ---------- montagem ----------
 def montar(pasta):
     P = pasta / "partes"
     plano = completar_plano(ler(P / "plano.json"))
+    tema = ler(P / "tema.json") if (P / "tema.json").exists() else None
+    if tema:
+        aplicar_tema(plano, tema)
     trajeto = ler(P / "rota.json") if (P / "rota.json").exists() else {"resumo": "", "trechos": []}
     pontos, dias = [], []
     for k, x in enumerate(plano["destinos"]):
@@ -349,23 +385,25 @@ def montar(pasta):
                  "versao_schema": "0.1.0", "idioma": "pt-BR", "prompt_original": pedido,
                  "gerado_em": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "geracao": geracao},
         "perfil": plano["perfil"], "destinos": plano["destinos"], "trajeto": trajeto, "pontos": pontos, "dias": dias,
-        "hospedagens": hosp, "custos": custos, "sessoes": sessoes}
+        "hospedagens": hosp, "custos": custos, **({"tema": tema["tema"]} if tema else {}), "sessoes": sessoes}
     saida = pasta / "viagem.json"
     saida.write_text(json.dumps(viagem, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return saida
 
 
 # ---------- contexto para cada agente ----------
-SECAO_SCHEMA = {"plano": None, "rota": "trajeto", "pontos": "pontos", "roteiro": "dias", "hospedagens": "hospedagens", "custos": "custos"}
+SECAO_SCHEMA = {"tema": None, "plano": None, "rota": "trajeto", "pontos": "pontos", "roteiro": "dias", "hospedagens": "hospedagens", "custos": "custos"}
 
 
-FORMATO = {"plano": 'partes/plano.json = {"meta":{"titulo","subtitulo"},"perfil":{...},"destinos":[...]}',
+FORMATO = {"tema": 'partes/tema.json = {"tema":{...},"destinos":{"<id>":{"cor","cor_origem","padrao"}}}',
+           "plano": 'partes/plano.json = {"meta":{"titulo","subtitulo"},"perfil":{...},"destinos":[...]}',
            "rota": "partes/rota.json = o objeto trajeto",
            "pontos": 'partes/pontos-<destino>.json = {"pontos":[...]}',
            "roteiro": 'partes/roteiro-<destino>.json = {"base":{...},"dias":[...]}',
            "hospedagens": 'partes/hospedagens.json = {"hospedagens":[{"destino","opcoes":[...]}]}',
            "custos": "partes/custos.json = o objeto custos"}
-OMITIR = {"plano": ["perfil.datas.dias", "perfil.datas.noites", "destinos[].noites", "destinos[].cor", "destinos[].base.status"],
+OMITIR = {"tema": [],
+          "plano": ["perfil.datas.dias", "perfil.datas.noites", "destinos[].noites", "destinos[].cor", "destinos[].base.status"],
           "rota": [], "pontos": ["pontos[].destino"],
           "roteiro": ["dias[].numero", "dias[].destino", "dias[].trecho", "base.status"],
           "hospedagens": ["hospedagens[].check_in", "hospedagens[].check_out", "hospedagens[].noites"],
@@ -420,6 +458,14 @@ def contexto(pasta, tipo, dest):
         out["destinos"] = [{"id": x["id"], "nome": x["nome"], "check_in": x["periodo"]["inicio"], "check_out": x["periodo"]["fim"], "noites": x["noites"],
                             "base": (ler_opc(P / f"roteiro-{x['id']}.json") or {}).get("base", x["base"]),
                             "noites_longas": sum(1 for dd in dias if dd["destino"] == x["id"] and dd.get("noite_longa"))} for x in plano["destinos"]]
+    elif tipo == "tema":
+        out |= {"destinos": [{"id": x["id"], "nome": x["nome"], "nome_local": x.get("nome_local"), "pais": x.get("pais"), "periodo": x["periodo"],
+                              "motivo": x["motivo"], "clima": x.get("clima"), "sazonal": x.get("sazonal", [])} for x in plano["destinos"]],
+                "schema_tema": schema_de(SCHEMA["properties"]["tema"]),
+                "schema_destino": {k: SCHEMA["properties"]["destinos"]["items"]["properties"][k] for k in ("cor", "cor_origem", "padrao")},
+                "regras_de_contraste": ["tinta sobre fundo e cartão: 7 ou mais", "suave, acento e destaque sobre fundo e cartão: 4,5 ou mais",
+                                        "texto branco sobre o acento claro e sobre a cor de cada destino: 4,5 ou mais",
+                                        "cor do fundo escuro sobre o acento escuro: 4,5 ou mais"]}
     elif tipo == "custos":
         rota = ler_opc(P / "rota.json") or {"trechos": []}
         h = (ler_opc(P / "hospedagens.json") or {}).get("hospedagens", [])

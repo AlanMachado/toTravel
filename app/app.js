@@ -10,6 +10,7 @@ function setTrip(v) {
   sess = Object.fromEntries(V.sessoes.map(s => [s.id, s]));
   sessOfDest = Object.fromEntries(V.sessoes.filter(s => s.ref).map(s => [s.ref, s.id]));
   $('#brand').textContent = V.meta.titulo;
+  aplicarTema();
 }
 const AIR = {HND: {lat: 35.5494, lng: 139.7798, nome: 'Haneda'}, NRT: {lat: 35.772, lng: 140.3929, nome: 'Narita'}};
 const aero = c => { const a = V.trajeto?.aeroportos?.[c]; return a ? {...a.coordenadas, nome: a.nome} : AIR[c]; };
@@ -124,18 +125,98 @@ function gmRota(d, ps) {
   return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(q(fim)) + (meio.length ? '&waypoints=' + encodeURIComponent(meio.map(q).join('|')) : '');
 }
 
+/* ===== Tema: paleta, fontes e padrões tirados do destino ===== */
+const T0 = {visao_geral: '#1c1b1f', rota: '#e0401f', calendario: '#233a6e', hospedagem: '#6b4f3a', custos: '#0d7680'};
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const secCor = tipo => {
+  const p = V.tema?.paleta?.claro; if (!p) return T0[tipo];
+  return {visao_geral: mixHex(p.tinta, p.suave, .35), rota: p.acento, calendario: p.destaque, hospedagem: p.suave, custos: mixHex(p.destaque, p.tinta, .45)}[tipo];
+};
+const rotaCor = () => V.tema ? V.tema.paleta.claro.acento : '#e0401f';
+const PESOS = {'Shippori Mincho': '600;800', 'Zen Old Mincho': '600;900', 'Zen Kaku Gothic New': '400;500;700;900', 'Playfair Display': '700;900', 'Cormorant Garamond': '600;700',
+  'Fraunces': '600;800', 'DM Serif Display': '400', 'Libre Baskerville': '400;700', 'Josefin Sans': '600;700', 'Space Grotesk': '500;700',
+  'Noto Sans JP': '400;500;700', 'Inter': '400;500;700', 'Source Sans 3': '400;600;700', 'DM Sans': '400;500;700', 'Work Sans': '400;500;700', 'Lora': '400;600;700'};
+function aplicarTema() {
+  const t = V.tema, r = document.documentElement.style;
+  const vars = ['--bg', '--ink', '--mute', '--line', '--card', '--acc', '--ind', '--land', '--sea', '--coast', '--ft', '--fb', '--on-acc'];
+  vars.forEach(v => r.removeProperty(v));
+  document.documentElement.toggleAttribute('data-tema', !!t);
+  if (!t) return;
+  const L = t.paleta.claro, D = t.paleta.escuro, ld = k => `light-dark(${L[k]},${D[k]})`;
+  const M = {'--bg': 'fundo', '--ink': 'tinta', '--mute': 'suave', '--line': 'linha', '--card': 'cartao', '--acc': 'acento', '--ind': 'destaque', '--land': 'terra', '--sea': 'mar', '--coast': 'costa'};
+  for (const [v, k] of Object.entries(M)) r.setProperty(v, ld(k));
+  r.setProperty('--on-acc', `light-dark(#ffffff,${D.fundo})`);
+  r.setProperty('--ft', `"${t.fontes.titulo}",Georgia,serif`);
+  r.setProperty('--fb', `"${t.fontes.texto}",system-ui,sans-serif`);
+  const fams = [...new Set([t.fontes.titulo, t.fontes.texto])].map(f => `family=${f.replace(/ /g, '+')}:wght@${PESOS[f] || '400;700'}`).join('&');
+  let link = document.getElementById('fontes-tema');
+  if (!link) { link = document.createElement('link'); link.id = 'fontes-tema'; link.rel = 'stylesheet'; document.head.append(link); }
+  link.href = `https://fonts.googleapis.com/css2?${fams}&display=swap`;
+}
+
+/* Padrões tradicionais desenhados em SVG, como ladrilhos repetidos sobre a cor da faixa. */
+const PAD = {
+  seigaiha(c, f) { // ondas: anéis concêntricos sobrepostos
+    const an = (x, y) => [20, 15, 10, 5].map((r, i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 2 ? f : 'none'}" stroke="${c}" stroke-width="1.4"/>`).join('');
+    const disco = (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="${f}"/>` + an(x, y);
+    return {w: 40, h: 20, s: disco(0, 0) + disco(40, 0) + disco(20, 10) + disco(0, 20) + disco(40, 20)};
+  },
+  asanoha(c) { // folha de cânhamo: estrelas de seis pontas numa malha triangular
+    const a = 24, h = a * Math.sqrt(3) / 2, L = [];
+    for (let row = -1; row <= 2; row++) for (let col = -1; col <= 2; col++) {
+      const x0 = col * a + (row % 2 ? a / 2 : 0), y0 = row * h;
+      for (const tri of [[[x0, y0], [x0 + a, y0], [x0 + a / 2, y0 + h]], [[x0 + a / 2, y0 + h], [x0 + a * 1.5, y0 + h], [x0 + a, y0]]]) {
+        const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+        L.push(`M${tri[0]}L${tri[1]}L${tri[2]}Z`, ...tri.map(p => `M${cx.toFixed(1)},${cy.toFixed(1)}L${p}`));
+      }
+    }
+    return {w: a, h: h * 2, s: `<path d="${L.join('')}" fill="none" stroke="${c}" stroke-width="1"/>`};
+  },
+  kikko(c) { // casco de tartaruga: hexágonos
+    const r = 12, h = r * Math.sqrt(3), hex = (x, y) => `M${[0, 1, 2, 3, 4, 5].map(i => [(x + r * Math.cos(i * Math.PI / 3)).toFixed(1), (y + r * Math.sin(i * Math.PI / 3)).toFixed(1)]).join('L')}Z`;
+    return {w: 3 * r, h, s: `<path d="${[[0, 0], [3 * r, 0], [1.5 * r, h / 2], [0, h], [3 * r, h]].map(p => hex(...p)).join('')}" fill="none" stroke="${c}" stroke-width="1.4"/><path d="${[[0, 0], [3 * r, 0], [1.5 * r, h / 2], [0, h], [3 * r, h]].map(([x, y]) => { const q = r * .55; return `M${[0, 1, 2, 3, 4, 5].map(i => [(x + q * Math.cos(i * Math.PI / 3)).toFixed(1), (y + q * Math.sin(i * Math.PI / 3)).toFixed(1)]).join('L')}Z`; }).join('')}" fill="none" stroke="${c}" stroke-width="1"/>`};
+  },
+  shippo(c) { // sete tesouros: círculos entrelaçados
+    const s = 24, r = s / 2;
+    return {w: s, h: s, s: [[0, r], [s, r], [r, 0], [r, s]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="1.3"/>`).join('')};
+  },
+  ichimatsu(c) { // xadrez
+    return {w: 28, h: 28, s: `<g opacity=".5"><rect width="14" height="14" fill="${c}"/><rect x="14" y="14" width="14" height="14" fill="${c}"/></g>`};
+  },
+  ondas(c) { return {w: 40, h: 16, s: `<path d="M0 8Q10 0 20 8T40 8" fill="none" stroke="${c}" stroke-width="1.5"/>`}; },
+  losangos(c) { return {w: 24, h: 24, s: `<path d="M12 0L24 12L12 24L0 12Z" fill="none" stroke="${c}" stroke-width="1.3"/>`}; },
+  azulejo(c) { // ladrilho com flor e cantos
+    return {w: 36, h: 36, s: `<rect x=".5" y=".5" width="35" height="35" fill="none" stroke="${c}"/><circle cx="18" cy="18" r="6" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M18 4Q22 12 18 12Q14 12 18 4M18 32Q22 24 18 24Q14 24 18 32M4 18Q12 22 12 18Q12 14 4 18M32 18Q24 22 24 18Q24 14 32 18" fill="${c}"/><path d="M0 0L6 0L0 6ZM36 0L30 0L36 6ZM0 36L6 36L0 30ZM36 36L30 36L36 30Z" fill="${c}"/>`};
+  },
+  mosaico(c) { let s = ''; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x * 3 + y * 5) % 4 < 2) s += `<rect x="${x * 8 + 1}" y="${y * 8 + 1}" width="6" height="6" fill="${c}"/>`; return {w: 32, h: 32, s}; }
+};
+function padraoUrl(nome, cor) {
+  const fn = PAD[nome]; if (!fn) return '';
+  const {w, h, s} = fn('rgba(255,255,255,.22)', cor);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(2)}" height="${h.toFixed(2)}" viewBox="0 0 ${w.toFixed(2)} ${h.toFixed(2)}">${s}</svg>`;
+  return `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;
+}
+const padraoDe = d => d?.padrao || V.tema?.padrao || 'nenhum';
+// Estilo da faixa colorida (card e cabeçalho): cor + padrão do tema, se houver.
+function faixa(cor, d) {
+  const u = V.tema ? padraoUrl(padraoDe(d), C(cor)) : '';
+  return `--c:${C(cor)}${u ? `;background-image:${u}` : ''}`;
+}
+const marca = d => V.tema && d?.nome_local ? `<span class="marca" aria-hidden="true">${E(d.nome_local)}</span>` : '';
+const carimbo = d => V.tema?.carimbo && d?.nome_local ? `<span class="hanko" aria-hidden="true">${E(d.nome_local)}</span>` : '';
+
 function card(s) {
   const d = s.ref && dest[s.ref];
-  const cor = d ? d.cor : {visao_geral: '#1c1b1f', rota: '#e0401f', calendario: '#233a6e', hospedagem: '#6b4f3a', custos: '#0d7680'}[s.tipo];
+  const cor = d ? d.cor : secCor(s.tipo);
   const tag = d ? `${d.noites} noites` : {visao_geral: 'Comece aqui', rota: `${V.trajeto.trechos.length} trechos`, calendario: `${V.dias.length} dias`, hospedagem: `${V.hospedagens.length} bases`, custos: V.custos ? moneyK(V.custos.total.min, V.custos.moeda) + ' a ' + moneyK(V.custos.total.max, V.custos.moeda) : 'Estimativa'}[s.tipo];
   const on = true;
-  return `<a class="card${on ? '' : ' off'}" href="#${E(s.id)}" ${on ? '' : 'aria-disabled="true" tabindex="-1"'} style="--c:${C(cor)}"><div class="sw"><small>${E(tag)}</small></div><div class="bd"><h3>${E(s.titulo)}</h3><span class="mute small">${E(s.subtitulo || '')}</span><span class="go">${on ? 'Abrir' : 'Gerando…'}</span></div></a>`;
+  return `<a class="card${on ? '' : ' off'}" href="#${E(s.id)}" ${on ? '' : 'aria-disabled="true" tabindex="-1"'} style="--c:${C(cor)}"><div class="sw" style="${faixa(cor, d)}">${carimbo(d)}<small>${E(tag)}</small></div><div class="bd"><h3>${E(s.titulo)}</h3><span class="mute small">${E(s.subtitulo || '')}</span><span class="go">${on ? 'Abrir' : 'Gerando…'}</span></div></a>`;
 }
 
 function home() {
   const seen = new Set();
   const pts = V.destinos.map(d => { const l = d.nome.replace(/ \(.*\)/, ''); const first = !seen.has(l); seen.add(l); return {...d.coordenadas, cor: d.cor, label: first ? l : '', title: d.nome, href: '#' + (sessOfDest[d.id] || ''), r: first ? 2.2 : 1.6}; });
-  const lines = V.trajeto.trechos.map(t => ({a: where(t.de), b: where(t.para), cor: t.para.startsWith('aeroporto') || t.de.startsWith('aeroporto') ? '#888888' : '#e0401f', dash: t.de.startsWith('aeroporto') || t.para.startsWith('aeroporto')})).filter(l => l.a && l.b);
+  const lines = V.trajeto.trechos.map(t => ({a: where(t.de), b: where(t.para), cor: t.para.startsWith('aeroporto') || t.de.startsWith('aeroporto') ? '#888888' : rotaCor(), dash: t.de.startsWith('aeroporto') || t.para.startsWith('aeroporto')})).filter(l => l.a && l.b);
   const longas = V.dias.filter(d => d.noite_longa).length;
   const p = V.perfil.datas;
   return `<section class="band"><div class="wrap hero">
@@ -145,18 +226,20 @@ function home() {
   <section class="band" style="padding-top:0"><div class="wrap cards">${V.sessoes.map(card).join('')}</div></section>`;
 }
 
-function head(t, sub, cor, extra = '') {
-  return `<section class="band head" style="--c:${C(cor)}"><div class="wrap"><p class="mute">${E(sub)}</p><h1>${E(t)}</h1>${extra}</div></section>`;
+function head(t, sub, cor, extra = '', d = null) {
+  return `<section class="band head" style="${faixa(cor, d)}">${marca(d)}<div class="wrap"><p class="mute">${E(sub)}</p><h1>${E(t)}</h1>${extra}</div></section>`;
 }
 
 function visao() {
   const P = V.perfil;
-  return head('Por que este roteiro', 'Objetivos, ritmo e premissas', '#1c1b1f', `<p style="font-size:18px;margin-top:14px">${E(P.viajantes.adultos)} adultos · ritmo ${E(P.ritmo.tipo)} · orçamento ${E(P.orcamento?.nivel || 'não informado')}</p>${V.meta.prompt_original ? `<p class="small" style="margin-top:10px;opacity:.85">Pedido: “${E(V.meta.prompt_original)}”</p>` : ''}`) +
+  return head('Por que este roteiro', 'Objetivos, ritmo e premissas', secCor('visao_geral'), `<p style="font-size:18px;margin-top:14px">${E(P.viajantes.adultos)} adultos · ritmo ${E(P.ritmo.tipo)} · orçamento ${E(P.orcamento?.nivel || 'não informado')}</p>${V.meta.prompt_original ? `<p class="small" style="margin-top:10px;opacity:.85">Pedido: “${E(V.meta.prompt_original)}”</p>` : ''}`) +
   `<section class="band"><div class="wrap grid2">
     <div><h2>Objetivos</h2><div class="leg" style="margin-top:16px">${P.objetivos.map(o => `<div class="t"><header><h3>${E(o.descricao)}</h3><span class="mute small">${o.peso === 3 ? 'essencial' : o.peso === 2 ? 'importante' : 'desejável'}${o.quando ? ' · ' + E(o.quando) : ''}</span></header><div class="w"><i style="width:${o.peso / 3 * 100}%"></i></div></div>`).join('')}</div></div>
     <div><h2>Ritmo</h2><ul class="plain">${P.ritmo.regras.map(r => `<li>${E(r)}</li>`).join('')}</ul>
     <h2 class="sec" style="margin-bottom:8px">O que foi assumido</h2><ul class="plain">${P.premissas.map(r => `<li>${E(r)}</li>`).join('')}</ul></div>
-  </div>
+  </div>${V.tema ? `<div class="wrap sec"><h2>As cores desta viagem</h2><p class="mute">${E(V.tema.nome)}. ${E(V.tema.inspiracao)}</p>
+  <div class="paleta">${(V.tema.cores || []).map(c => `<div class="cor"><span style="background:${C(c.hex)}"></span><div><b>${E(c.nome)}</b><p class="small mute">${E(c.origem)}</p></div></div>`).join('')}
+  ${V.destinos.filter((d, i, a) => d.cor_origem && a.findIndex(x => x.cor === d.cor) === i).map(d => `<div class="cor"><span style="${faixa(d.cor, d)}"></span><div><b>${E(d.nome)}</b><p class="small mute">${E(d.cor_origem)}</p></div></div>`).join('')}</div></div>` : ''}
 </section>`;
 }
 
@@ -165,9 +248,9 @@ function rota() {
   const vistos = new Set();
   const pts = V.destinos.map(d => { const l = d.nome.replace(/ \(.*\)/, ''), novo = !vistos.has(l); vistos.add(l); return {...d.coordenadas, cor: d.cor, label: novo ? l : '', title: d.nome, href: '#' + sessOfDest[d.id], r: novo ? 2 : 1.5}; });
   const airs = [...new Set(T.trechos.flatMap(t => [t.de, t.para]).filter(x => x.startsWith('aeroporto:') && aero(x.slice(10))))].map(a => ({...aero(a.slice(10)), cor: '#888888', label: aero(a.slice(10)).nome, r: 1.4}));
-  const lines = T.trechos.map(t => ({a: where(t.de), b: where(t.para), cor: '#e0401f', dash: t.de.includes(':') || t.para.includes(':')})).filter(l => l.a && l.b);
+  const lines = T.trechos.map(t => ({a: where(t.de), b: where(t.para), cor: rotaCor(), dash: t.de.includes(':') || t.para.includes(':')})).filter(l => l.a && l.b);
   const nm = id => (where(id) || {nome: id}).nome;
-  return head('O caminho', T.resumo, '#e0401f') + `<section class="band"><div class="wrap grid2">
+  return head('O caminho', T.resumo, secCor('rota')) + `<section class="band"><div class="wrap grid2">
     <div>${map({pts: [...pts, ...airs], lines, pad: .25})}</div>
     <div class="leg">${T.trechos.map(t => {
       const r = t.opcoes.find(o => o.recomendada) || t.opcoes[0];
@@ -187,7 +270,7 @@ function destino(s) {
   const b = d.base;
   const st = {proposta: 'proposta', confirmada: 'confirmada pelo roteiro', ajustada: 'ajustada pelo roteiro'}[b.status];
   return head(d.nome, `${dm(d.periodo.inicio)} a ${dm(d.periodo.fim)} · ${d.noites} noites`, d.cor,
-    `<p style="font-size:18px;margin-top:14px">${E(d.motivo)}</p><div class="chips">${d.clima ? `<span class="chip">${E(d.clima)}</span>` : ''}${(d.sazonal || []).map(x => `<span class="chip">${E(x)}</span>`).join('')}</div>`) +
+    `<p style="font-size:18px;margin-top:14px">${E(d.motivo)}</p><div class="chips">${d.clima ? `<span class="chip">${E(d.clima)}</span>` : ''}${(d.sazonal || []).map(x => `<span class="chip">${E(x)}</span>`).join('')}</div>${d.cor_origem && V.tema ? `<p class="small" style="margin-top:12px;opacity:.85">A cor: ${E(d.cor_origem)}</p>` : ''}`, d) +
   `<section class="band"><div class="wrap grid2">
     <div><h2>Base: ${E(b.nome)}</h2><p class="mute small">Base ${E(st)}</p><p>${E(b.motivo)}</p>${(b.alternativas || []).map(a => `<p class="small"><b>${E(a.nome)}:</b> ${E(a.quando_escolher)}</p>`).join('')}</div>
     <div><h2>Dias aqui</h2><div class="days" style="margin-top:16px">${ds.map(x => `<a class="day" href="#dia-${x.numero}" style="--c:${C(d.cor)}"><span class="mute small">Dia ${x.numero} · ${wd(x.data)}, ${dm(x.data)}</span><b>${E(x.titulo)}</b><span class="small mute">${E(x.intensidade)}${x.noite_longa ? ' · noite longa' : ''}</span></a>`).join('')}</div></div>
@@ -228,14 +311,14 @@ function dia(n) {
 }
 
 function calendario() {
-  return head('Dia a dia', 'Altura da barra = intensidade do dia · círculo = noite longa', '#233a6e') +
+  return head('Dia a dia', 'Altura da barra = intensidade do dia · círculo = noite longa', secCor('calendario')) +
   `<section class="band"><div class="wrap"><div class="cal">${V.dias.map(x => `<a href="#dia-${x.numero}" style="--c:${C(dest[x.destino].cor)}" aria-label="Dia ${x.numero}: ${E(x.titulo)}"><span class="moon ${x.noite_longa ? '' : 'off'}"></span><span class="bar" style="height:${INT[x.intensidade] * 34}px"></span><b>${ymd(x.data).getUTCDate()}</b><span class="mute">${wd(x.data)}</span></a>`).join('')}</div>
   <div class="chips">${V.destinos.map(d => `<span class="chip"><span class="dot" style="background:${C(d.cor)}"></span>${E(d.nome)}</span>`).join('')}</div>
   <div class="days sec">${V.dias.map(x => `<a class="day" href="#dia-${x.numero}" style="--c:${C(dest[x.destino].cor)}"><span class="mute small">Dia ${x.numero} · ${wd(x.data)}, ${dm(x.data)} · início ${E(x.inicio)}</span><b>${E(x.titulo)}</b><span class="small mute">${E(x.intensidade)}${x.noite_longa ? ' · noite longa' : ''}</span></a>`).join('')}</div></div></section>`;
 }
 
 function hospedagem() {
-  return head('Onde ficar', 'Diária por quarto, estimativa não verificada', '#6b4f3a') +
+  return head('Onde ficar', 'Diária por quarto, estimativa não verificada', secCor('hospedagem')) +
   `<section class="band"><div class="wrap stays">${V.hospedagens.map(h => {
     const d = dest[h.destino];
     return `<div class="stay" style="--c:${C(d.cor)}"><h2 style="font-size:26px">${E(d.nome)}</h2><p class="mute small">${h.check_in ? dm(h.check_in) + ' a ' + dm(h.check_out) + ' · ' : ''}${h.noites} noites · base ${E(d.base.nome)}</p>
@@ -247,7 +330,7 @@ function custos() {
   const K = V.custos, max = Math.max(1, ...K.itens.map(i => i.max));
   const NM = {transporte_entre_cidades: 'Trens e ônibus entre cidades', transporte_local: 'Transporte local', hospedagem: 'Hospedagem', alimentacao: 'Alimentação', atracoes: 'Atrações', vida_noturna: 'Vida noturna', compras: 'Compras', outros: 'Outros'};
   const its = [...K.itens].sort((a, b) => b.max - a.max);
-  return head('Quanto custa', K.total.escopo, '#0d7680', `<p class="big" style="margin-top:16px">${moneyK(K.total.min, K.moeda)} a ${moneyK(K.total.max, K.moeda)}</p>`) +
+  return head('Quanto custa', K.total.escopo, secCor('custos'), `<p class="big" style="margin-top:16px">${moneyK(K.total.min, K.moeda)} a ${moneyK(K.total.max, K.moeda)}</p>`) +
   `<section class="band"><div class="wrap"><div class="rows">${its.map(i => `<div class="row"><div><b>${E(i.descricao)}</b><div class="mute small">${E(NM[i.categoria] || i.categoria)}</div></div><div class="trk"><span class="rg lo" style="left:0;width:${i.min / max * 100}%"></span><span class="rg" style="left:${i.min / max * 100}%;width:${(i.max - i.min) / max * 100}%"></span></div><div class="v">${moneyK(i.min, K.moeda)} a ${moneyK(i.max, K.moeda)}</div></div>`).join('')}</div>
   <details class="sec"><summary>Como cada valor foi calculado</summary><ul class="plain">${K.itens.map(i => `<li><b>${E(i.descricao)}:</b> ${E(i.base)}</li>`).join('')}</ul></details>
   <ul class="plain sec">${K.observacoes.map(o => `<li>${E(o)}</li>`).join('')}</ul></div></section>`;

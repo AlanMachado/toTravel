@@ -9,6 +9,7 @@ Tudo gira em torno de um único contrato: o **documento da viagem** ([`schema/vi
 | Fase | Agente | Preenche | Depende de |
 |---|---|---|---|
 | 0 | Orquestrador | `perfil` (objetivos, ritmo, premissas), `destinos` (cidades, dias e base proposta) | prompt |
+| 1 | Tema | `tema` (paleta, padrão, fontes) e a cor de cada destino | fase 0 |
 | 1 | Rota | `trajeto` (trechos entre bases, passes) | fase 0 |
 | 1 | Pontos (um por destino) | `pontos` (compras, comida, templos, noite…) | fase 0 |
 | 2 | Roteiro (um por destino) | `dias`; confirma ou ajusta `destinos[].base` | fase 1 |
