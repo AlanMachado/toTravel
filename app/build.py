@@ -5,7 +5,8 @@ Uso:
     python3 app/build.py [viagem.json] [--saida PASTA] [--um-arquivo]
 
 Sem --um-arquivo: PASTA/index.html + PASTA/geo/*.json (para publicar como artifact, com os arquivos).
-Com --um-arquivo: só PASTA/index.html, com o contorno do mundo embutido (~4 MB), para abrir direto no navegador.
+Com --um-arquivo: PASTA/index.html com o contorno do mundo embutido (~4 MB), para abrir direto no navegador.
+Nos dois modos, as cenas em corte da viagem (destinos[].cena) são copiadas para PASTA/cenas/.
 """
 import argparse
 import json
@@ -42,7 +43,13 @@ def main():
         (saida / "geo").mkdir(exist_ok=True)
         for f in GEO.values():
             shutil.copyfile(RAIZ / "app" / "geo" / f, saida / "geo" / f)
-    print(f"{saida / 'index.html'} ({len(html) // 1024} KB){'' if a.um_arquivo else ' + geo/'}")
+    # Cenas em corte: copia a pasta de cada cena (relativa à viagem) para ficar ao lado da página.
+    origem = Path(a.viagem).resolve().parent
+    cenas = sorted({Path(x["cena"]["arquivo"]).parent for x in viagem["destinos"] if x.get("cena")})
+    for c in cenas:
+        if (saida / c).resolve() != (origem / c).resolve():
+            shutil.copytree(origem / c, saida / c, dirs_exist_ok=True)
+    print(f"{saida / 'index.html'} ({len(html) // 1024} KB){'' if a.um_arquivo else ' + geo/'}{f' + {len(cenas)} cena(s)' if cenas else ''}")
 
 
 if __name__ == "__main__":

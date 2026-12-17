@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Templo Zenko-ji em corte</title>
+<meta name="claude:search" content="Corte animado e interativo do Templo Zenko-ji, em Nagano, desenhado em escala: o caminho de pedras, o portão Sanmon, o pavilhão principal e o túnel escuro da Okaidan-meguri. Cutaway, cross-section, simulação.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap">
+<style>
+:root{color-scheme:light;--red:#7a4a2c;--ink:#182a3c;--paper:#fff;--soft:#e4edf2;--f:"Zen Kaku Gothic New",system-ui,sans-serif;--d:"Shippori Mincho",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#5d8fb5;color:var(--ink);font:500 16px/1.45 var(--f);overflow:hidden;overscroll-behavior:none}
+[hidden]{display:none!important}
+button,select,input{font:700 16px/1 var(--f);color:var(--ink)}
+button,select{min-height:44px;min-width:44px;border:0;background:var(--soft);padding:0 14px;border-radius:6px;cursor:pointer}
+button:hover,select:hover{background:#d0dfe7}
+button[aria-pressed=true]{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#c:active{cursor:grabbing}
+header{position:fixed;left:0;top:0;background:var(--red);color:#fff;padding:14px 20px 15px;pointer-events:none;max-width:min(78vw,400px)}
+h1{font:400 clamp(24px,4vw,36px)/1.05 var(--d);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;font-size:15px;line-height:1.3}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;align-items:center;justify-content:center}
+#bar label{display:flex;align-items:center;gap:10px;flex:1 1 210px;max-width:380px;font-weight:700}
+#hora{flex:1;accent-color:var(--red);height:44px;margin:0;min-width:60px}
+#rel{font-variant-numeric:tabular-nums;width:3em}
+#lugar{flex:0 1 190px}
+#acts{display:contents}
+#zoom{position:fixed;right:16px;top:16px;display:flex;gap:6px}
+#zoom button{background:#fff;font-size:20px;padding:0 12px}
+#card{position:fixed;right:16px;bottom:82px;width:min(370px,calc(100vw - 32px));background:#fff;border-radius:8px;padding:18px 20px;max-height:46vh;overflow:auto;box-shadow:0 8px 28px #0a1a2a55}
+#card h2{font:400 22px/1.15 var(--d);margin:0 44px 8px 0}
+#card p{margin:0 0 10px}
+#sub{color:var(--red);font-weight:700}
+#x{position:absolute;right:8px;top:8px;background:none;font-size:24px}
+#nav{display:flex;gap:8px}#nav button{flex:1}
+@media(max-width:760px){
+ header{padding:10px 14px 11px}header p{font-size:14px}
+ #bar{gap:6px;padding:8px 10px}#bar label{flex:1 1 100%;max-width:none;order:-1;height:36px}
+ #bar button,#lugar{flex:1 1 auto;padding:0 8px;font-size:15px}
+ #lugar{flex:1 1 110px}
+ #card{left:10px;right:10px;width:auto;bottom:calc(var(--barh,150px) + 10px);padding:14px 16px;max-height:40vh}
+ #zoom{right:10px;top:calc(var(--hd,114px) + 8px)}
+ body.card #zoom{display:none}
+}
+</style></head><body>
+<canvas id="c" tabindex="0" role="img" aria-label="Templo Zenko-ji em corte. Arraste para mover, use a roda ou a pinça para dar zoom. Setas movem, mais e menos dão zoom. A lista de lugares explica cada parte."></canvas>
+<header id="hd"><h1>Templo Zenko-ji em corte</h1><p>Do portão Niomon ao túnel escuro sob o altar. Toque numa pessoa para segui-la.</p></header>
+<div id="zoom"><button id="mais" aria-label="Aproximar">+</button><button id="menos" aria-label="Afastar">−</button><button id="fit" style="font-size:16px">Inteira</button></div>
+<aside id="card" hidden aria-live="polite"><button id="x" aria-label="Fechar">×</button><h2 id="t"></h2><p id="sub"></p><p id="txt"></p><div id="nav"><button id="ant">Anterior</button><button id="prox">Próximo</button></div></aside>
+<div id="bar">
+ <label for="hora"><span id="rel">12:00</span><input id="hora" type="range" min="0" max="24" step="0.05" value="12" aria-label="Hora do dia"></label>
+ <button id="play">Pausar</button><button id="vel" aria-pressed="false" aria-label="Velocidade quatro vezes">4×</button>
+ <select id="lugar" aria-label="Ir para um lugar"><option value="">Lugares</option></select>
+ <span id="acts"></span>
+</div>
+<script>window.CENA_META={"accent": "#7a4a2c", "font": "\"Zen Kaku Gothic New\",system-ui,sans-serif"};</script>
+<script>
+/* Motor de cenas em corte. Canvas 2D, sem dependências.
+   A cena usa window.Cena: desenha em metros e chama Cena.start({...}). Referência: references/api.md */
+window.Cena=(()=>{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),T=Math.PI*2,M=window.CENA_META||{};
+const ACC=M.accent||'#d93a20',INK='#182a3c',FONT=M.font||'system-ui,sans-serif';
+// ---- utilidades ----
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
+const hex=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),mix=(a,b,t)=>{a=hex(a);b=hex(b);return '#'+a.map((v,i)=>Math.round(lerp(v,b[i],cl(t))).toString(16).padStart(2,'0')).join('')};
+const interp=(p,h)=>{if(h<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(h<=p[i][0])return lerp(p[i-1][1],p[i][1],(h-p[i-1][0])/(p[i][0]-p[i-1][0]));return p[p.length-1][1]};
+const C={g,T,R,rr,pick,cl,lerp,ss,mix,interp,ACC,time:0,hour:12,night:0,dusk:0,lit:0,shear:0,cam:{x:0,h:0,z:2},people:[],carriers:[],W:0,H:0};
+const cam=C.cam,people=C.people;let K,F,UI,D=1,goal=null,play=true,fast=false,names=true,follow=null,spot=-1,first=true,folZ=16,last='',quake=0,tags=[],layers=[],stars=[],clouds=[],sparks=[],shells=[];
+// ---- desenho em metros: x para a direita, h para cima ----
+const B=C.B=(x,h,w,t,c)=>{g.fillStyle=c;g.fillRect(x,-h-t,w,t)};
+C.dk=(c,k=0)=>mix(c,'#0d1a33',cl(C.night*.6+k));                       // ao ar livre: escurece à noite
+C.inside=c=>C.lit>.05?mix(C.dk(c),mix(c,'#ffd089',.35),C.lit):C.dk(c);  // interiores: acendem à noite
+C.glass=()=>mix(mix('#a6d3e4','#f0a888',C.dusk),'#253463',C.night);
+C.poly=(p,c)=>{g.fillStyle=c;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],-q[1]):g.moveTo(q[0],-q[1]));g.fill()};
+C.line=(p,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],-q[1]):g.moveTo(q[0],-q[1]));g.stroke()};
+C.disc=(x,h,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,-h,r,0,T);g.fill()};
+C.txt=(s,x,h,sz,c,al='center')=>{if(sz*cam.z<5)return;g.fillStyle=c;g.font='700 '+sz+'px '+FONT;g.textAlign=al;g.fillText(s,x,-h)};
+C.tree=(x,t,blossom)=>{const c=blossom?'#eeb6c4':'#4f8262';B(x-.3,0,.6,t*.5,C.dk('#5b4434'));for(const[a,b,r]of[[0,.68,.36],[-.24,.5,.27],[.26,.52,.26]])C.disc(x+t*a,t*b,t*r,C.dk(c));C.disc(x-t*.12,t*.78,t*.2,C.dk(mix(c,'#ffffff',.25)))};
+C.lamp=(x,h=5)=>{B(x-.08,0,.16,h,'#34434f');C.disc(x,h+.2,.45,C.lit>.2?'#ffe2a0':'#eef2f2');if(C.lit>.2){g.globalAlpha=.16*C.lit;C.disc(x,h,4,'#ffe2a0');g.globalAlpha=1}};
+C.glow=(x,h,r,a,c='#ff9a4a')=>{if(C.lit<.05)return;const q=g.createRadialGradient(x,-h,0,x,-h,r);q.addColorStop(0,c+Math.round(a*C.lit*255).toString(16).padStart(2,'0'));q.addColorStop(1,c+'00');g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(x-r,-h-r,2*r,2*r);g.globalCompositeOperation='source-over'};
+C.world=(p=1,sh=0)=>{const z=cam.z*D;g.setTransform(z,0,-sh*z,z,(C.W/2-cam.x*cam.z*p)*D,(C.H/2+cam.h*cam.z)*D)};
+// ---- passos das pessoas ----
+const walk=C.walk=(to,say)=>({k:'w',to,say});const wait=C.wait=(t,say)=>({k:'p',t,say});
+C.ride=(grp,to,say)=>({k:'l',grp,to,say});C.path=(pts,fl,say)=>({k:'m',pts,fl,say});
+const inX=C.inX=f=>rr(F[f].a+.6,F[f].b-.6);
+C.look=(f,n,says,x)=>{const o=[];for(let i=0;i<n;i++)o.push(walk(x?rr(...x):inX(f)),wait(rr(3,9),pick(says)));return o};
+C.stairs=(from,x1,to,x2,say)=>[walk(x1),C.path([[x2,F[to].h]],to,say)]; // escada ou escada rolante reta
+const CL=['#d93a20','#2f6f9f','#f2f2ec','#24364a','#e9b93c','#5d8c6a','#c66b8c','#7a5f9c','#8fb9cc','#e58a4c'],SK=['#f0c9a4','#e3b088','#c98f66','#8d5c3f'],HR=['#1d1714','#33241b','#5b3b24','#9a9a98'];
+const mk=o=>Object.assign({h:F[o.fl].h,sz:R()<.15?rr(1.05,1.3):rr(1.55,1.82),v:rr(1.1,1.7),c:pick(CL),c2:pick(['#24364a','#3d3d42','#6d5a48','#8896a3']),sk:pick(SK),hr:pick(HR),ph:R()*9,dir:1,mv:0,still:0,q:[],say:''},o);
+function go(a,x,h,dt){const dx=x-a.x,dh=h-a.h,d=Math.hypot(dx,dh),m=a.v*dt;if(d<=m||d<.01){a.x=x;a.h=h;return true}a.x+=dx/d*m;a.h+=dh/d*m;if(Math.abs(dx)>.02)a.dir=Math.sign(dx);a.mv=1;a.ph+=m*2.6;return false}
+function waitX(a,s){const w=(K.waits||{})[s.grp]||{};let x=w.x;if(x===undefined){const v=C.carriers.filter(c=>c.grp===s.grp).flatMap(c=>c.stops.filter(p=>p.fl===a.fl).map(p=>p.x));x=v.reduce((p,q)=>p+q,0)/v.length}return cl(x+(R()<.5?-1:1)*rr(w.min??1.5,w.max??6),F[a.fl].a+.3,F[a.fl].b-.3)}
+function stepP(a,dt){a.mv=0;if(a.update)return a.update(a,dt);
+ if(a.post){if(a.tw>0){a.tw-=dt;return}if(go(a,a.post[a.to||0],a.h,dt)){a.to=a.to?0:1;a.tw=rr(2,6);a.say=pick(a.says)}return}
+ if(a.riding)return;const s=a.q[0];if(!s){a.q=K.plan(a).flat();return}if(s.say&&s.k!=='l')a.say=s.say;
+ if(s.k==='w'){if(!s.say)a.say=UI.walking;if(go(a,s.to,a.h,dt))a.q.shift()}
+ else if(s.k==='p'){s.t-=dt;if(s.t<=0)a.q.shift()}
+ else if(s.k==='m'){const p=s.pts[s.i||0];if(go(a,p[0],p[1],dt)){s.i=(s.i||0)+1;if(s.i>=s.pts.length){a.fl=s.fl;a.h=F[s.fl].h;a.q.shift()}}}
+ else{if(s.px===undefined)s.px=waitX(a,s);if(go(a,s.px,a.h,dt)){a.wt=s;a.say=UI.waiting}else a.say=UI.walking}
+ a.still=a.mv?0:a.still+dt}
+// ---- elevadores, trens e barcos: vão e voltam entre paradas ----
+const sm=t=>t*t*t*(t*(t*6-15)+10);
+function stepC(c,dt){const P=c.stops,at=P[c.i];if(c.tr>0){c.tr-=dt/c.dur;const t=sm(cl(1-c.tr)),o=P[c.from];c.x=lerp(o.x,at.x,t);c.h=lerp(F[o.fl].h,F[at.fl].h,t);for(const a of c.on){a.h=c.h;a.x=c.x+a.off}if(c.tr<=0){c.wait=c.dwell;const out=c.on.filter(a=>a.wt.to===at.fl);c.on=c.on.filter(a=>a.wt.to!==at.fl);for(const a of out){a.riding=0;a.fl=at.fl;a.h=F[at.fl].h;a.wt=0;a.q.shift()}}return}
+ c.wait-=dt;if(c.wait<c.dwell*.7)for(const a of people.filter(a=>a.wt&&!a.riding&&a.fl===at.fl&&a.wt.grp===c.grp&&P.some(p=>p.fl===a.wt.to)).sort((a,b)=>b.still-a.still)){if(c.on.length>=c.cap)break;{a.riding=1;a.still=0;a.say=a.wt.say||UI.riding;a.off=rr(-.36,.36)*c.w;c.on.push(a)}}
+ for(const a of c.on){a.h=c.h;a.x=lerp(a.x,c.x+a.off,cl(dt*3))}
+ if(c.wait<=0){c.from=c.i;if(c.i+c.d<0||c.i+c.d>=P.length)c.d*=-1;c.i+=c.d;const o=P[c.from],n=P[c.i];c.dur=Math.max(1,Math.hypot(n.x-o.x,F[n.fl].h-F[o.fl].h)/c.speed);c.tr=1}}
+const sim=C.sim=dt=>{C.time+=dt;for(const c of C.carriers)stepC(c,dt);for(const a of people)stepP(a,dt);if(K.update)K.update(dt)};
+function carBox(c){B(c.x-c.w/2,c.h,c.w,c.t,'#fff3d6');B(c.x-c.w/2,c.h+c.t-.2,c.w,.3,ACC);B(c.x-c.w/2,c.h-.2,c.w,.25,ACC)}
+function person(a){const z=cam.z,s=a.sz,y=-a.h,x=a.x;if(z<4){B(x-.28,a.h+s*.3,.56,s*.5,a.c);B(x-.22,a.h,.44,s*.4,a.c2);B(x-.18,a.h+s*.79,.36,.36,a.hr);return}
+ const w=a.mv?Math.sin(a.ph)*.28:.07,leg=s*.46,sh=s*.82,L=(x1,y1,x2,y2)=>{g.moveTo(x1,y1);g.lineTo(x2,y2)};g.lineCap='round';g.strokeStyle=a.c2;g.lineWidth=s*.1;g.beginPath();L(x,y-leg,x+w*s*.6,y);L(x,y-leg,x-w*s*.6,y);g.stroke();
+ g.strokeStyle=a.c;g.lineWidth=s*.2;g.beginPath();L(x,y-leg,x,y-sh+.12);g.stroke();g.strokeStyle=a.sk;g.lineWidth=s*.065;g.beginPath();if(a.work||a.q[0]&&a.q[0].k==='p')L(x,y-sh+.12,x+a.dir*s*.24,y-sh+.1+.06*Math.sin(C.time*4+a.ph));else L(x,y-sh+.12,x-w*s*.5,y-s*.5);g.stroke();
+ C.disc(x,a.h+s*.9,s*.095,a.sk);g.fillStyle=a.hr;g.beginPath();g.arc(x-a.dir*.015,y-s*.93,s*.1,Math.PI*.95,T*1.02);g.fill();g.lineCap='butt'}
+C.person=person;
+// ---- céu e cidade ----
+const CITY=[['#9cc3d3','#c98a8c','#27335c'],['#6d9fb8','#95657f','#1d294c'],['#4a7d97','#6b4c6e','#162140']];
+function buildCity(o){layers=[.25,.5,.8].map((p,k)=>{const b=new Path2D(),win=new Path2D(),side=new Path2D();let x=-1500;while(x<1500){const w=rr([14,16,18][k],[34,40,44][k]);let h=rr([40,26,10][k],[130,86,40][k])*o.scale;if(k===2&&Math.abs(x)<o.clear)h=0;if(h){b.rect(x,-h,w,h+2);side.rect(x+w*.7,-h,w*.3,h+2);for(let yy=4;yy<h-3;yy+=4.5)for(let xx=2;xx<w-2.5;xx+=4)if(R()<.34)win.rect(x+xx,-h+yy,1.9,2)}x+=w+(R()<.25?rr(2,14):0)}return{p,b,win,side}})}
+function sky(){const{W,H,night,dusk,lit,time}=C;g.setTransform(D,0,0,D,0,0);const y0=H/2+cam.h*cam.z,s=K.sky||{},q=g.createLinearGradient(0,Math.min(0,y0-330*cam.z),0,Math.max(40,y0)),c3=(a,b,c)=>mix(mix(a,b,dusk),c,night);q.addColorStop(0,c3(...(s.top||['#3e93c4','#3b5590','#0a1430'])));q.addColorStop(1,c3(...(s.low||['#cfe8ec','#ffab74','#3b4670'])));g.fillStyle=q;g.fillRect(0,0,W,H);
+ if(night>.1){g.fillStyle='#fff';for(const s of stars){g.globalAlpha=night*.8*(.6+.4*Math.sin(time+s[0]*90));g.fillRect(s[0]*W,s[1]*H,s[2],s[2])}g.globalAlpha=1}
+ C.world(.1);g.globalAlpha=lerp(.8,.16,night);g.fillStyle=mix('#ffffff','#ffd0b0',dusk);for(const c of clouds){const x=((c[0]+time*.6+1000)%2000)-1000,r=c[2];g.beginPath();g.ellipse(x,-c[1],r,r*.16,0,0,T);g.ellipse(x+r*.3,-c[1]-r*.1,r*.5,r*.2,0,0,T);g.ellipse(x-r*.35,-c[1]-r*.05,r*.36,r*.14,0,0,T);g.fill()}g.globalAlpha=1;
+ if(K.horizon){C.world(.1);K.horizon(c3)}
+ layers.forEach((l,i)=>{C.world(l.p);const c=c3(...CITY[i]);g.fillStyle=c;g.fill(l.b);g.fillStyle=mix(c,'#0d1a33',.14);g.fill(l.side);g.globalAlpha=Math.max(.16,lit*.85);g.fillStyle=lit>.2?'#ffd890':'#ffffff';g.fill(l.win);g.globalAlpha=1})}
+// ---- efeitos prontos ----
+C.fireworks=(n=14,x=[30,150],h=[150,300])=>{for(let i=0;i<n;i++)shells.push({x:(i%2?1:-1)*rr(...x),h:rr(...h),t:i*.45+.1,c:pick(['#ffd36b','#ff6b4a','#9fe6ff','#ffb3d1','#fff6da'])})};
+C.quake=(s=9)=>{quake=s};
+function fx(dt){const S=(K.fit.h[1]-K.fit.h[0])/370;for(const s of shells){s.t-=dt;if(s.t<=0){s.done=1;for(let i=0;i<70;i++){const a=i/70*T,v=rr(26,52)*S;sparks.push({x:s.x,h:s.h,vx:Math.cos(a)*v,vh:Math.sin(a)*v,l:1,c:s.c})}}}shells=shells.filter(s=>!s.done);for(const p of sparks){p.x+=p.vx*dt;p.h+=p.vh*dt;p.vx*=1-.8*dt;p.vh=p.vh*(1-.8*dt)-5*S*dt;p.l-=dt/2.4}sparks=sparks.filter(p=>p.l>0);if(quake>0)quake-=dt}
+function drawFx(){C.world();g.lineCap='round';g.lineWidth=.9*(K.fit.h[1]-K.fit.h[0])/370;for(const p of sparks){g.globalAlpha=cl(p.l*1.4);g.strokeStyle=p.c;g.beginPath();g.moveTo(p.x,-p.h);g.lineTo(p.x-p.vx*.16,-p.h+p.vh*.16);g.stroke()}g.globalAlpha=1;g.lineCap='butt'}
+// ---- quadro ----
+const ph=f=>{if(f){g.save();g.globalAlpha=1;f();g.restore()}};
+const toS=(x,h)=>[(x-cam.x+C.shear*Math.max(0,h))*cam.z+C.W/2,(cam.h-h)*cam.z+C.H/2];
+function draw(){sky();drawFx();C.world();ph(K.ground);C.shear=quake>0?Math.sin(performance.now()/260)*.022*Math.min(1,quake/3):0;
+ const me=()=>C.world(1,C.shear);me();ph(K.back);for(const c of C.carriers)ph(()=>c.draw?c.draw(c):carBox(c));
+ const hw=C.W/2/cam.z+3,hh=C.H/2/cam.z+3,vis=a=>Math.abs(a.x-cam.x)<hw&&Math.abs(a.h-cam.h)<hh,fr=K.inFront||(()=>false);
+ for(const a of people)if(vis(a)&&!fr(a))person(a);for(const c of C.carriers)if(c.drawFront)ph(()=>c.drawFront(c));ph(K.front);C.world();for(const a of people)if(fr(a)&&vis(a))person(a);ph(K.top);
+ if(follow){const q=toS(follow.x,follow.h+follow.sz/2);g.setTransform(D,0,0,D,0,0);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],follow.sz*cam.z*.75+5,0,T);g.stroke()}ruler();drawTags()}
+const barH=()=>$('bar').offsetHeight,spotXY=s=>s.at?s.at():[s.x,s.h];
+function drawTags(){const{W,H}=C;g.setTransform(D,0,0,D,0,0);tags=[];if(!names)return;g.font='700 14px '+FONT;g.textBaseline='middle';const used=[];K.spots.forEach((s,i)=>{const[x,y]=toS(...spotXY(s)),w=g.measureText(s.name).width+18,off=Math.max(26,Math.min(70,W*.07)),R=s.side!=='left',lx=R?x+off:x-off-w;if(y<70||y>H-barH()-14||x<-20||x>W+20||lx<64||lx+w>W-6)return;const b=[lx,y-13,w,26];if(used.some(u=>b[0]<u[0]+u[2]&&b[0]+b[2]>u[0]&&b[1]<u[1]+u[3]+3&&b[1]+b[3]+3>u[1]))return;used.push(b);tags.push([i,b]);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(R?lx:lx+w,y);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(x,y,4,0,T);g.fill();g.fillStyle=i===spot?ACC:'#fff';g.beginPath();g.roundRect(...b,4);g.fill();g.fillStyle=i===spot?'#fff':INK;g.textAlign='left';g.fillText(s.name,lx+9,y+.5)});g.textBaseline='alphabetic'}
+function ruler(){const H=C.H;g.setTransform(D,0,0,D,0,0);const st=[1,2,5,10,25,50,100].find(s=>s*cam.z>44)||100;g.font='700 13px '+FONT;g.textAlign='left';const top=$('hd').offsetHeight+16,bot=H-barH()-8;for(let h=Math.ceil((cam.h-H/2/cam.z)/st)*st;h<=(K.rulerMax??1e9);h+=st){const y=(cam.h-h)*cam.z+H/2;if(y<top)break;if(y>bot)continue;g.fillStyle='#0d1a3380';g.fillRect(0,y-9,h<0||h>99?58:50,18);g.fillStyle='#fff';g.fillRect(0,y-1,8,2);g.fillText(h+' m',12,y+4.5)}}
+// ---- câmera e interface ----
+const small=()=>C.W<=760,full=()=>{const b=barH(),t=small()?$('hd').offsetHeight:0,f=K.fit,av=C.H-b-t,z=f.mode==='width'?Math.max(av/(f.h[1]-f.h[0])*.6,Math.min(av/(f.h[1]-f.h[0]),C.W/f.w)):av/(f.h[1]-f.h[0]);return{x:f.x||0,h:(f.h[0]+f.h[1])/2-(b-t)/2/z,z}},minZ=()=>full().z*.75;
+function view(x,h,span){const b=barH(),c=small()&&!$('card').hidden?$('card').offsetHeight+10:0,z=Math.min((C.H-b-c)/span,C.W/(span*.8));return{x,h:h-(b+c)/2/z,z}}
+const clamp=()=>{cam.x=cl(cam.x,...K.bounds.x);cam.h=cl(cam.h,...K.bounds.h)};
+const zoomAt=(sx,sy,f)=>{const z=cl(cam.z*f,minZ(),70),wx=cam.x+(sx-C.W/2)/cam.z,wh=cam.h-(sy-C.H/2)/cam.z;cam.z=z;if(!follow){cam.x=wx-(sx-C.W/2)/z;cam.h=wh+(sy-C.H/2)/z}goal=null;clamp()};
+const show=()=>{$('card').hidden=false;document.body.classList.add('card')};
+const close=C.close=()=>{$('card').hidden=true;document.body.classList.remove('card');follow=null;spot=-1;$('lugar').value=''};
+const open=C.open=i=>{follow=null;spot=i;const s=K.spots[i],[x,h]=spotXY(s),cx=K.fit.x||0;$('t').textContent=s.name;$('sub').textContent=s.sub;$('txt').textContent=s.text;$('ant').hidden=false;$('prox').textContent=UI.next;show();$('lugar').value=i;goal=view(cx+(x-cx)*(K.focus??.95),h,s.span||30)};
+const track=C.track=a=>{spot=-1;$('lugar').value='';follow=a;$('t').textContent=a.name;$('ant').hidden=true;$('prox').textContent=UI.other;last='';status();show();goal=null;folZ=Math.max(cam.z,16)};
+function status(){const a=follow,h=Math.round(a.h),s=a.role+', '+(h<0?UI.below:h?UI.above:UI.level).replace('#',Math.abs(h));if($('sub').textContent!==s)$('sub').textContent=s;if(last!==a.say)$('txt').textContent=last=(a.say||UI.walking)+'.'}
+C.showAll=()=>{close();goal=full()};C.flyTo=(x,h,span)=>{close();goal=view(x,h,span)};
+const setPlay=C.setPlay=v=>{play=v;$('play').textContent=v?UI.pause:UI.play};C.setHour=h=>{C.hour=h};
+function wire(){K.spots.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.name;$('lugar').append(o)});
+ const btn=(txt,tog,f)=>{const b=document.createElement('button');b.textContent=txt;if(tog)b.setAttribute('aria-pressed','false');b.onclick=()=>{if(tog){const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);f(v)}else f()};$('acts').append(b);return b};
+ for(const a of K.actions||[])btn(a.label,a.toggle,v=>{setPlay(true);a.run(v)}).id='act-'+a.id;btn(UI.names,true,v=>names=v).setAttribute('aria-pressed','true');
+ $('lugar').options[0].textContent=UI.places;$('fit').textContent=UI.all;$('ant').textContent=UI.prev;$('hora').min=K.hours[0];$('hora').max=K.hours[1];
+ $('x').onclick=close;$('ant').onclick=()=>open((spot+K.spots.length-1)%K.spots.length);$('prox').onclick=()=>follow?track(pick(people)):open((spot+1)%K.spots.length);$('lugar').onchange=e=>e.target.value===''?close():open(+e.target.value);
+ $('fit').onclick=C.showAll;$('mais').onclick=()=>{zoomAt(C.W/2,C.H/2,1.5);folZ=cam.z};$('menos').onclick=()=>{zoomAt(C.W/2,C.H/2,1/1.5);folZ=cam.z};$('play').onclick=()=>setPlay(!play);$('vel').onclick=()=>$('vel').setAttribute('aria-pressed',fast=!fast);$('hora').oninput=e=>C.hour=+e.target.value;
+ const pt=new Map();let moved=0,pd=0;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);if(pt.size===1)moved=0;pd=0};
+ cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];if(pt.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>6){if(follow)close();goal=null;cam.x-=(n[0]-o[0])/cam.z;cam.h+=(n[1]-o[1])/cam.z;clamp()}}pt.set(e.pointerId,n);if(pt.size===2){moved=99;const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd){zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pd);folZ=cam.z}pd=d}};
+ cv.onpointerup=e=>{const one=pt.size===1;pt.delete(e.pointerId);pd=0;if(!one||moved>6)return;const x=e.offsetX,y=e.offsetY;for(const[i,b]of tags)if(x>b[0]-4&&x<b[0]+b[2]+4&&y>b[1]-8&&y<b[1]+b[3]+8)return open(i);let best=null,bd=Math.max(18,cam.z);for(const a of people){const q=toS(a.x,a.h+a.sz/2),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=a}}if(best)track(best)};
+ cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-cl(e.deltaY*(e.deltaMode?18:1),-120,120)*.0022));folZ=cam.z},{passive:false});cv.ondblclick=e=>{if(!follow)zoomAt(e.offsetX,e.offsetY,2)};
+ cv.onkeydown=e=>{const k=e.key,m=50/cam.z,d={ArrowLeft:[-m,0],ArrowRight:[m,0],ArrowUp:[0,m],ArrowDown:[0,-m]}[k];if(d){if(follow)close();goal=null;cam.x+=d[0];cam.h+=d[1];clamp()}else if(k==='+'||k==='=')$('mais').click();else if(k==='-')$('menos').click();else if(k===' ')setPlay(!play);else if(k==='Escape')close();else return;e.preventDefault()}}
+function size(){C.W=innerWidth;C.H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=C.W*D;cv.height=C.H*D;const st=document.body.style;st.setProperty('--barh',barH()+'px');st.setProperty('--hd',$('hd').offsetHeight+'px');if(first&&C.H>0){Object.assign(cam,full());first=false}else if(!follow&&spot<0)goal=full()}
+let pv=performance.now();function frame(n){const r=Math.min(.05,(n-pv)/1000),[h0,h1]=K.hours;pv=n;if(play){const k=fast?4:1;for(let i=0;i<k;i++)sim(r);C.hour+=r*k/60;if(C.hour>h1)C.hour=h0;fx(r)}
+ const s=(K.sunset||18.2)-18.2,h=C.hour-s;C.night=ss(17.6,19.2,h)+1-ss(5,6.5,C.hour);C.dusk=ss(16,17.6,h)*(1-ss(18,19.3,h));C.lit=Math.min(1,ss(17.4,18.4,h)+1-ss(5.5,6.5,C.hour));C.night=Math.min(1,C.night);
+ $('hora').value=C.hour;const mm=Math.floor(C.hour*60+.01),t=String(mm/60|0).padStart(2,'0')+':'+String(mm%60).padStart(2,'0');if($('rel').textContent!==t)$('rel').textContent=t;
+ if(follow){const b=barH()+(small()?$('card').offsetHeight:0);folZ=cl(folZ,minZ(),70);goal={x:follow.x,h:follow.h+1-b/2/cam.z,z:folZ};status()}
+ if(goal){const t=1-Math.exp(-r*4);cam.z*=Math.pow(goal.z/cam.z,t);cam.x+=(goal.x-cam.x)*t;cam.h+=(goal.h-cam.h)*t;if(!follow&&Math.abs(goal.z/cam.z-1)<.002&&Math.hypot(goal.x-cam.x,goal.h-cam.h)*cam.z<.5)goal=null}draw();requestAnimationFrame(frame)}
+// ---- validação: erro claro em vez de tela vazia ----
+function validate(){const bad=[],fl=(f,w)=>{if(!F[f])bad.push(w+': andar "'+f+'" não existe')};for(const k of['floors','fit','bounds','hours','spots','plan','spawn'])if(!K[k])bad.push('falta "'+k+'"');if(bad.length)throw Error('Cena: '+bad.join('; '));for(const c of K.carriers||[]){if(!(c.stops||[]).length||c.stops.length<2)bad.push('transporte "'+c.grp+'" precisa de 2 ou mais paradas');else c.stops.forEach(s=>fl(s.fl,'transporte '+c.grp))}for(const s of K.staff||[])fl(s.fl,'staff '+s.name);for(const s of K.spots)if(!s.name||!s.sub||!s.text||(!s.at&&(!isFinite(s.x)||!isFinite(s.h))))bad.push('lugar incompleto: '+(s.name||'?'));if(bad.length)throw Error('Cena: '+bad.join('; '))}
+// usado por scripts/check.py: roda a simulação e aponta problemas
+C.audit=(sec=900)=>{const n=people.length,out=[],seen=new Map();for(let t=0;t<sec;t+=.1){sim(.1);for(const a of people){if(!isFinite(a.x)||!isFinite(a.h))seen.set(a.name,'posição inválida');else if(a.still>150)seen.set(a.name,'parado há mais de 150 s em '+a.fl+(a.wt?' esperando '+a.wt.grp+' para '+a.wt.to:''));else if(!a.riding&&!a.update&&!(a.q[0]&&a.q[0].k==='m')&&!a.post&&(a.x<F[a.fl].a-1||a.x>F[a.fl].b+1))seen.set(a.name,'fora do andar '+a.fl)}}for(const[k,v]of seen)out.push(k+': '+v);const by={};people.forEach(a=>by[a.fl]=(by[a.fl]||0)+1);return{pessoas:n,problemas:out,porAndar:by}};
+C.start=k=>{K=k;F=k.floors||{};C.F=F;UI=Object.assign({pause:'Pausar',play:'Continuar',places:'Lugares',names:'Nomes',all:'Inteira',prev:'Anterior',next:'Próximo',other:'Seguir outra pessoa',walking:'Caminhando',waiting:'Esperando',riding:'A caminho',above:'a # m do chão',below:'# m abaixo do chão',level:'no nível da rua'},k.ui);validate();seed=k.seed||7;
+ if(k.city!==false)buildCity(Object.assign({scale:1,clear:110},k.city));stars=Array.from({length:110},()=>[R(),R()*.65,rr(.5,1.5)]);clouds=Array.from({length:7},(_,i)=>[i*260-800+rr(0,120),rr(...(k.cloudH||[150,330])),rr(26,58)*(k.cloudScale||1)]);
+ for(const[i,c]of(k.carriers||[]).entries()){const s=(c.start||0)%c.stops.length;C.carriers.push(Object.assign({speed:7.5,dwell:5,cap:9,w:2.3,t:2.7},c,{i:s,d:s===c.stops.length-1?-1:1,x:c.stops[s].x,h:F[c.stops[s].fl].h,wait:2+i*1.3,tr:0,on:[]}))}
+ const nm=k.names||[['Ana','Léo','Bia','Caio','Nina','Rui'],['Silva','Souza','Lima','Rocha']];for(let i=0;i<(k.count||120);i++)people.push(mk(Object.assign({name:pick(nm[0])+' '+pick(nm[1]),role:'Visitante'},k.spawn(i))));
+ for(const s of k.staff||[])people.push(mk(Object.assign({x:s.post?s.post[0]:0,v:.8,sz:1.68,hr:HR[0]},s)));C.hour=k.startHour??(k.hours[0]+k.hours[1])/2;wire();setPlay(!matchMedia('(prefers-reduced-motion:reduce)').matches);for(let i=0;i<(k.warm??300)*5;i++)sim(.2);addEventListener('resize',size);size();requestAnimationFrame(frame)};
+return C})();
+
+</script>
+<script>{
+// Templo Zenko-ji (Nagano) em corte. Prédios em escala; o caminho de 460 m está encurtado.
+// x cresce do portão Niomon para o norte; h = 0 é o caminho de pedras.
+const C=Cena,{g,T,R,rr,pick,cl,lerp,mix,B,dk,txt,walk,wait,look,stairs,path}=C;
+const EMB=new URLSearchParams(location.hash.slice(1)),EMBUTIDA=EMB.has('embed');
+
+// ---------- 1. ANDARES ----------
+// Pavilhão principal: 24 m de frente, 54 m de fundo, cerca de 27 m de altura (1707).
+const H0=0,HX=6,HZ=60; // início e fim do pavilhão
+const F={rua:{h:0,a:-230,b:120},sanmon:{h:10.6,a:-49,b:-35},hondo:{h:2,a:HX+1,b:HZ-1},tunel:{h:-3.4,a:38,b:54}};
+const CORES={madeira:'#6e4a32',madeira2:'#55382a',casca:'#4a3a33',pedra:'#a9a294',ouro:'#d0a640',branco:'#efe8da',verde:'#3f6e5a'};
+
+// ---------- 2. DESENHO ----------
+const ROOFS=[];
+function telhado(x1,x2,h,alto,beiral,cor,borda){
+ ROOFS.push([x1,x2,h,alto,beiral]);
+ g.fillStyle=dk(cor);g.beginPath();g.moveTo(x1-beiral,-h-alto*.22);
+ g.quadraticCurveTo(x1-beiral*.2,-h+alto*.05,x1+(x2-x1)*.2,-h-alto*.6);g.lineTo(x1+(x2-x1)*.5,-h-alto);g.lineTo(x2-(x2-x1)*.2,-h-alto*.6);
+ g.quadraticCurveTo(x2+beiral*.2,-h+alto*.05,x2+beiral,-h-alto*.22);g.lineTo(x2+beiral,-h);g.lineTo(x1-beiral,-h);g.fill();
+ if(borda)B(x1-beiral,h,x2-x1+2*beiral,.3,borda);
+ g.fillStyle=dk(mix(cor,'#000000',.22));g.beginPath();g.moveTo(x1+(x2-x1)*.5,-h-alto);g.lineTo(x2-(x2-x1)*.2,-h-alto*.6);g.quadraticCurveTo(x2+beiral*.2,-h+alto*.05,x2+beiral,-h-alto*.22);g.lineTo(x2+beiral,-h);g.lineTo(x1+(x2-x1)*.5,-h);g.fill()}
+const parede=(x,h,w,t,c)=>B(x,h,w,t,C.inside(c));
+const corte=(x,h,w,t=.4)=>B(x,h-t,w,t,dk('#d9d2c3',-.1));
+function misulas(x1,x2,h,cor){if(C.cam.z<3)return B(x1,h,x2-x1,.6,dk(cor));for(let x=x1;x<x2;x+=1)B(x,h,.8,.6,dk(cor))}
+
+const ARV=[];for(let x=-600;x<600;x+=rr(6,11))if(x<-235||x>125)ARV.push([x,rr(12,24),rr(3,5),pick(['#4f6a52','#5a7558','#47614c'])]);
+const LOJAS=[];for(let x=-104;x<-58;x+=rr(5.5,7.5))LOJAS.push([x,rr(4.5,6),pick(['#7a4a2c','#5e4636','#8a5a3a']),pick(['おやき','そば','七味','数珠','甘味','土産'])]);
+function arvore(x,h,r,c){B(x-.3,0,.6,h*.4,dk('#3e2c20'));g.fillStyle=dk(c);g.beginPath();g.ellipse(x,-h*.68,r,h*.36,0,0,T);g.fill()}
+
+function ground(){
+ g.fillStyle=dk('#6d5d4b');g.fillRect(-800,0,1600,300);
+ g.fillStyle=dk('#5a4c3d');g.fillRect(-800,9,1600,300);
+ for(const[x,h,r,c]of ARV)arvore(x,h,r,c);
+ // caminho de pedras (7.777 lajes, diz a tradição)
+ B(-230,-.3,350,.3,dk('#b9b2a2'));if(C.cam.z>5){g.strokeStyle=dk('#9d9688');g.lineWidth=.04;g.beginPath();for(let x=-230;x<120;x+=1.2){g.moveTo(x,0);g.lineTo(x,.3)}g.stroke()}
+ // túnel escuro da Okaidan-meguri sob o altar
+ B(F.tunel.a-3,F.tunel.h-.4,F.tunel.b-F.tunel.a+6,4.4,dk('#3a2f28'));B(F.tunel.a-2.6,F.tunel.h,F.tunel.b-F.tunel.a+5.2,2.6,'#0b0907');
+ // escadas do túnel
+ g.fillStyle=dk('#4a3a2c');for(let i=0;i<8;i++){g.fillRect(F.tunel.a-2.6+i*.32,-(F.hondo.h-i*.68),.34,.68*(i+1)-.2)}}
+
+function niomon(x){ // portão dos guardiões (reconstruído em 1918)
+ parede(x-7,0,14,8.5,'#5a3a2a');for(const k of[-7,-3,3,6.6])B(x+k,0,.45,8.5,dk(CORES.madeira));
+ B(x-1.6,0,3.2,6.5,dk('#1d1712'));
+ // guardiões nas laterais (silhuetas, ilustrativas)
+ for(const k of[-5,5]){B(x+k-.9,0,1.8,.4,dk('#3a2a20'));g.fillStyle=C.inside('#8a4a32');g.fillRect(x+k-.7,-5.4,1.4,5);C.disc(x+k,5.8,.55,C.inside('#8a4a32'))}
+ misulas(x-7.6,x+7.6,8.5,'#4a3426');telhado(x-7.4,x+7.4,9.1,4.6,3,CORES.casca,'#2f2420');txt('仁王門',x,7.3,.8,'#f3e7c8')}
+function sanmon(x1,x2){ // portão de dois andares (1750); o andar de cima é aberto à visita
+ const w=x2-x1,m=(x1+x2)/2;
+ for(let k=0;k<=5;k++)B(x1+k*w/5-.35,0,.7,8.6,dk(CORES.madeira));
+ B(x1,0,w,.5,dk(CORES.pedra));misulas(x1-.6,x2+.6,8.6,'#4a3426');telhado(x1-.4,x2+.4,9.2,2.4,3.4,CORES.casca,null);
+ // andar de cima, em corte
+ parede(x1+.6,F.sanmon.h,w-1.2,4.6,'#d9c8a8');corte(x1+.6,F.sanmon.h,w-1.2);B(x1-1.2,F.sanmon.h,w+2.4,.25,dk(CORES.madeira2));
+ for(let k=0;k<=8;k++)B(x1-1.2+k*(w+2.4)/8,F.sanmon.h,.12,1.1,dk(CORES.madeira2));B(x1-1.2,F.sanmon.h+1.05,w+2.4,.12,dk(CORES.madeira2));
+ // estátuas no andar de cima (ilustrativas)
+ for(let k=0;k<5;k++){const sx=x1+3+k*(w-6)/4;B(sx-.4,F.sanmon.h,.8,.4,C.inside('#6b4a2c'));C.disc(sx,F.sanmon.h+1.5,.45,C.inside(CORES.ouro));B(sx-.3,F.sanmon.h+.4,.6,1,C.inside(CORES.ouro))}
+ misulas(x1-.6,x2+.6,F.sanmon.h+4.6,'#4a3426');telhado(x1-.6,x2+.6,F.sanmon.h+5.2,6.2,3.8,CORES.casca,'#2f2420');
+ // placa com o 'pombo' escondido nas letras
+ B(m-1.5,F.sanmon.h+5.6,3,3.4,dk('#2b2018'));txt('善光寺',m,F.sanmon.h+7.3,.75,'#e8c870');
+ // escada interna (estreita e íngreme)
+ C.line([[x1+1,0],[x1+3.6,F.sanmon.h]],.25,dk(CORES.madeira2))}
+function jokoro(x){ // grande incensário diante do pavilhão
+ const c=dk('#3e3b34');B(x-1.6,0,3.2,.5,c);B(x-1.2,.5,2.4,1.6,c);telhado(x-1.3,x+1.3,2.3,1.2,.9,'#3e3b34',null);B(x-.2,3.5,.4,.8,c);
+ for(let i=0;i<4;i++){const t=(C.time*.35+i/4)%1;g.globalAlpha=(1-t)*.35;C.disc(x+Math.sin(C.time+i)*.6*t,2.4+t*7,.5+t*1.6,'#d8d4cc');g.globalAlpha=1}}
+function hondo(){ // pavilhão principal em corte: gejin, naijin, naijinjin
+ const a=HX,b=HZ,h=F.hondo.h,w=b-a;
+ B(a-2,0,w+4,h,dk('#8f887b'));B(a-3,0,1,h,dk('#7d776b'));
+ // degraus da frente
+ g.fillStyle=dk('#9d9688');for(let i=0;i<4;i++)g.fillRect(a-5+i,-(i+1)*.5,1.05,(i+1)*.5);
+ // paredes e colunas
+ parede(a,h,w,10,'#e8dcc4');
+ const z1=a+16,z2=a+34; // limites: gejin | naijin (150 tatamis) | naijinjin
+ parede(a,h,16,10,'#e4d6ba');parede(z1,h,18,10,'#efe3c9');parede(z2,h,b-z2,10,'#d7b878');
+ for(let x=a;x<=b;x+=3)B(x-.25,h,.5,10,dk(CORES.madeira));
+ // tatamis
+ if(C.cam.z>3){for(let x=z1;x<z2;x+=1.8)B(x,h,1.7,.12,C.inside('#c9b77a'))}
+ // gejin: incenso e estátua de Binzuru (ilustrativa)
+ B(a+5,h,1.4,.8,C.inside('#7a5a3a'));C.disc(a+5.7,h+1.6,.5,C.inside('#8a6a4a'));B(a+5.2,h+.8,1,1,C.inside('#8a6a4a'));
+ // naijinjin: altar dourado e dosséis
+ const alt=dk(CORES.ouro);B(z2+3,h,14,1.2,C.inside('#8a6a3a'));
+ for(let k=0;k<3;k++){B(z2+4+k*4.4,h+1.2,3,3.4,C.inside(k===0?'#e2b850':'#caa040'))}
+ for(let k=0;k<5;k++){const x=z2+2+k*3.6;C.line([[x,h+10],[x,h+8.2]],.06,alt);g.fillStyle=C.inside('#e2b850');g.beginPath();g.moveTo(x-1,-(h+8.2));g.lineTo(x+1,-(h+8.2));g.lineTo(x+.7,-(h+7.2));g.lineTo(x-.7,-(h+7.2));g.fill()}
+ // ruridan: o altar onde fica a imagem secreta (nunca mostrada)
+ B(z2+.8,h,1.6,1.6,C.inside('#3a2a1e'));
+ // telhados: mokoshi e o grande telhado de casca de cipreste
+ corte(a,h+10,w);misulas(a-.8,b+.8,h+10,'#4a3426');
+ telhado(a-.6,b+.6,h+10.6,2,4,CORES.casca,'#2f2420');
+ // corpo do telhado principal até ~27 m
+ g.fillStyle=dk('#5e4a40');g.beginPath();g.moveTo(a+3,-(h+12.4));g.lineTo(a+12,-(h+20));g.lineTo(a+w/2,-27);g.lineTo(b-12,-(h+20));g.lineTo(b-3,-(h+12.4));g.fill();
+ g.fillStyle=dk(CORES.casca);g.beginPath();g.moveTo(a-3,-(h+12));g.quadraticCurveTo(a+4,-(h+13),a+10,-(h+19.4));g.lineTo(a+w/2,-27);g.lineTo(b-10,-(h+19.4));g.quadraticCurveTo(b-4,-(h+13),b+3,-(h+12));g.lineTo(b+3,-(h+12.6));g.lineTo(a-3,-(h+12.6));g.fill();
+ B(a+w/2-6,25.6,12,.5,dk('#2f2420'));
+ // interior do sótão em corte (vigas)
+ if(C.cam.z>3){g.strokeStyle=dk('#4a3426');g.lineWidth=.25;g.beginPath();for(let x=a+8;x<b-8;x+=4){g.moveTo(x,-(h+12.8));g.lineTo(x,-(h+12.8+Math.max(0,8-Math.abs(x-(a+w/2))*.25)))}g.stroke()}
+ txt('外陣',a+8,h+8.4,.9,'#5a3a2a');txt('内陣',z1+9,h+8.4,.9,'#5a3a2a');txt('内々陣',z2+12,h+8.4,.9,'#5a3a2a')}
+function kyozo(x){ // depósito de sutras (1759): estante octogonal giratória de 6 m
+ parede(x-6,0,12,7.4,'#e4d6ba');B(x-6,0,12,.6,dk(CORES.pedra));
+ const r=(C.time*.25)%1,cx=x;B(cx-2.4,.6,4.8,6,C.inside('#b2452c'));
+ for(let k=0;k<4;k++){const px=cx-2.4+((k/4+r)%1)*4.8;B(px-.08,.6,.16,6,C.inside(CORES.ouro))}
+ misulas(x-6.6,x+6.6,7.4,'#4a3426');telhado(x-6.4,x+6.4,8,5,2.6,CORES.casca,'#2f2420')}
+function sino(x){B(x-2.4,0,4.8,.5,dk(CORES.pedra));for(const k of[-2,1.6])B(x+k,0,.4,5.6,dk(CORES.madeira));const bz=dk('#5b4a32');B(x-.7,3.2,1.4,1.8,bz);telhado(x-2.6,x+2.6,5.6,2.4,1.4,CORES.casca,null)}
+function back(){
+ ROOFS.length=0;
+ C.glow(HX+28,14,46,.2);C.glow(-42,12,20,.18);
+ for(const[x,hh,c,s]of LOJAS){parede(x,0,4.8,hh,c==='#7a4a2c'?'#efe2c6':'#e8dcc4');B(x+.4,0,4,2.4,C.inside('#f4d79a'));telhado(x-.2,x+5,hh,1.2,.6,'#3c3a38',null);if(C.cam.z>6)txt(s,x+2.4,hh-1,.55,'#5a3a2a')}
+ niomon(-120);sanmon(-52,-32);sino(-18);jokoro(-4);hondo();kyozo(84);
+ // seis jizos na lateral (ilustrativos)
+ for(let k=0;k<6;k++){const x=-150+k*1.4;B(x-.35,0,.7,.4,dk('#8f8a80'));B(x-.28,.4,.56,1.3,dk('#9b968b'));C.disc(x,2,.3,dk('#9b968b'));B(x-.32,1.4,.64,.35,dk('#b5332a'))}}
+
+// ---------- escuridão do túnel (por cima das pessoas) ----------
+function front(){
+ const t=F.tunel;g.fillStyle='rgba(5,4,3,.86)';g.fillRect(t.a-2.6,-(t.h+2.6),t.b-t.a+5.2,2.6);
+ // a 'chave do paraíso' na parede: só um brilho
+ const kx=(t.a+t.b)/2+2;C.glow(kx,t.h+1.1,1.4,.5);B(kx-.2,t.h+1,.4,.2,'#c9a040');
+ if(neve>.01){g.globalAlpha=neve;g.fillStyle='#fbfcff';for(const[x1,x2,h,a,b]of ROOFS){const w=x2-x1;g.beginPath();g.moveTo(x1-b*.5,-h-a*.3);g.lineTo(x1+w*.2,-h-a*.6);g.lineTo(x1+w*.5,-h-a);g.lineTo(x2-w*.2,-h-a*.6);g.lineTo(x2+b*.5,-h-a*.3);g.lineTo(x2+b*.5,-h-a*.3+.35);g.lineTo(x2-w*.2,-h-a*.6+.35);g.lineTo(x1+w*.5,-h-a+.4);g.lineTo(x1+w*.2,-h-a*.6+.35);g.lineTo(x1-b*.5,-h-a*.3+.35);g.fill()}g.globalAlpha=1}}
+
+// ---------- neve e o-asaji ----------
+let neve=0,neveOn=false,asa=0,asaOn=false,t0=0;
+const FLOCOS=[];for(let i=0;i<240;i++)FLOCOS.push([rr(-260,160),rr(0,60),rr(.6,1.4)]);
+function topo(){
+ if(neve>.01){g.fillStyle='#ffffff';g.globalAlpha=.85*neve;for(const f of FLOCOS){const x=f[0]+Math.sin(C.time*.5+f[1])*1.5,h=((f[1]-C.time*f[2]*1.6)%60+60)%60;g.fillRect(x,-h,.16,.16)}g.globalAlpha=1}
+ if(asa>.01){ // o sumo sacerdote passa e toca a cabeça dos fiéis com o rosário (ilustrativo)
+  const x=-110+((C.time-t0)*1.1%110);g.globalAlpha=asa;
+  for(let i=0;i<5;i++){const px=x-i*1.8;if(px>-2)continue;B(px-.3,0,.6,1.3,i===0?'#c8a24a':'#3a2f2a');C.disc(px,1.55,.22,'#e6c39c');if(i===0){B(px-.6,1.7,1.2,.6,'#8a2a2a')}}
+  for(let k=0;k<10;k++){const px=x+2+k*1.1;if(px>-2)break;B(px-.3,0,.6,.7,'#4a5a6a');C.disc(px,.95,.22,'#e6c39c')}
+  g.globalAlpha=1}}
+
+// ---------- 3. PESSOAS ----------
+const N1=['Aiko','Haruto','Yui','Ren','Sakura','Sota','Mei','Kenji','Naomi','Daiki','Hana','Takumi','Emi','Yuto','Rina','Ana','Pedro','Julia','Tom','Lena'];
+const N2=['Tanaka','Sato','Suzuki','Mori','Kobayashi','Ito','Abe','Yamada','Ogawa','Fujita'];
+const sobeHondo=()=>stairs('rua',HX-5,'hondo',HX+1,'Subindo os degraus do pavilhão'),desceHondo=()=>stairs('hondo',HX+1,'rua',HX-5,'Descendo do pavilhão');
+const desceTunel=()=>path([[F.tunel.a-2.4,F.hondo.h],[F.tunel.a-.4,-1],[F.tunel.a+.6,F.tunel.h]],'tunel','Descendo para o escuro total');
+const sobeTunel=()=>path([[F.tunel.b+.6,-1],[F.tunel.b-1,F.hondo.h]],'hondo','Voltando para a luz');
+function plan(a){
+ if(a.fl==='rua'){const q=[walk(rr(-225,-130),pick(['Chegando pela rua Chuo-dori','Comendo uma oyaki','Procurando a loja de shichimi'])),walk(-120+rr(-1,1),'Passando pelo Niomon')];
+  if(R()<.6)q.push(walk(rr(-100,-62)),wait(rr(3,8),pick(['Escolhendo uma oyaki de nozawana','Provando soba','Comprando um amuleto de lembrança'])));
+  if(R()<.35)q.push(walk(-50),...stairs('rua',-50,'sanmon',-46,'Subindo a escada íngreme do Sanmon'),...look('sanmon',2,['Olhando a cidade de cima','Procurando os pombos na placa']),walk(-46),...stairs('sanmon',-46,'rua',-50,'Descendo com cuidado'));
+  q.push(walk(-42+rr(-6,6)),walk(-4+rr(-1.5,1.5)),wait(rr(3,6),'Puxando a fumaça do incenso'),...sobeHondo(),walk(rr(HX+3,HX+12)),wait(rr(4,8),pick(['Rezando no gejin','Tocando a estátua de Binzuru','Jogando uma moeda na caixa'])));
+  if(R()<.6)q.push(walk(rr(HX+18,HX+30)),wait(rr(4,9),'Sentado no tatami do naijin'),walk(F.tunel.a-2.4),desceTunel(),walk(F.tunel.a+4,'Tateando a parede no escuro'),walk((F.tunel.a+F.tunel.b)/2+2,'Procurando a chave do paraíso'),wait(rr(1,3),'Encontrou a chave!'),walk(F.tunel.b+.4,'Seguindo a parede até a saída'),sobeTunel());
+  q.push(walk(HX+1),...desceHondo());
+  if(R()<.4)q.push(walk(84+rr(-3,3)),wait(rr(3,6),'Girando a estante de sutras'));
+  q.push(walk(-226,'Voltando para a estação'),wait(rr(20,60),'Longe daqui'));return q}
+ if(a.fl==='sanmon')return[walk(-46),...stairs('sanmon',-46,'rua',-50)];
+ if(a.fl==='tunel')return[walk(F.tunel.b+.4),sobeTunel()];
+ return[walk(HX+1),...desceHondo()]}
+
+// ---------- 4. LUGARES ----------
+const spots=[
+{name:'Caminho de pedras',x:-150,h:10,span:36,side:'right',sub:'Nakamise-dori',text:'O caminho até o templo tem cerca de 460 m, calçado com lajes de pedra; a tradição diz que são 7.777. Aqui ele está encurtado. As lojas vendem oyaki, soba e o shichimi da casa Yawataya Isogoro.'},
+{name:'Niomon',x:-120,h:9,span:22,side:'right',sub:'O portão dos guardiões',text:'O portão atual foi reconstruído em 1918. Dois guardiões vigiam a entrada; as figuras desenhadas aqui são silhuetas ilustrativas.'},
+{name:'Sanmon',x:-42,h:14,span:30,side:'right',sub:'Portão de dois andares, de 1750',text:'O andar de cima é aberto à visita por uma escada estreita. Na placa com o nome do templo, as letras escondem cinco pombos, segundo a tradição. As estátuas desenhadas lá dentro são ilustrativas.'},
+{name:'Incensário',x:-4,h:5,span:14,side:'right',sub:'Jokoro',text:'Os visitantes puxam a fumaça para o corpo antes de entrar, para se purificar.'},
+{name:'Pavilhão principal',x:HX+27,h:15,span:40,side:'right',sub:'Tesouro Nacional, de 1707',text:'Tem cerca de 24 m de frente, 54 m de fundo e 27 m de altura, com 108 colunas. O telhado de casca de cipreste é um dos maiores do Japão. Por dentro: gejin (aberto a todos), naijin (cerca de 150 tatamis) e naijinjin, com o altar.'},
+{name:'Altar e imagem secreta',x:HX+46,h:7,span:16,side:'right',sub:'Ninguém vê o original',text:'A imagem principal do templo é secreta e nunca é mostrada. A cada sete anos, uma cópia é exposta na cerimônia Gokaicho. O altar dourado desenhado é ilustrativo.'},
+{name:'Okaidan-meguri',x:46,h:-1,span:10,side:'right',sub:'O túnel escuro sob o altar',text:'Um corredor em escuridão total passa sob o altar. Os visitantes seguem a parede com a mão direita até tocar a "chave do paraíso", que promete a salvação. O percurso leva menos de 5 minutos.'},
+{name:'Depósito de sutras',x:84,h:6,span:16,side:'right',sub:'Kyozo, de 1759',text:'Guarda uma estante octogonal de cerca de 6 m e 5 toneladas com 6.771 volumes de sutras. Girá-la uma vez equivale, diz a tradição, a ler todos eles.'}];
+
+// ---------- 5. COMEÇO ----------
+C.start({floors:F,hours:[5.5,20.5],startHour:14.6,sunset:16.6,plan,ground,back,front,top:topo,spots,count:120,names:[N1,N2],focus:1,
+ fit:{x:-20,h:[-6,34]},bounds:{x:[-250,140],h:[-8,90]},rulerMax:EMBUTIDA?-1e9:40,city:false,cloudH:[50,100],cloudScale:.7,
+ horizon(c3){g.fillStyle=c3('#8a9cb0','#b28a96','#232b48');g.beginPath();g.moveTo(-700,0);g.quadraticCurveTo(-500,-60,-300,-52);g.quadraticCurveTo(-150,-44,0,-80);g.quadraticCurveTo(150,-110,300,-60);g.quadraticCurveTo(480,-30,700,0);g.fill();
+  g.fillStyle=c3('#e9eef3','#f2d6d4','#5a6488');g.beginPath();g.moveTo(-40,-74);g.lineTo(0,-80);g.quadraticCurveTo(40,-92,80,-100);g.lineTo(100,-96);g.quadraticCurveTo(60,-86,20,-76);g.fill()},
+ sky:{top:['#86b4d8','#e08a6a','#0f1530'],low:['#dce8ee','#f4c49a','#2a2f55']},
+ spawn:i=>({fl:'rua',x:rr(-225,-130)}),
+ staff:[{name:'Ryoko Ishida',role:'Monja, balcão do naijin',fl:'hondo',post:[HX+15,HX+17],says:['Vendendo a entrada do naijin','Explicando o túnel escuro'],c:'#3a2f2a'},
+  {name:'Shinjo Abe',role:'Sacerdote',fl:'hondo',post:[HX+20,HX+32],says:['Recitando sutras','Batendo o mokugyo'],c:'#c8a24a'},
+  {name:'Taro Mori',role:'Vendedor de oyaki',fl:'rua',post:[-92,-88],says:['Assando oyaki na chapa','Chamando os clientes'],c:'#2c4a7a'},
+  {name:'Keiko Suzuki',role:'Loja de shichimi',fl:'rua',post:[-74,-70],says:['Misturando pimentas na hora'],c:'#b5332a'},
+  {name:'Genta Ogawa',role:'Zelador',fl:'rua',post:[-30,-10],says:['Varrendo as folhas de ginkgo'],c:'#55382a'},
+  {name:'Hiro Sato',role:'Guarda do Sanmon',fl:'sanmon',post:[-46,-38],says:['Lembrando de tirar os sapatos'],c:'#2c4a7a'}],
+ update(dt){neve+=((neveOn?1:0)-neve)*Math.min(1,dt*1.5);asa+=((asaOn?1:0)-asa)*Math.min(1,dt*2)},
+ actions:[{id:'neve',label:'Neve',toggle:true,run(v){neveOn=v}},
+  {id:'asaji',label:'Missa da manhã',toggle:true,run(v){asaOn=v;t0=C.time;if(v){C.setHour(6);C.flyTo(-60,8,30)}}},
+  {id:'noite',label:'Noite',run(){C.setHour(C.hour<17?18.5:14.6)}}]});
+
+// ---------- modo embutido (#embed): sem interface, para usar como fundo no app toTravel ----------
+{const P=EMB;if(EMBUTIDA){
+ const st=document.createElement('style');st.textContent='#hd,#zoom,#card,#bar{display:none!important}';document.head.append(st);
+ setTimeout(()=>{const n=[...document.querySelectorAll('#acts button')].find(b=>b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Nomes');if(n)n.click();
+  if(P.has('x'))C.flyTo(+P.get('x'),+(P.get('h')||20),+(P.get('span')||50))},60)}}
+
+}</script></body></html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="{{lang}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="claude:search" content="{{description}}">
+{{fonts}}
+<style>
+:root{color-scheme:light;--red:{{accent}};--ink:#182a3c;--paper:#fff;--soft:#e4edf2;--f:{{font}};--d:{{display}}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#5d8fb5;color:var(--ink);font:500 16px/1.45 var(--f);overflow:hidden;overscroll-behavior:none}
+[hidden]{display:none!important}
+button,select,input{font:700 16px/1 var(--f);color:var(--ink)}
+button,select{min-height:44px;min-width:44px;border:0;background:var(--soft);padding:0 14px;border-radius:6px;cursor:pointer}
+button:hover,select:hover{background:#d0dfe7}
+button[aria-pressed=true]{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#c:active{cursor:grabbing}
+header{position:fixed;left:0;top:0;background:var(--red);color:#fff;padding:14px 20px 15px;pointer-events:none;max-width:min(78vw,400px)}
+h1{font:400 clamp(24px,4vw,36px)/1.05 var(--d);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;font-size:15px;line-height:1.3}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;align-items:center;justify-content:center}
+#bar label{display:flex;align-items:center;gap:10px;flex:1 1 210px;max-width:380px;font-weight:700}
+#hora{flex:1;accent-color:var(--red);height:44px;margin:0;min-width:60px}
+#rel{font-variant-numeric:tabular-nums;width:3em}
+#lugar{flex:0 1 190px}
+#acts{display:contents}
+#zoom{position:fixed;right:16px;top:16px;display:flex;gap:6px}
+#zoom button{background:#fff;font-size:20px;padding:0 12px}
+#card{position:fixed;right:16px;bottom:82px;width:min(370px,calc(100vw - 32px));background:#fff;border-radius:8px;padding:18px 20px;max-height:46vh;overflow:auto;box-shadow:0 8px 28px #0a1a2a55}
+#card h2{font:400 22px/1.15 var(--d);margin:0 44px 8px 0}
+#card p{margin:0 0 10px}
+#sub{color:var(--red);font-weight:700}
+#x{position:absolute;right:8px;top:8px;background:none;font-size:24px}
+#nav{display:flex;gap:8px}#nav button{flex:1}
+@media(max-width:760px){
+ header{padding:10px 14px 11px}header p{font-size:14px}
+ #bar{gap:6px;padding:8px 10px}#bar label{flex:1 1 100%;max-width:none;order:-1;height:36px}
+ #bar button,#lugar{flex:1 1 auto;padding:0 8px;font-size:15px}
+ #lugar{flex:1 1 110px}
+ #card{left:10px;right:10px;width:auto;bottom:calc(var(--barh,150px) + 10px);padding:14px 16px;max-height:40vh}
+ #zoom{right:10px;top:calc(var(--hd,114px) + 8px)}
+ body.card #zoom{display:none}
+}
+</style></head><body>
+<canvas id="c" tabindex="0" role="img" aria-label="{{canvas_label}}"></canvas>
+<header id="hd"><h1>{{title}}</h1><p>{{hint}}</p></header>
+<div id="zoom"><button id="mais" aria-label="Aproximar">+</button><button id="menos" aria-label="Afastar">−</button><button id="fit" style="font-size:16px">Inteira</button></div>
+<aside id="card" hidden aria-live="polite"><button id="x" aria-label="Fechar">×</button><h2 id="t"></h2><p id="sub"></p><p id="txt"></p><div id="nav"><button id="ant">Anterior</button><button id="prox">Próximo</button></div></aside>
+<div id="bar">
+ <label for="hora"><span id="rel">12:00</span><input id="hora" type="range" min="0" max="24" step="0.05" value="12" aria-label="Hora do dia"></label>
+ <button id="play">Pausar</button><button id="vel" aria-pressed="false" aria-label="Velocidade quatro vezes">4×</button>
+ <select id="lugar" aria-label="Ir para um lugar"><option value="">Lugares</option></select>
+ <span id="acts"></span>
+</div>
+<script>window.CENA_META={{meta}};</script>
+<script>
+{{engine}}
+</script>
+<script>{
+{{scene}}
+}</script></body></html>

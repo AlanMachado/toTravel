@@ -5,6 +5,7 @@ Uso: python3 scripts/validar.py exemplos/japao-2027.json [outros.json ...]
 Requer: pip install jsonschema
 """
 import json
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -154,6 +155,31 @@ def regras(v):
     return erros
 
 
+def cidade(d):
+    """Nome da cidade sem a parte entre parênteses: 'Tóquio (parte 2)' e 'Tóquio (parte 1)' são a mesma."""
+    return re.sub(r"\s*\(.*\)\s*$", "", d["nome"]).strip().lower()
+
+
+def regras_cenas(v, pasta=None):
+    """Cenas: ponto conhecido, arquivos presentes e uma cena só por cidade."""
+    erros, por_cidade = [], {}
+    pontos = {x["id"] for x in v["pontos"]}
+    for x in v["destinos"]:
+        c = x.get("cena")
+        if not c:
+            continue
+        if c.get("ponto") and c["ponto"] not in pontos:
+            erros.append(f"cena de {x['id']}: ponto desconhecido {c['ponto']}")
+        if pasta is not None:
+            for k in ("arquivo", "imagem"):
+                if c.get(k) and not (Path(pasta) / c[k]).is_file():
+                    erros.append(f"cena de {x['id']}: arquivo não encontrado {c[k]}")
+        outro = por_cidade.setdefault(cidade(x), c["arquivo"])
+        if outro != c["arquivo"]:
+            erros.append(f"cena de {x['id']}: a mesma cidade usa outra cena ({outro})")
+    return erros
+
+
 def main(caminhos):
     validador = Draft202012Validator(SCHEMA, format_checker=Draft202012Validator.FORMAT_CHECKER)
     falhou = False
@@ -161,7 +187,7 @@ def main(caminhos):
         v = json.loads(Path(caminho).read_text(encoding="utf-8"))
         erros = [f"schema: /{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in validador.iter_errors(v)]
         if not erros:
-            erros = regras(v) + regras_tema(v)
+            erros = regras(v) + regras_tema(v) + regras_cenas(v, Path(caminho).parent)
         if erros:
             falhou = True
             print(f"✗ {caminho}")

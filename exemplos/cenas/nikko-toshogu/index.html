@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santuário Toshogu em corte</title>
+<meta name="claude:search" content="Corte animado e interativo do Santuário Toshogu, em Nikko, com o pagode de cinco andares, o portão Yomeimon, o pavilhão principal e os 207 degraus até o túmulo de Tokugawa Ieyasu. Prédios em escala, distâncias encurtadas. Cutaway, cross-section, simulação.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap">
+<style>
+:root{color-scheme:light;--red:#b5332a;--ink:#182a3c;--paper:#fff;--soft:#e4edf2;--f:"Zen Kaku Gothic New",system-ui,sans-serif;--d:"Shippori Mincho",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#5d8fb5;color:var(--ink);font:500 16px/1.45 var(--f);overflow:hidden;overscroll-behavior:none}
+[hidden]{display:none!important}
+button,select,input{font:700 16px/1 var(--f);color:var(--ink)}
+button,select{min-height:44px;min-width:44px;border:0;background:var(--soft);padding:0 14px;border-radius:6px;cursor:pointer}
+button:hover,select:hover{background:#d0dfe7}
+button[aria-pressed=true]{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#c:active{cursor:grabbing}
+header{position:fixed;left:0;top:0;background:var(--red);color:#fff;padding:14px 20px 15px;pointer-events:none;max-width:min(78vw,400px)}
+h1{font:400 clamp(24px,4vw,36px)/1.05 var(--d);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;font-size:15px;line-height:1.3}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;align-items:center;justify-content:center}
+#bar label{display:flex;align-items:center;gap:10px;flex:1 1 210px;max-width:380px;font-weight:700}
+#hora{flex:1;accent-color:var(--red);height:44px;margin:0;min-width:60px}
+#rel{font-variant-numeric:tabular-nums;width:3em}
+#lugar{flex:0 1 190px}
+#acts{display:contents}
+#zoom{position:fixed;right:16px;top:16px;display:flex;gap:6px}
+#zoom button{background:#fff;font-size:20px;padding:0 12px}
+#card{position:fixed;right:16px;bottom:82px;width:min(370px,calc(100vw - 32px));background:#fff;border-radius:8px;padding:18px 20px;max-height:46vh;overflow:auto;box-shadow:0 8px 28px #0a1a2a55}
+#card h2{font:400 22px/1.15 var(--d);margin:0 44px 8px 0}
+#card p{margin:0 0 10px}
+#sub{color:var(--red);font-weight:700}
+#x{position:absolute;right:8px;top:8px;background:none;font-size:24px}
+#nav{display:flex;gap:8px}#nav button{flex:1}
+@media(max-width:760px){
+ header{padding:10px 14px 11px}header p{font-size:14px}
+ #bar{gap:6px;padding:8px 10px}#bar label{flex:1 1 100%;max-width:none;order:-1;height:36px}
+ #bar button,#lugar{flex:1 1 auto;padding:0 8px;font-size:15px}
+ #lugar{flex:1 1 110px}
+ #card{left:10px;right:10px;width:auto;bottom:calc(var(--barh,150px) + 10px);padding:14px 16px;max-height:40vh}
+ #zoom{right:10px;top:calc(var(--hd,114px) + 8px)}
+ body.card #zoom{display:none}
+}
+</style></head><body>
+<canvas id="c" tabindex="0" role="img" aria-label="Santuário Toshogu em corte. Arraste para mover, use a roda ou a pinça para dar zoom. Setas movem, mais e menos dão zoom. A lista de lugares explica cada parte."></canvas>
+<header id="hd"><h1>Santuário Toshogu em corte</h1><p>Do torii de pedra ao túmulo de Ieyasu. Toque numa pessoa para segui-la.</p></header>
+<div id="zoom"><button id="mais" aria-label="Aproximar">+</button><button id="menos" aria-label="Afastar">−</button><button id="fit" style="font-size:16px">Inteira</button></div>
+<aside id="card" hidden aria-live="polite"><button id="x" aria-label="Fechar">×</button><h2 id="t"></h2><p id="sub"></p><p id="txt"></p><div id="nav"><button id="ant">Anterior</button><button id="prox">Próximo</button></div></aside>
+<div id="bar">
+ <label for="hora"><span id="rel">12:00</span><input id="hora" type="range" min="0" max="24" step="0.05" value="12" aria-label="Hora do dia"></label>
+ <button id="play">Pausar</button><button id="vel" aria-pressed="false" aria-label="Velocidade quatro vezes">4×</button>
+ <select id="lugar" aria-label="Ir para um lugar"><option value="">Lugares</option></select>
+ <span id="acts"></span>
+</div>
+<script>window.CENA_META={"accent": "#b5332a", "font": "\"Zen Kaku Gothic New\",system-ui,sans-serif"};</script>
+<script>
+/* Motor de cenas em corte. Canvas 2D, sem dependências.
+   A cena usa window.Cena: desenha em metros e chama Cena.start({...}). Referência: references/api.md */
+window.Cena=(()=>{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),T=Math.PI*2,M=window.CENA_META||{};
+const ACC=M.accent||'#d93a20',INK='#182a3c',FONT=M.font||'system-ui,sans-serif';
+// ---- utilidades ----
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
+const hex=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),mix=(a,b,t)=>{a=hex(a);b=hex(b);return '#'+a.map((v,i)=>Math.round(lerp(v,b[i],cl(t))).toString(16).padStart(2,'0')).join('')};
+const interp=(p,h)=>{if(h<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(h<=p[i][0])return lerp(p[i-1][1],p[i][1],(h-p[i-1][0])/(p[i][0]-p[i-1][0]));return p[p.length-1][1]};
+const C={g,T,R,rr,pick,cl,lerp,ss,mix,interp,ACC,time:0,hour:12,night:0,dusk:0,lit:0,shear:0,cam:{x:0,h:0,z:2},people:[],carriers:[],W:0,H:0};
+const cam=C.cam,people=C.people;let K,F,UI,D=1,goal=null,play=true,fast=false,names=true,follow=null,spot=-1,first=true,folZ=16,last='',quake=0,tags=[],layers=[],stars=[],clouds=[],sparks=[],shells=[];
+// ---- desenho em metros: x para a direita, h para cima ----
+const B=C.B=(x,h,w,t,c)=>{g.fillStyle=c;g.fillRect(x,-h-t,w,t)};
+C.dk=(c,k=0)=>mix(c,'#0d1a33',cl(C.night*.6+k));                       // ao ar livre: escurece à noite
+C.inside=c=>C.lit>.05?mix(C.dk(c),mix(c,'#ffd089',.35),C.lit):C.dk(c);  // interiores: acendem à noite
+C.glass=()=>mix(mix('#a6d3e4','#f0a888',C.dusk),'#253463',C.night);
+C.poly=(p,c)=>{g.fillStyle=c;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],-q[1]):g.moveTo(q[0],-q[1]));g.fill()};
+C.line=(p,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],-q[1]):g.moveTo(q[0],-q[1]));g.stroke()};
+C.disc=(x,h,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,-h,r,0,T);g.fill()};
+C.txt=(s,x,h,sz,c,al='center')=>{if(sz*cam.z<5)return;g.fillStyle=c;g.font='700 '+sz+'px '+FONT;g.textAlign=al;g.fillText(s,x,-h)};
+C.tree=(x,t,blossom)=>{const c=blossom?'#eeb6c4':'#4f8262';B(x-.3,0,.6,t*.5,C.dk('#5b4434'));for(const[a,b,r]of[[0,.68,.36],[-.24,.5,.27],[.26,.52,.26]])C.disc(x+t*a,t*b,t*r,C.dk(c));C.disc(x-t*.12,t*.78,t*.2,C.dk(mix(c,'#ffffff',.25)))};
+C.lamp=(x,h=5)=>{B(x-.08,0,.16,h,'#34434f');C.disc(x,h+.2,.45,C.lit>.2?'#ffe2a0':'#eef2f2');if(C.lit>.2){g.globalAlpha=.16*C.lit;C.disc(x,h,4,'#ffe2a0');g.globalAlpha=1}};
+C.glow=(x,h,r,a,c='#ff9a4a')=>{if(C.lit<.05)return;const q=g.createRadialGradient(x,-h,0,x,-h,r);q.addColorStop(0,c+Math.round(a*C.lit*255).toString(16).padStart(2,'0'));q.addColorStop(1,c+'00');g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(x-r,-h-r,2*r,2*r);g.globalCompositeOperation='source-over'};
+C.world=(p=1,sh=0)=>{const z=cam.z*D;g.setTransform(z,0,-sh*z,z,(C.W/2-cam.x*cam.z*p)*D,(C.H/2+cam.h*cam.z)*D)};
+// ---- passos das pessoas ----
+const walk=C.walk=(to,say)=>({k:'w',to,say});const wait=C.wait=(t,say)=>({k:'p',t,say});
+C.ride=(grp,to,say)=>({k:'l',grp,to,say});C.path=(pts,fl,say)=>({k:'m',pts,fl,say});
+const inX=C.inX=f=>rr(F[f].a+.6,F[f].b-.6);
+C.look=(f,n,says,x)=>{const o=[];for(let i=0;i<n;i++)o.push(walk(x?rr(...x):inX(f)),wait(rr(3,9),pick(says)));return o};
+C.stairs=(from,x1,to,x2,say)=>[walk(x1),C.path([[x2,F[to].h]],to,say)]; // escada ou escada rolante reta
+const CL=['#d93a20','#2f6f9f','#f2f2ec','#24364a','#e9b93c','#5d8c6a','#c66b8c','#7a5f9c','#8fb9cc','#e58a4c'],SK=['#f0c9a4','#e3b088','#c98f66','#8d5c3f'],HR=['#1d1714','#33241b','#5b3b24','#9a9a98'];
+const mk=o=>Object.assign({h:F[o.fl].h,sz:R()<.15?rr(1.05,1.3):rr(1.55,1.82),v:rr(1.1,1.7),c:pick(CL),c2:pick(['#24364a','#3d3d42','#6d5a48','#8896a3']),sk:pick(SK),hr:pick(HR),ph:R()*9,dir:1,mv:0,still:0,q:[],say:''},o);
+function go(a,x,h,dt){const dx=x-a.x,dh=h-a.h,d=Math.hypot(dx,dh),m=a.v*dt;if(d<=m||d<.01){a.x=x;a.h=h;return true}a.x+=dx/d*m;a.h+=dh/d*m;if(Math.abs(dx)>.02)a.dir=Math.sign(dx);a.mv=1;a.ph+=m*2.6;return false}
+function waitX(a,s){const w=(K.waits||{})[s.grp]||{};let x=w.x;if(x===undefined){const v=C.carriers.filter(c=>c.grp===s.grp).flatMap(c=>c.stops.filter(p=>p.fl===a.fl).map(p=>p.x));x=v.reduce((p,q)=>p+q,0)/v.length}return cl(x+(R()<.5?-1:1)*rr(w.min??1.5,w.max??6),F[a.fl].a+.3,F[a.fl].b-.3)}
+function stepP(a,dt){a.mv=0;if(a.update)return a.update(a,dt);
+ if(a.post){if(a.tw>0){a.tw-=dt;return}if(go(a,a.post[a.to||0],a.h,dt)){a.to=a.to?0:1;a.tw=rr(2,6);a.say=pick(a.says)}return}
+ if(a.riding)return;const s=a.q[0];if(!s){a.q=K.plan(a).flat();return}if(s.say&&s.k!=='l')a.say=s.say;
+ if(s.k==='w'){if(!s.say)a.say=UI.walking;if(go(a,s.to,a.h,dt))a.q.shift()}
+ else if(s.k==='p'){s.t-=dt;if(s.t<=0)a.q.shift()}
+ else if(s.k==='m'){const p=s.pts[s.i||0];if(go(a,p[0],p[1],dt)){s.i=(s.i||0)+1;if(s.i>=s.pts.length){a.fl=s.fl;a.h=F[s.fl].h;a.q.shift()}}}
+ else{if(s.px===undefined)s.px=waitX(a,s);if(go(a,s.px,a.h,dt)){a.wt=s;a.say=UI.waiting}else a.say=UI.walking}
+ a.still=a.mv?0:a.still+dt}
+// ---- elevadores, trens e barcos: vão e voltam entre paradas ----
+const sm=t=>t*t*t*(t*(t*6-15)+10);
+function stepC(c,dt){const P=c.stops,at=P[c.i];if(c.tr>0){c.tr-=dt/c.dur;const t=sm(cl(1-c.tr)),o=P[c.from];c.x=lerp(o.x,at.x,t);c.h=lerp(F[o.fl].h,F[at.fl].h,t);for(const a of c.on){a.h=c.h;a.x=c.x+a.off}if(c.tr<=0){c.wait=c.dwell;const out=c.on.filter(a=>a.wt.to===at.fl);c.on=c.on.filter(a=>a.wt.to!==at.fl);for(const a of out){a.riding=0;a.fl=at.fl;a.h=F[at.fl].h;a.wt=0;a.q.shift()}}return}
+ c.wait-=dt;if(c.wait<c.dwell*.7)for(const a of people.filter(a=>a.wt&&!a.riding&&a.fl===at.fl&&a.wt.grp===c.grp&&P.some(p=>p.fl===a.wt.to)).sort((a,b)=>b.still-a.still)){if(c.on.length>=c.cap)break;{a.riding=1;a.still=0;a.say=a.wt.say||UI.riding;a.off=rr(-.36,.36)*c.w;c.on.push(a)}}
+ for(const a of c.on){a.h=c.h;a.x=lerp(a.x,c.x+a.off,cl(dt*3))}
+ if(c.wait<=0){c.from=c.i;if(c.i+c.d<0||c.i+c.d>=P.length)c.d*=-1;c.i+=c.d;const o=P[c.from],n=P[c.i];c.dur=Math.max(1,Math.hypot(n.x-o.x,F[n.fl].h-F[o.fl].h)/c.speed);c.tr=1}}
+const sim=C.sim=dt=>{C.time+=dt;for(const c of C.carriers)stepC(c,dt);for(const a of people)stepP(a,dt);if(K.update)K.update(dt)};
+function carBox(c){B(c.x-c.w/2,c.h,c.w,c.t,'#fff3d6');B(c.x-c.w/2,c.h+c.t-.2,c.w,.3,ACC);B(c.x-c.w/2,c.h-.2,c.w,.25,ACC)}
+function person(a){const z=cam.z,s=a.sz,y=-a.h,x=a.x;if(z<4){B(x-.28,a.h+s*.3,.56,s*.5,a.c);B(x-.22,a.h,.44,s*.4,a.c2);B(x-.18,a.h+s*.79,.36,.36,a.hr);return}
+ const w=a.mv?Math.sin(a.ph)*.28:.07,leg=s*.46,sh=s*.82,L=(x1,y1,x2,y2)=>{g.moveTo(x1,y1);g.lineTo(x2,y2)};g.lineCap='round';g.strokeStyle=a.c2;g.lineWidth=s*.1;g.beginPath();L(x,y-leg,x+w*s*.6,y);L(x,y-leg,x-w*s*.6,y);g.stroke();
+ g.strokeStyle=a.c;g.lineWidth=s*.2;g.beginPath();L(x,y-leg,x,y-sh+.12);g.stroke();g.strokeStyle=a.sk;g.lineWidth=s*.065;g.beginPath();if(a.work||a.q[0]&&a.q[0].k==='p')L(x,y-sh+.12,x+a.dir*s*.24,y-sh+.1+.06*Math.sin(C.time*4+a.ph));else L(x,y-sh+.12,x-w*s*.5,y-s*.5);g.stroke();
+ C.disc(x,a.h+s*.9,s*.095,a.sk);g.fillStyle=a.hr;g.beginPath();g.arc(x-a.dir*.015,y-s*.93,s*.1,Math.PI*.95,T*1.02);g.fill();g.lineCap='butt'}
+C.person=person;
+// ---- céu e cidade ----
+const CITY=[['#9cc3d3','#c98a8c','#27335c'],['#6d9fb8','#95657f','#1d294c'],['#4a7d97','#6b4c6e','#162140']];
+function buildCity(o){layers=[.25,.5,.8].map((p,k)=>{const b=new Path2D(),win=new Path2D(),side=new Path2D();let x=-1500;while(x<1500){const w=rr([14,16,18][k],[34,40,44][k]);let h=rr([40,26,10][k],[130,86,40][k])*o.scale;if(k===2&&Math.abs(x)<o.clear)h=0;if(h){b.rect(x,-h,w,h+2);side.rect(x+w*.7,-h,w*.3,h+2);for(let yy=4;yy<h-3;yy+=4.5)for(let xx=2;xx<w-2.5;xx+=4)if(R()<.34)win.rect(x+xx,-h+yy,1.9,2)}x+=w+(R()<.25?rr(2,14):0)}return{p,b,win,side}})}
+function sky(){const{W,H,night,dusk,lit,time}=C;g.setTransform(D,0,0,D,0,0);const y0=H/2+cam.h*cam.z,s=K.sky||{},q=g.createLinearGradient(0,Math.min(0,y0-330*cam.z),0,Math.max(40,y0)),c3=(a,b,c)=>mix(mix(a,b,dusk),c,night);q.addColorStop(0,c3(...(s.top||['#3e93c4','#3b5590','#0a1430'])));q.addColorStop(1,c3(...(s.low||['#cfe8ec','#ffab74','#3b4670'])));g.fillStyle=q;g.fillRect(0,0,W,H);
+ if(night>.1){g.fillStyle='#fff';for(const s of stars){g.globalAlpha=night*.8*(.6+.4*Math.sin(time+s[0]*90));g.fillRect(s[0]*W,s[1]*H,s[2],s[2])}g.globalAlpha=1}
+ C.world(.1);g.globalAlpha=lerp(.8,.16,night);g.fillStyle=mix('#ffffff','#ffd0b0',dusk);for(const c of clouds){const x=((c[0]+time*.6+1000)%2000)-1000,r=c[2];g.beginPath();g.ellipse(x,-c[1],r,r*.16,0,0,T);g.ellipse(x+r*.3,-c[1]-r*.1,r*.5,r*.2,0,0,T);g.ellipse(x-r*.35,-c[1]-r*.05,r*.36,r*.14,0,0,T);g.fill()}g.globalAlpha=1;
+ if(K.horizon){C.world(.1);K.horizon(c3)}
+ layers.forEach((l,i)=>{C.world(l.p);const c=c3(...CITY[i]);g.fillStyle=c;g.fill(l.b);g.fillStyle=mix(c,'#0d1a33',.14);g.fill(l.side);g.globalAlpha=Math.max(.16,lit*.85);g.fillStyle=lit>.2?'#ffd890':'#ffffff';g.fill(l.win);g.globalAlpha=1})}
+// ---- efeitos prontos ----
+C.fireworks=(n=14,x=[30,150],h=[150,300])=>{for(let i=0;i<n;i++)shells.push({x:(i%2?1:-1)*rr(...x),h:rr(...h),t:i*.45+.1,c:pick(['#ffd36b','#ff6b4a','#9fe6ff','#ffb3d1','#fff6da'])})};
+C.quake=(s=9)=>{quake=s};
+function fx(dt){const S=(K.fit.h[1]-K.fit.h[0])/370;for(const s of shells){s.t-=dt;if(s.t<=0){s.done=1;for(let i=0;i<70;i++){const a=i/70*T,v=rr(26,52)*S;sparks.push({x:s.x,h:s.h,vx:Math.cos(a)*v,vh:Math.sin(a)*v,l:1,c:s.c})}}}shells=shells.filter(s=>!s.done);for(const p of sparks){p.x+=p.vx*dt;p.h+=p.vh*dt;p.vx*=1-.8*dt;p.vh=p.vh*(1-.8*dt)-5*S*dt;p.l-=dt/2.4}sparks=sparks.filter(p=>p.l>0);if(quake>0)quake-=dt}
+function drawFx(){C.world();g.lineCap='round';g.lineWidth=.9*(K.fit.h[1]-K.fit.h[0])/370;for(const p of sparks){g.globalAlpha=cl(p.l*1.4);g.strokeStyle=p.c;g.beginPath();g.moveTo(p.x,-p.h);g.lineTo(p.x-p.vx*.16,-p.h+p.vh*.16);g.stroke()}g.globalAlpha=1;g.lineCap='butt'}
+// ---- quadro ----
+const ph=f=>{if(f){g.save();g.globalAlpha=1;f();g.restore()}};
+const toS=(x,h)=>[(x-cam.x+C.shear*Math.max(0,h))*cam.z+C.W/2,(cam.h-h)*cam.z+C.H/2];
+function draw(){sky();drawFx();C.world();ph(K.ground);C.shear=quake>0?Math.sin(performance.now()/260)*.022*Math.min(1,quake/3):0;
+ const me=()=>C.world(1,C.shear);me();ph(K.back);for(const c of C.carriers)ph(()=>c.draw?c.draw(c):carBox(c));
+ const hw=C.W/2/cam.z+3,hh=C.H/2/cam.z+3,vis=a=>Math.abs(a.x-cam.x)<hw&&Math.abs(a.h-cam.h)<hh,fr=K.inFront||(()=>false);
+ for(const a of people)if(vis(a)&&!fr(a))person(a);for(const c of C.carriers)if(c.drawFront)ph(()=>c.drawFront(c));ph(K.front);C.world();for(const a of people)if(fr(a)&&vis(a))person(a);ph(K.top);
+ if(follow){const q=toS(follow.x,follow.h+follow.sz/2);g.setTransform(D,0,0,D,0,0);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],follow.sz*cam.z*.75+5,0,T);g.stroke()}ruler();drawTags()}
+const barH=()=>$('bar').offsetHeight,spotXY=s=>s.at?s.at():[s.x,s.h];
+function drawTags(){const{W,H}=C;g.setTransform(D,0,0,D,0,0);tags=[];if(!names)return;g.font='700 14px '+FONT;g.textBaseline='middle';const used=[];K.spots.forEach((s,i)=>{const[x,y]=toS(...spotXY(s)),w=g.measureText(s.name).width+18,off=Math.max(26,Math.min(70,W*.07)),R=s.side!=='left',lx=R?x+off:x-off-w;if(y<70||y>H-barH()-14||x<-20||x>W+20||lx<64||lx+w>W-6)return;const b=[lx,y-13,w,26];if(used.some(u=>b[0]<u[0]+u[2]&&b[0]+b[2]>u[0]&&b[1]<u[1]+u[3]+3&&b[1]+b[3]+3>u[1]))return;used.push(b);tags.push([i,b]);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(R?lx:lx+w,y);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(x,y,4,0,T);g.fill();g.fillStyle=i===spot?ACC:'#fff';g.beginPath();g.roundRect(...b,4);g.fill();g.fillStyle=i===spot?'#fff':INK;g.textAlign='left';g.fillText(s.name,lx+9,y+.5)});g.textBaseline='alphabetic'}
+function ruler(){const H=C.H;g.setTransform(D,0,0,D,0,0);const st=[1,2,5,10,25,50,100].find(s=>s*cam.z>44)||100;g.font='700 13px '+FONT;g.textAlign='left';const top=$('hd').offsetHeight+16,bot=H-barH()-8;for(let h=Math.ceil((cam.h-H/2/cam.z)/st)*st;h<=(K.rulerMax??1e9);h+=st){const y=(cam.h-h)*cam.z+H/2;if(y<top)break;if(y>bot)continue;g.fillStyle='#0d1a3380';g.fillRect(0,y-9,h<0||h>99?58:50,18);g.fillStyle='#fff';g.fillRect(0,y-1,8,2);g.fillText(h+' m',12,y+4.5)}}
+// ---- câmera e interface ----
+const small=()=>C.W<=760,full=()=>{const b=barH(),t=small()?$('hd').offsetHeight:0,f=K.fit,av=C.H-b-t,z=f.mode==='width'?Math.max(av/(f.h[1]-f.h[0])*.6,Math.min(av/(f.h[1]-f.h[0]),C.W/f.w)):av/(f.h[1]-f.h[0]);return{x:f.x||0,h:(f.h[0]+f.h[1])/2-(b-t)/2/z,z}},minZ=()=>full().z*.75;
+function view(x,h,span){const b=barH(),c=small()&&!$('card').hidden?$('card').offsetHeight+10:0,z=Math.min((C.H-b-c)/span,C.W/(span*.8));return{x,h:h-(b+c)/2/z,z}}
+const clamp=()=>{cam.x=cl(cam.x,...K.bounds.x);cam.h=cl(cam.h,...K.bounds.h)};
+const zoomAt=(sx,sy,f)=>{const z=cl(cam.z*f,minZ(),70),wx=cam.x+(sx-C.W/2)/cam.z,wh=cam.h-(sy-C.H/2)/cam.z;cam.z=z;if(!follow){cam.x=wx-(sx-C.W/2)/z;cam.h=wh+(sy-C.H/2)/z}goal=null;clamp()};
+const show=()=>{$('card').hidden=false;document.body.classList.add('card')};
+const close=C.close=()=>{$('card').hidden=true;document.body.classList.remove('card');follow=null;spot=-1;$('lugar').value=''};
+const open=C.open=i=>{follow=null;spot=i;const s=K.spots[i],[x,h]=spotXY(s),cx=K.fit.x||0;$('t').textContent=s.name;$('sub').textContent=s.sub;$('txt').textContent=s.text;$('ant').hidden=false;$('prox').textContent=UI.next;show();$('lugar').value=i;goal=view(cx+(x-cx)*(K.focus??.95),h,s.span||30)};
+const track=C.track=a=>{spot=-1;$('lugar').value='';follow=a;$('t').textContent=a.name;$('ant').hidden=true;$('prox').textContent=UI.other;last='';status();show();goal=null;folZ=Math.max(cam.z,16)};
+function status(){const a=follow,h=Math.round(a.h),s=a.role+', '+(h<0?UI.below:h?UI.above:UI.level).replace('#',Math.abs(h));if($('sub').textContent!==s)$('sub').textContent=s;if(last!==a.say)$('txt').textContent=last=(a.say||UI.walking)+'.'}
+C.showAll=()=>{close();goal=full()};C.flyTo=(x,h,span)=>{close();goal=view(x,h,span)};
+const setPlay=C.setPlay=v=>{play=v;$('play').textContent=v?UI.pause:UI.play};C.setHour=h=>{C.hour=h};
+function wire(){K.spots.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.name;$('lugar').append(o)});
+ const btn=(txt,tog,f)=>{const b=document.createElement('button');b.textContent=txt;if(tog)b.setAttribute('aria-pressed','false');b.onclick=()=>{if(tog){const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);f(v)}else f()};$('acts').append(b);return b};
+ for(const a of K.actions||[])btn(a.label,a.toggle,v=>{setPlay(true);a.run(v)}).id='act-'+a.id;btn(UI.names,true,v=>names=v).setAttribute('aria-pressed','true');
+ $('lugar').options[0].textContent=UI.places;$('fit').textContent=UI.all;$('ant').textContent=UI.prev;$('hora').min=K.hours[0];$('hora').max=K.hours[1];
+ $('x').onclick=close;$('ant').onclick=()=>open((spot+K.spots.length-1)%K.spots.length);$('prox').onclick=()=>follow?track(pick(people)):open((spot+1)%K.spots.length);$('lugar').onchange=e=>e.target.value===''?close():open(+e.target.value);
+ $('fit').onclick=C.showAll;$('mais').onclick=()=>{zoomAt(C.W/2,C.H/2,1.5);folZ=cam.z};$('menos').onclick=()=>{zoomAt(C.W/2,C.H/2,1/1.5);folZ=cam.z};$('play').onclick=()=>setPlay(!play);$('vel').onclick=()=>$('vel').setAttribute('aria-pressed',fast=!fast);$('hora').oninput=e=>C.hour=+e.target.value;
+ const pt=new Map();let moved=0,pd=0;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);if(pt.size===1)moved=0;pd=0};
+ cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];if(pt.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>6){if(follow)close();goal=null;cam.x-=(n[0]-o[0])/cam.z;cam.h+=(n[1]-o[1])/cam.z;clamp()}}pt.set(e.pointerId,n);if(pt.size===2){moved=99;const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd){zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pd);folZ=cam.z}pd=d}};
+ cv.onpointerup=e=>{const one=pt.size===1;pt.delete(e.pointerId);pd=0;if(!one||moved>6)return;const x=e.offsetX,y=e.offsetY;for(const[i,b]of tags)if(x>b[0]-4&&x<b[0]+b[2]+4&&y>b[1]-8&&y<b[1]+b[3]+8)return open(i);let best=null,bd=Math.max(18,cam.z);for(const a of people){const q=toS(a.x,a.h+a.sz/2),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=a}}if(best)track(best)};
+ cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-cl(e.deltaY*(e.deltaMode?18:1),-120,120)*.0022));folZ=cam.z},{passive:false});cv.ondblclick=e=>{if(!follow)zoomAt(e.offsetX,e.offsetY,2)};
+ cv.onkeydown=e=>{const k=e.key,m=50/cam.z,d={ArrowLeft:[-m,0],ArrowRight:[m,0],ArrowUp:[0,m],ArrowDown:[0,-m]}[k];if(d){if(follow)close();goal=null;cam.x+=d[0];cam.h+=d[1];clamp()}else if(k==='+'||k==='=')$('mais').click();else if(k==='-')$('menos').click();else if(k===' ')setPlay(!play);else if(k==='Escape')close();else return;e.preventDefault()}}
+function size(){C.W=innerWidth;C.H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=C.W*D;cv.height=C.H*D;const st=document.body.style;st.setProperty('--barh',barH()+'px');st.setProperty('--hd',$('hd').offsetHeight+'px');if(first&&C.H>0){Object.assign(cam,full());first=false}else if(!follow&&spot<0)goal=full()}
+let pv=performance.now();function frame(n){const r=Math.min(.05,(n-pv)/1000),[h0,h1]=K.hours;pv=n;if(play){const k=fast?4:1;for(let i=0;i<k;i++)sim(r);C.hour+=r*k/60;if(C.hour>h1)C.hour=h0;fx(r)}
+ const s=(K.sunset||18.2)-18.2,h=C.hour-s;C.night=ss(17.6,19.2,h)+1-ss(5,6.5,C.hour);C.dusk=ss(16,17.6,h)*(1-ss(18,19.3,h));C.lit=Math.min(1,ss(17.4,18.4,h)+1-ss(5.5,6.5,C.hour));C.night=Math.min(1,C.night);
+ $('hora').value=C.hour;const mm=Math.floor(C.hour*60+.01),t=String(mm/60|0).padStart(2,'0')+':'+String(mm%60).padStart(2,'0');if($('rel').textContent!==t)$('rel').textContent=t;
+ if(follow){const b=barH()+(small()?$('card').offsetHeight:0);folZ=cl(folZ,minZ(),70);goal={x:follow.x,h:follow.h+1-b/2/cam.z,z:folZ};status()}
+ if(goal){const t=1-Math.exp(-r*4);cam.z*=Math.pow(goal.z/cam.z,t);cam.x+=(goal.x-cam.x)*t;cam.h+=(goal.h-cam.h)*t;if(!follow&&Math.abs(goal.z/cam.z-1)<.002&&Math.hypot(goal.x-cam.x,goal.h-cam.h)*cam.z<.5)goal=null}draw();requestAnimationFrame(frame)}
+// ---- validação: erro claro em vez de tela vazia ----
+function validate(){const bad=[],fl=(f,w)=>{if(!F[f])bad.push(w+': andar "'+f+'" não existe')};for(const k of['floors','fit','bounds','hours','spots','plan','spawn'])if(!K[k])bad.push('falta "'+k+'"');if(bad.length)throw Error('Cena: '+bad.join('; '));for(const c of K.carriers||[]){if(!(c.stops||[]).length||c.stops.length<2)bad.push('transporte "'+c.grp+'" precisa de 2 ou mais paradas');else c.stops.forEach(s=>fl(s.fl,'transporte '+c.grp))}for(const s of K.staff||[])fl(s.fl,'staff '+s.name);for(const s of K.spots)if(!s.name||!s.sub||!s.text||(!s.at&&(!isFinite(s.x)||!isFinite(s.h))))bad.push('lugar incompleto: '+(s.name||'?'));if(bad.length)throw Error('Cena: '+bad.join('; '))}
+// usado por scripts/check.py: roda a simulação e aponta problemas
+C.audit=(sec=900)=>{const n=people.length,out=[],seen=new Map();for(let t=0;t<sec;t+=.1){sim(.1);for(const a of people){if(!isFinite(a.x)||!isFinite(a.h))seen.set(a.name,'posição inválida');else if(a.still>150)seen.set(a.name,'parado há mais de 150 s em '+a.fl+(a.wt?' esperando '+a.wt.grp+' para '+a.wt.to:''));else if(!a.riding&&!a.update&&!(a.q[0]&&a.q[0].k==='m')&&!a.post&&(a.x<F[a.fl].a-1||a.x>F[a.fl].b+1))seen.set(a.name,'fora do andar '+a.fl)}}for(const[k,v]of seen)out.push(k+': '+v);const by={};people.forEach(a=>by[a.fl]=(by[a.fl]||0)+1);return{pessoas:n,problemas:out,porAndar:by}};
+C.start=k=>{K=k;F=k.floors||{};C.F=F;UI=Object.assign({pause:'Pausar',play:'Continuar',places:'Lugares',names:'Nomes',all:'Inteira',prev:'Anterior',next:'Próximo',other:'Seguir outra pessoa',walking:'Caminhando',waiting:'Esperando',riding:'A caminho',above:'a # m do chão',below:'# m abaixo do chão',level:'no nível da rua'},k.ui);validate();seed=k.seed||7;
+ if(k.city!==false)buildCity(Object.assign({scale:1,clear:110},k.city));stars=Array.from({length:110},()=>[R(),R()*.65,rr(.5,1.5)]);clouds=Array.from({length:7},(_,i)=>[i*260-800+rr(0,120),rr(...(k.cloudH||[150,330])),rr(26,58)*(k.cloudScale||1)]);
+ for(const[i,c]of(k.carriers||[]).entries()){const s=(c.start||0)%c.stops.length;C.carriers.push(Object.assign({speed:7.5,dwell:5,cap:9,w:2.3,t:2.7},c,{i:s,d:s===c.stops.length-1?-1:1,x:c.stops[s].x,h:F[c.stops[s].fl].h,wait:2+i*1.3,tr:0,on:[]}))}
+ const nm=k.names||[['Ana','Léo','Bia','Caio','Nina','Rui'],['Silva','Souza','Lima','Rocha']];for(let i=0;i<(k.count||120);i++)people.push(mk(Object.assign({name:pick(nm[0])+' '+pick(nm[1]),role:'Visitante'},k.spawn(i))));
+ for(const s of k.staff||[])people.push(mk(Object.assign({x:s.post?s.post[0]:0,v:.8,sz:1.68,hr:HR[0]},s)));C.hour=k.startHour??(k.hours[0]+k.hours[1])/2;wire();setPlay(!matchMedia('(prefers-reduced-motion:reduce)').matches);for(let i=0;i<(k.warm??300)*5;i++)sim(.2);addEventListener('resize',size);size();requestAnimationFrame(frame)};
+return C})();
+
+</script>
+<script>{
+// Santuário Toshogu (Nikko) em corte. Prédios em escala; distâncias entre eles encurtadas.
+// x cresce subindo a encosta; h = 0 é a avenida de cedros na entrada.
+const C=Cena,{g,T,R,rr,pick,cl,lerp,mix,B,dk,txt,walk,wait,look,stairs,path}=C;
+const EMB=new URLSearchParams(location.hash.slice(1)),EMBUTIDA=EMB.has('embed');
+
+// ---------- 1. ANDARES (terraços) ----------
+const F={rua:{h:0,a:-262,b:-128},t1:{h:4,a:-118,b:12},t2:{h:8,a:24,b:106},oku:{h:40,a:160,b:214}};
+const SUBIDA=[[106,8],[112,11],[118,14.4],[124,17.8],[130,21.2],[136,24.6],[142,28],[148,31.4],[154,34.8],[160,40]]; // 207 degraus, simplificados
+
+// cores
+const SHU='#b5332a',SHU2='#8f241e',SUMI='#1f1b19',OURO='#d2a12c',GOFUN='#efe9dc',TELHA='#2e3536',VERDE='#3f6e5a',PEDRA='#9b968b',MADEIRA='#8a6646';
+
+// ---------- 2. DESENHO: ajudantes ----------
+// telhado curvo japonês: base em h, de x1 a x2, beiral sobe nas pontas
+function telhado(x1,x2,h,alto,beiral,cor,borda){
+ g.fillStyle=dk(cor);g.beginPath();g.moveTo(x1-beiral,-h-alto*.25);
+ g.quadraticCurveTo(x1-beiral*.2,-h+alto*.05,x1+ (x2-x1)*.18,-h-alto*.55);
+ g.lineTo(x1+(x2-x1)*.5,-h-alto);g.lineTo(x2-(x2-x1)*.18,-h-alto*.55);
+ g.quadraticCurveTo(x2+beiral*.2,-h+alto*.05,x2+beiral,-h-alto*.25);g.lineTo(x2+beiral,-h);g.lineTo(x1-beiral,-h);g.fill();
+ if(borda)B(x1-beiral,h,x2-x1+2*beiral,.25,borda);
+ g.fillStyle=dk(mix(cor,'#000000',.25));g.beginPath();g.moveTo(x1+(x2-x1)*.5,-h-alto);g.lineTo(x2-(x2-x1)*.18,-h-alto*.55);g.quadraticCurveTo(x2+beiral*.2,-h+alto*.05,x2+beiral,-h-alto*.25);g.lineTo(x2+beiral,-h);g.lineTo(x1+(x2-x1)*.5,-h);g.fill()}
+// mísulas coloridas (kumimono) sob o beiral
+function misulas(x1,x2,h,cor){if(C.cam.z<3)return B(x1,h,x2-x1,.6,cor);for(let x=x1;x<x2;x+=.9){B(x,h,.7,.6,cor);B(x+.1,h+.6,.5,.2,OURO)}}
+const parede=(x,h,w,t,c)=>B(x,h,w,t,C.inside(c));
+const corte=(x,h,w,t=.35)=>B(x,h-t,w,t,dk('#d9d2c3',-.1)); // laje cortada
+
+// ---------- árvores e terreno (pré-sorteados) ----------
+const CEDROS=[];for(let x=-600;x<640;x+=rr(5,9)){const longe=Math.abs(x+40)<170&&Math.abs(x+40)>3;CEDROS.push([x,rr(26,42),rr(2.2,3.4),pick(['#4d6b5a','#557461','#48655a','#5b7a68'])])}
+const MOMIJI=[];for(const x of[-140,-123,-64,-2,16,46,100,152,168,222,236])MOMIJI.push([x+rr(-2,2),rr(5,8)]);
+function solo(x){if(x<-125)return 0;if(x<-118)return lerp(0,4,(x+125)/7);if(x<14)return 4;if(x<24)return lerp(4,8,(x-14)/10);if(x<106)return 8;if(x<160)return lerp(8,40,(x-106)/54);if(x<230)return 40;return 40+(x-230)*.55}
+function cedro(x,h,r,c){const b=solo(x);B(x-.3,b,.6,h*.35,dk('#3e2c20'));g.fillStyle=c;g.beginPath();g.moveTo(x,-b-h);const n=7;for(let i=1;i<=n;i++){const t=i/n,w=r*(.25+.75*t);g.lineTo(x+w,-b-h+h*.78*t-h*.03);g.lineTo(x+w*.7,-b-h+h*.78*t)}g.lineTo(x-r*.7,-b-h*.22);for(let i=n;i>=1;i--){const t=i/n,w=r*(.25+.75*t);g.lineTo(x-w*.7,-b-h+h*.78*t);g.lineTo(x-w,-b-h+h*.78*t-h*.03)}g.fill()}
+function momiji(x,h){const b=solo(x);B(x-.2,b,.4,h*.45,dk('#4a3426'));const cs=['#c8462a','#d9702c','#b8322a'];for(let k=0;k<3;k++){g.fillStyle=dk(cs[k]);g.beginPath();g.arc(x+(k-1)*h*.18,-b-h*.62-(k%2)*h*.12,h*.28,0,T);g.fill()}}
+
+function ground(){
+ // encosta
+ g.fillStyle=dk('#6d5a45');g.beginPath();g.moveTo(-700,0);for(let x=-700;x<=700;x+=2)g.lineTo(x,-solo(x));g.lineTo(700,300);g.lineTo(-700,300);g.fill();
+ g.fillStyle=dk('#5a4a39');g.beginPath();g.moveTo(-700,6);for(let x=-700;x<=700;x+=4)g.lineTo(x,-solo(x)+6);g.lineTo(700,300);g.lineTo(-700,300);g.fill();
+ // cedros atrás de tudo
+ for(const[x,h,r,c]of CEDROS)cedro(x,h,r,dk(c));
+ // muros de pedra (ishigaki) nos degraus dos terraços
+ const muro=(x,a,b)=>{B(x-1.5,a,3,b-a,dk(PEDRA));if(C.cam.z>4){g.strokeStyle=dk('#7d786d');g.lineWidth=.08;for(let h=a;h<b;h+=.7){g.beginPath();g.moveTo(x-1.5,-h);g.lineTo(x+1.5,-h);g.stroke()}}};
+ muro(-119.5,0,4);muro(22.5,4,8);
+ // escadas de pedra
+ const degraus=(x1,h1,x2,h2,n)=>{g.fillStyle=dk('#a8a397');for(let i=0;i<n;i++){const x=lerp(x1,x2,i/n),h=lerp(h1,h2,(i+1)/n);g.fillRect(x,-h,(x2-x1)/n+.05,h-lerp(h1,h2,0)+.01)}};
+ degraus(-128,0,-118,4,8);degraus(12,4,24,8,8);
+ g.fillStyle=dk('#a8a397');g.beginPath();g.moveTo(SUBIDA[0][0],-SUBIDA[0][1]);for(const[x,h]of SUBIDA)g.lineTo(x,-h);g.lineTo(160,-8);g.lineTo(106,-8);g.fill();
+ if(C.cam.z>3){g.strokeStyle=dk('#7d786d');g.lineWidth=.05;g.beginPath();for(let i=0;i<60;i++){const t=i/60,x=lerp(106,160,t),h=lerp(8,40,t);g.moveTo(x,-h);g.lineTo(x+.9,-h)}g.stroke()}
+ // corrimão da subida
+ C.line(SUBIDA.map(([x,h])=>[x,h+1.1]),.12,dk('#6b5a48'));
+ // cascalho dos terraços
+ B(-118,3.7,130,.3,dk('#cfc8b8'));B(24,7.7,82,.3,dk('#cfc8b8'));B(160,39.7,54,.3,dk('#cfc8b8'));B(-262,-.3,134,.3,dk('#b9b2a2'));
+ // lanternas de pedra
+ for(const x of[-112,-92,-60,-6,30,48,98,166])lanternaPedra(x,solo(x));
+ for(const[x,h]of MOMIJI)momiji(x,h)}
+function lanternaPedra(x,h){const c=dk('#8f8a80');B(x-.5,h,1,.35,c);B(x-.15,h+.35,.3,1.1,c);B(x-.45,h+1.45,.9,.55,C.lit>.2?mix(c,'#ffcf7a',C.lit):c);g.fillStyle=c;g.beginPath();g.moveTo(x-.75,-h-2);g.lineTo(x,-h-2.5);g.lineTo(x+.75,-h-2);g.fill()}
+
+// ---------- prédios ----------
+function torii(x,h){ // Ishidorii: 9,2 m, vão de 6,7 m entre pilares
+ const c=dk('#a19b8f'),s=dk('#857f74');
+ B(x-3.35-.55,h,1.1,8,c);B(x+3.35-.55,h,1.1,8,c);B(x-3.6-.3,h,.3,8,s);
+ B(x-4.6,h+6.6,9.2,.6,c); // nuki
+ g.fillStyle=c;g.beginPath();g.moveTo(x-5.6,-h-8.6);g.quadraticCurveTo(x,-h-8.1,x+5.6,-h-8.6);g.lineTo(x+5.9,-h-9.4);g.quadraticCurveTo(x,-h-8.8,x-5.9,-h-9.4);g.fill(); // kasagi
+ B(x-.5,h+6.9,1,1.4,s);}
+function pagode(x,h){ // 36 m, cinco andares; pilar central suspenso
+ const P=[];let y=h+1.2;B(x-5,h,10,1.2,dk('#a8a397'));
+ for(let i=0;i<5;i++){const w=6.6-i*.55;P.push([y,w]);y+=4.4}
+ const topo=y;
+ // corpo: interior em corte (andares vazios com vigas)
+ for(let i=0;i<5;i++){const[yy,w]=P[i];parede(x-w/2,yy,w,3.2,i===0?'#f1e3c8':'#e9d6b8');B(x-w/2,yy,.35,3.2,dk(SHU));B(x+w/2-.35,yy,.35,3.2,dk(SHU));
+  for(const k of[-1,1])B(x+k*w*.25-.12,yy,.24,3.2,dk(SHU2));
+  misulas(x-w/2-.6,x+w/2+.6,yy+3.2,i<4?'#3d7a6a':'#356a8a');
+  telhado(x-w/2-.3,x+w/2+.3,yy+3.8,1.5,2.9,TELHA,OURO);corte(x-w/2,yy+.35,w)}
+ // primeiro andar: os 12 signos do zodíaco no friso
+ if(C.cam.z>5)for(let k=0;k<12;k++){g.fillStyle=dk(['#d2a12c','#3d7a6a','#b5332a'][k%3]);g.fillRect(x-3.1+k*.52,-h-4.25,.42,.35)}
+ // pilar central: pendurado do 4º andar, termina 10 cm acima da pedra
+ const pc=mix('#c49a62','#ffd79a',C.lit*.5);B(x-.3,h+1.3,.6,topo-h-1.3+1.5,dk(pc));
+ if(C.cam.z>6){B(x-.6,P[3][0]+1.4,1.2,.25,dk('#4b3a2c'));for(const k of[-1,1])C.line([[x+k*.55,P[3][0]+1.5],[x+k*1.8,P[3][0]+2.8]],.1,dk('#4b3a2c'));B(x-.5,h+1.2,1,.05,'#ffe26b')}
+ // sorin (pináculo de bronze)
+ B(x-.25,topo+1,.5,7.4,dk('#6b5a3a'));for(let k=0;k<9;k++)B(x-.75+k*.03,topo+2+k*.6,1.5-k*.06,.18,dk(OURO));C.disc(x,topo+8.5,.45,dk(OURO))}
+function omotemon(x,h){ // portão de entrada com dois guardiões (imagens aproximadas)
+ const w=9;parede(x-w/2,h,w,6.5,'#d9c9a8');B(x-1.6,h,3.2,5,dk('#3b2a22'));for(const k of[-1,1]){B(x+k*3.1-1,h+.3,2,3.6,dk('#5a6b8a'));C.disc(x+k*3.1,h+4.4,.55,dk('#c98a5a'))}
+ for(const k of[-4.5,-1.8,1.8,4.5])B(x+k-.25,h,.5,6.5,dk(SHU));misulas(x-w/2-.5,x+w/2+.5,h+6.5,'#3d7a6a');telhado(x-w/2,x+w/2,h+7.1,2.6,2.4,TELHA,OURO)}
+function estabulo(x,h){ // Shinkyusha: madeira sem pintura; 8 painéis de macacos
+ const w=10;parede(x-w/2,h,w,3.6,'#c7a77a');for(let i=0;i<8;i++){B(x-w/2+.3+i*1.2,h+2.6,1.05,.85,dk('#3d7a6a'));if(C.cam.z>6){C.disc(x-w/2+.83+i*1.2,h+3,.22,dk('#8a5a3a'))}}
+ B(x-w/2,h,.4,3.6,dk(MADEIRA));B(x+w/2-.4,h,.4,3.6,dk(MADEIRA));B(x-1.5,h+1.4,3,.3,dk('#5a4030'));telhado(x-w/2,x+w/2,h+3.6,2,1.6,'#4a4740',null);
+ // cavalo sagrado (às vezes no estábulo)
+ const cv=dk('#f3efe6');B(x+1.2,h+.9,2.2,.9,cv);B(x+3.1,h+1.6,.5,.9,cv);for(const k of[1.3,1.6,2.9,3.2])B(x+k,h,.18,.95,cv)}
+function sanjinko(x,h){ // Sanjinko: depósito com os elefantes imaginados no frontão
+ const w=16;parede(x-w/2,h,w,4.4,'#f0d9b5');B(x-w/2,h,w,.5,dk(SHU2));for(const k of[-8,-2.7,2.7,8])B(x+k-.25,h,.5,4.4,dk(SHU));
+ // interior: arcas e estandartes da procissão
+ for(let i=0;i<5;i++){B(x-6.8+i*2.9,h+.5,2.2,1.2,dk('#3b2a22'));B(x-6.8+i*2.9,h+1.7,2.2,.18,dk(OURO))}for(let i=0;i<4;i++)B(x-5.5+i*3.4,h+2.1,.08,2,dk('#6b5a48')),B(x-5.5+i*3.4,h+3.2,.9,.9,dk(['#f2efe6','#b5332a','#2c4a7a','#d2a12c'][i]));
+ misulas(x-w/2-.4,x+w/2+.4,h+4.4,'#3d7a6a');telhado(x-w/2,x+w/2,h+5,2.4,1.8,TELHA,OURO);
+ // elefantes no frontão (ilustrativos)
+ if(C.cam.z>4)for(const k of[-1,1]){const ex=x+k*5,ey=h+4.7;g.fillStyle=dk('#d8d4cc');g.beginPath();g.ellipse(ex,-ey,.8,.45,0,0,T);g.fill();g.fillRect(ex+k*.6,-ey,.15*k,.6)}}
+function yomeimon(x,h){ // 11,1 m de altura, 7 m de frente, 4,4 m de lado; 508 entalhes
+ const w=7;
+ parede(x-w/2,h,w,5.4,'#f3ecdf');B(x-1.3,h,2.6,4.2,dk('#2a2420')); // passagem
+ for(const k of[-3.5,-1.75,1.75,3.5])B(x+k-.25,h,.5,5.4,dk(GOFUN)),C.cam.z>5&&B(x+k-.2,h+1,.4,3.2,dk('#e3dccd'));
+ // andar de cima com sacada e entalhes
+ misulas(x-w/2-.8,x+w/2+.8,h+5.4,'#3a7cb0');B(x-w/2-.8,h+6,w+1.6,.3,dk(SUMI));B(x-w/2,h+6.3,w,1.8,dk(GOFUN));
+ if(C.cam.z>4){const cs=['#d2a12c','#3a7cb0','#3d7a6a','#b5332a','#efe9dc'];for(let i=0;i<14;i++)B(x-w/2+.15+i*.48,h+6.45,.38,1.5,dk(cs[i%5]))}
+ B(x-w/2-.8,h+6.3,w+1.6,.15,dk(OURO));for(let i=0;i<=16;i++)B(x-w/2-.7+i*(w+1.4)/16,h+6.3,.08,.6,dk(SUMI));B(x-w/2,h+4.9,w,.5,dk(OURO));misulas(x-w/2-1,x+w/2+1,h+8.1,'#3d7a6a');telhado(x-w/2-.6,x+w/2+.6,h+8.7,2.4,2.4,TELHA,OURO);
+ // ornamentos dourados no topo (11,1 m)
+ for(const k of[-1,1])B(x+k*3.9-.2,h+10.3,.4,.8,dk(OURO));B(x-.3,h+10.4,.6,.7,dk(OURO))}
+function karamon(x,h){ // portão chinês, branco com ouro; 611 entalhes
+ const w=4;parede(x-w/2,h,w,4.2,'#f4efe5');B(x-.9,h,1.8,3.3,dk('#2a2420'));for(const k of[-2,2])B(x+k-.25,h,.5,4.2,dk(GOFUN));B(x-w/2,h+3.6,w,.6,dk(OURO));
+ g.fillStyle=dk(TELHA);g.beginPath();g.moveTo(x-3,-h-4.6);g.quadraticCurveTo(x-1.5,-h-6.6,x,-h-5.4);g.quadraticCurveTo(x+1.5,-h-6.6,x+3,-h-4.6);g.lineTo(x+3,-h-4.2);g.lineTo(x-3,-h-4.2);g.fill();B(x-.2,h+5.6,.4,.6,dk(OURO))}
+function haiden(x1,x2,h){ // pavilhão de oração + ishi-no-ma + santuário principal
+ const a=x1,b=x2;
+ // haiden (aberto ao público, em corte)
+ parede(a,h,17,5.6,'#4a3a2a');B(a+.4,h+.5,16.2,4.6,C.inside('#c8a456'));
+ for(let i=0;i<6;i++)B(a+1+i*2.7,h+1.2,2,3.4,C.inside(i%2?'#d9b55a':'#caa04a')); // portas douradas
+ if(C.cam.z>4)for(let i=0;i<16;i++)B(a+.5+i*1,h+4.6,.85,.45,C.inside(['#3a7cb0','#3d7a6a','#b5332a','#d2a12c'][i%4])); // teto em caixotões
+ B(a,h,17,.5,dk('#5a4030'));B(a+.2,h+.5,16.6,.15,dk('#c9b98a')); // tatame
+ B(a+12,h+.5,2.4,1,dk(SHU));B(a+12.2,h+1.5,2,.15,dk(OURO)); // altar de oferendas
+ // ishi-no-ma (corredor de pedra)
+ parede(a+17,h,4,4.4,'#6b5a48');B(a+17,h,4,.4,dk(PEDRA));
+ // honden (fechado; interior imaginado e escuro)
+ parede(a+21,h,b-a-21,7,'#2a221d');for(let i=0;i<3;i++)B(a+22.5+i*2.6,h+1.5,1.8,3.4,dk('#3b2c22'));B(a+24,h+.8,5,.7,dk(OURO));
+ for(const k of[a,a+17,a+21,b])B(k-.3,h,.6,k===a+17?4.4:k===b||k===a+21?7:5.6,dk(SUMI));
+ misulas(a-.5,a+17.5,h+5.6,'#3a7cb0');telhado(a-.3,a+17.3,h+6.2,4.2,2.6,TELHA,OURO);
+ misulas(a+20.5,b+.5,h+7,'#3a7cb0');telhado(a+20.6,b+.4,h+7.6,4.8,2.4,TELHA,OURO);telhado(a+16.6,a+21.4,h+4.4,1.2,.6,TELHA,null);
+ corte(a,h+5.6,17);corte(a+21,h+7,b-a-21)}
+function kairo(x1,x2,h){ // corredor colorido de 220 m (aqui só um trecho)
+ for(const x of[x1,x2]){parede(x-1.5,h,3,3.3,'#f1e0c0');B(x-1.5,h+2.3,3,.9,dk('#3a7cb0'));telhado(x-1.6,x+1.6,h+3.3,1.2,.8,TELHA,null)}}
+function sakashitamon(x,h){ // portão para o Okusha, com o gato dormindo por cima
+ parede(x-1.8,h,3.6,3.6,'#efe9dc');B(x-.8,h,1.6,2.6,dk('#2a2420'));B(x-1.8,h+2.9,3.6,.6,dk(OURO));telhado(x-1.9,x+1.9,h+3.6,1.3,.8,TELHA,OURO);
+ // gato dormindo (nemuri-neko) sobre a passagem
+ const gx=x,gy=h+2.95;g.fillStyle=dk('#f1ece2');g.beginPath();g.ellipse(gx,-gy,.42,.18,0,0,T);g.fill();C.disc(gx+.36,gy+.06,.14,dk('#f1ece2'));B(gx-.62,gy-.05,.3,.08,dk('#f1ece2'));if(C.cam.z>10){B(gx+.3,gy+.08,.1,.02,dk(SUMI))}}
+function okusha(x,h){ // haiden do Okusha, portão de bronze e o hoto de 5 m
+ parede(x,h,12,4.4,'#2a221d');B(x+.4,h+.4,11.2,3.6,C.inside('#b8964a'));misulas(x-.4,x+12.4,h+4.4,'#3a7cb0');telhado(x,x+12,h+5,2.8,1.8,TELHA,OURO);B(x,h,12,.4,dk('#5a4030'));
+ // portão de bronze fundido (inukimon)
+ const gx=x+22;B(gx-1.8,h,3.6,3.4,dk('#5e5a4c'));B(gx-.8,h,1.6,2.6,dk('#2b2a25'));telhado(gx-2,gx+2,h+3.4,1.2,.6,'#4d4a3e',null);
+ // cerca de pedra
+ B(x+25,h,16,1.4,dk('#8f8a80'));B(x+25,h+1.4,16,.25,dk('#a19b8f'));
+ // hoto: túmulo de Ieyasu, liga de ouro, prata e cobre, 5 m
+ const tx=x+33,bz=dk('#4f5a4a');B(tx-2.4,h,4.8,.6,dk('#8f8a80'));B(tx-1.8,h+.6,3.6,.6,dk('#8f8a80'));B(tx-1.1,h+1.2,2.2,1.6,bz);g.fillStyle=bz;g.beginPath();g.ellipse(tx,-h-2.9,1.3,.5,0,0,T);g.fill();
+ g.beginPath();g.moveTo(tx-2.1,-h-3.3);g.quadraticCurveTo(tx,-h-4.4,tx+2.1,-h-3.3);g.lineTo(tx+1.6,-h-3.6);g.lineTo(tx-1.6,-h-3.6);g.fill();B(tx-.15,h+3.6,.3,1.4,bz);C.disc(tx,h+5,.25,bz);
+ // cedro dos desejos (kanai-sugi), dentro de uma cerca
+ cedro(x+47,30,3.6,dk('#2c4a34'));B(x+45.5,h,3,.6,dk('#8f8a80'))}
+
+// ---------- macaco no telhado (detalhe inesperado) ----------
+let mx=-30,mv=1;
+function macaco(){const y=F.t1.h+3.6+2;mx+=mv*.02;if(mx>-26)mv=-1;if(mx<-34)mv=1;const c=dk('#8a6a50');g.fillStyle=c;g.beginPath();g.ellipse(mx,-y-.3,.35,.25,0,0,T);g.fill();C.disc(mx+mv*.3,y+.5,.17,c);C.disc(mx+mv*.36,y+.47,.09,dk('#d98a7a'));C.line([[mx-mv*.3,y+.2],[mx-mv*.5,y+.5]],.06,c)}
+
+// ---------- neve e procissão ----------
+let neve=0,neveOn=false,proc=0,procOn=false,t0=0;
+const FLOCOS=[];for(let i=0;i<260;i++)FLOCOS.push([rr(-300,320),rr(0,90),rr(.6,1.4)]);
+function topo(){
+ if(neve>.01){g.fillStyle='#ffffff';g.globalAlpha=.85*neve;for(const f of FLOCOS){const x=f[0]+Math.sin(C.time*.5+f[1])*1.5,h=((f[1]-C.time*f[2]*1.6)%90+90)%90;g.fillRect(x,-h,.18,.18)}g.globalAlpha=1}
+ if(proc>.01){ // procissão dos mil guerreiros (ilustrativa), descendo a avenida
+  const base=-150+((C.time-t0)*1.2%200);for(let i=0;i<26;i++){const x=base-i*2.4;if(x<-262||x>-118)continue;const h=solo(x);g.globalAlpha=proc;
+   const cor=i%5===0?'#f2efe6':i%3?'#2c4a7a':'#b5332a';B(x-.25,h,.5,1.2,cor);C.disc(x,h+1.45,.22,'#e8c39e');B(x-.32,h+1.6,.64,.12,'#1f1b19');if(i%4===0){B(x+.3,h+.8,.06,3,'#5a4030');B(x+.36,h+3,.8,1,i%8?'#f2efe6':'#b5332a')}g.globalAlpha=1}}}
+function front(){if(neve>.01){g.globalAlpha=neve;for(const[x,w,h]of TELHADOS)B(x,h,w,.25,'#fbfcff');g.globalAlpha=1}}
+const TELHADOS=[[-90,16,29],[-90,15,24.6],[-60,12,13.3],[-37,11,10],[-21,20,11.8],[27,12,19.4],[42,26,18.4],[61,22,21.3],[159,16,49.6],[98,6,16]];
+
+function back(){
+ C.glow(-82,20,40,.2);C.glow(36,14,26,.22);C.glow(74,14,30,.22);C.glow(200,44,28,.2);
+ torii(-104,F.t1.h);pagode(-82,F.t1.h);omotemon(-54,F.t1.h);estabulo(-32,F.t1.h);sanjinko(-12,F.t1.h);
+ kairo(28,45,F.t2.h);yomeimon(36.5,F.t2.h);karamon(56,F.t2.h);haiden(62,96,F.t2.h);sakashitamon(102,F.t2.h);
+ okusha(166,F.oku.h);
+ // placas
+ txt('表門',-54,F.t1.h+6.8,.7,'#fff');txt('陽明門',36.5,F.t2.h+5.55,.55,'#1f1b19');txt('奥宮',172,F.oku.h+4.5,.6,'#fff')}
+
+// ---------- 3. PESSOAS ----------
+const N1=['Aiko','Haruto','Yui','Ren','Sakura','Sota','Mei','Kenji','Naomi','Daiki','Hana','Takumi','Emi','Yuto','Rina','Ana','Pedro','Julia','Tom','Lena'];
+const N2=['Tanaka','Sato','Suzuki','Mori','Kobayashi','Ito','Abe','Yamada','Ogawa','Fujita'];
+const sobe1=()=>stairs('rua',-128,'t1',-118,'Subindo para o primeiro terraço'),desce1=()=>stairs('t1',-118,'rua',-128,'Descendo para a avenida de cedros');
+const sobe2=()=>stairs('t1',12,'t2',24,'Subindo a escadaria'),desce2=()=>stairs('t2',24,'t1',12,'Descendo a escadaria');
+const sobeOku=()=>path(SUBIDA.slice(1),'oku','Subindo os 207 degraus'),desceOku=()=>path([...SUBIDA].reverse().slice(1),'t2','Descendo os degraus com cuidado');
+function plan(a){
+ if(a.fl==='rua'){const q=[walk(rr(-250,-140),pick(['Caminhando entre os cedros','Chegando da estação','Olhando o mapa do santuário'])),...sobe1(),walk(-104+rr(-2,2),'Passando pelo torii de pedra'),wait(rr(2,5),'Fazendo uma reverência')];
+  if(R()<.6)q.push(walk(rr(-86,-78)),wait(rr(3,7),pick(['Olhando o pagode de cinco andares','Procurando o próprio signo no friso','Fotografando o pagode'])));
+  q.push(walk(-58),wait(rr(1,3),'Mostrando o ingresso'),walk(-32+rr(-3,3)),wait(rr(3,8),pick(['Procurando os três macacos','Lendo a história dos macacos','Vendo o cavalo sagrado'])));
+  if(R()<.5)q.push(walk(-12+rr(-3,3)),wait(rr(3,6),'Procurando o elefante entalhado'));
+  q.push(...sobe2(),walk(36.5+rr(-1,1)),wait(rr(4,9),pick(['Tentando contar os entalhes','Olhando os dragões do portão','Esquecendo da hora no portão'])),walk(rr(58,70)),wait(rr(4,8),pick(['Rezando no pavilhão','Batendo palmas duas vezes','Admirando o teto dourado'])));
+  if(R()<.55)q.push(walk(102+rr(-.4,.4)),wait(rr(3,6),'Procurando o gato dormindo'),sobeOku(),walk(rr(172,180)),wait(rr(3,6),'Rezando no Okusha'),walk(rr(196,200)),wait(rr(4,8),pick(['Diante do túmulo de Ieyasu','Contornando o hoto'])),walk(rr(209,212)),wait(rr(3,6),'Fazendo um pedido ao cedro'),walk(165),desceOku());
+  q.push(walk(30),...desce2(),walk(rr(-60,-20)),wait(rr(2,5),pick(['Comprando um amuleto','Escolhendo um ema para escrever'])),walk(-116),...desce1(),walk(-258,'Indo almoçar yuba'),wait(rr(20,60),'Longe daqui'));return q}
+ if(a.fl==='oku')return[walk(165),desceOku()];
+ if(a.fl==='t2')return[walk(30),...desce2()];
+ return[walk(-116),...desce1()]}
+
+// ---------- 4. LUGARES ----------
+const spots=[
+{name:'Avenida de cedros',x:-200,h:12,span:44,side:'right',sub:'A chegada ao santuário',text:'Os cedros que cercam Nikko foram plantados por um vassalo dos Tokugawa no século XVII. A avenida de cedros de Nikko passa de 35 km e é uma das mais longas do mundo.'},
+{name:'Torii de pedra',x:-104,h:9,span:20,side:'right',sub:'9,2 m de altura, de 1618',text:'O primeiro torii do santuário é de pedra, com 6,7 m entre os pilares. Foi doado por um senhor feudal de Kyushu, de onde veio o granito.'},
+{name:'Pagode de cinco andares',x:-82,h:20,span:44,side:'right',sub:'36 m de altura',text:'O primeiro pagode, de 1650, queimou em 1815; o atual é de 1818. O pilar central fica pendurado a partir do quarto andar e termina cerca de 10 cm acima da pedra, para acompanhar a madeira que encolhe com o tempo.'},
+{name:'Pilar suspenso',x:-82,h:7,span:14,side:'right',sub:'O vão de 10 cm',text:'Aproxime o zoom na base do pagode: o pilar não toca o chão. Os suportes desenhados no quarto andar são ilustrativos.'},
+{name:'Estábulo sagrado',x:-32,h:7,span:16,side:'right',sub:'Os três macacos',text:'É a única construção sem laca colorida do santuário. Oito painéis de macacos contam a vida de uma pessoa; o mais famoso é o dos três macacos que não veem, não ouvem e não falam o mal.'},
+{name:'Depósito dos elefantes',x:-12,h:8,span:20,side:'right',sub:'Sanjinko',text:'No frontão de um dos três depósitos há elefantes entalhados a partir de desenhos de um artista que nunca tinha visto um. O interior com estandartes da procissão é imaginado.'},
+{name:'Yomeimon',x:36.5,h:14,span:22,side:'right',sub:'11,1 m de altura, 508 entalhes',text:'Construído em 1636, tem 7 m de frente e 4,4 m de lado. É chamado de portão do pôr do sol, porque dá para ficar olhando os entalhes até o dia acabar. Passou por uma grande restauração concluída em 2017.'},
+{name:'Karamon e pavilhão principal',x:74,h:13,span:30,side:'right',sub:'O coração do santuário',text:'O Karamon tem 611 entalhes e o pavilhão principal, 2.468. O pavilhão de oração é aberto; o santuário interno fica fechado ao público, então o interior desenhado é imaginado.'},
+{name:'Gato dormindo',x:102,h:11,span:8,side:'right',sub:'Nemuri-neko',text:'O pequeno gato entalhado sobre o portão do caminho para o túmulo é atribuído a Hidari Jingoro. Do outro lado do mesmo entalhe há pardais, e o gato não os ataca.'},
+{name:'Os 207 degraus',x:133,h:26,span:44,side:'right',sub:'Até o Okusha',text:'Uma escadaria de pedra sobe pela floresta de cedros até o santuário interno. O desenho simplifica a subida numa rampa reta.'},
+{name:'Túmulo de Ieyasu',x:199,h:44,span:18,side:'right',sub:'Hoto de 5 m',text:'O primeiro xogum Tokugawa está sepultado neste hoto de 5 m, feito de uma liga de ouro, prata e cobre. Ao lado fica um cedro onde os visitantes fazem pedidos.'}];
+
+// ---------- 5. COMEÇO ----------
+const vermelho='#b5332a',branco='#f2efe6';
+C.start({floors:F,hours:[6,21],startHour:15.4,sunset:16.6,plan,ground,back,front,top(){macaco();topo()},spots,count:130,names:[N1,N2],focus:1,
+ fit:{x:-20,h:[-2,46]},bounds:{x:[-280,260],h:[-6,110]},rulerMax:EMBUTIDA?-1e9:60,city:false,cloudH:[60,120],cloudScale:.7,
+ horizon(c3){g.fillStyle=c3('#8197a8','#b08a96','#252d4a');g.beginPath();g.moveTo(-700,0);g.quadraticCurveTo(-520,-30,-380,-38);g.quadraticCurveTo(-240,-46,-150,-70);g.quadraticCurveTo(-60,-92,30,-66);g.quadraticCurveTo(150,-36,260,-52);g.quadraticCurveTo(420,-70,700,0);g.fill();
+  g.fillStyle=c3('#a3b5c3','#c6a2a8','#2f3958');g.beginPath();g.moveTo(-700,0);g.quadraticCurveTo(-400,-26,-200,-22);g.quadraticCurveTo(0,-18,200,-30);g.quadraticCurveTo(450,-40,700,0);g.fill()},
+ sky:{top:['#7fb0d8','#e08a6a','#0f1530'],low:['#d6e6ee','#f4c49a','#2a2f55']},
+ spawn:i=>({fl:'rua',x:rr(-262,-140)}),
+ staff:[{name:'Kazuo Abe',role:'Sacerdote',fl:'t2',post:[66,72],says:['Conduzindo uma prece','Abençoando os visitantes'],c:branco},
+  {name:'Yuki Sato',role:'Miko, balcão de amuletos',fl:'t1',post:[-46,-42],says:['Vendendo amuletos','Entregando um ema'],c:vermelho},
+  {name:'Hiroshi Ito',role:'Bilheteria',fl:'t1',post:[-62,-58],says:['Conferindo ingressos'],c:'#2c4a7a'},
+  {name:'Mariko Fujita',role:'Guia',fl:'t1',post:[-88,-76],says:['Explicando o pilar suspenso','Mostrando os signos do zodíaco'],c:'#3d7a6a'},
+  {name:'Sora Mori',role:'Guarda',fl:'t2',post:[98,104],says:['Indicando o caminho do Okusha'],c:'#2c4a7a'},
+  {name:'Ichiro Kobayashi',role:'Restaurador de laca',fl:'t2',work:1,c:'#e9b93c',say:'Retocando a laca de um entalhe',update:a=>{a.x=33.2;a.h=F.t2.h+6.3}},
+  {name:'Tomoe Yamada',role:'Sacerdotisa do Okusha',fl:'oku',post:[170,178],says:['Varrendo as folhas de bordo'],c:branco}],
+ update(dt){neve+=((neveOn?1:0)-neve)*Math.min(1,dt*1.5);proc+=((procOn?1:0)-proc)*Math.min(1,dt*2)},
+ actions:[{id:'neve',label:'Neve',toggle:true,run(v){neveOn=v}},
+  {id:'procissao',label:'Procissão',toggle:true,run(v){procOn=v;t0=C.time;if(v)C.flyTo(-180,10,60)}},
+  {id:'noite',label:'Noite',run(){C.setHour(C.hour<17?18.5:15.4)}}]});
+
+// ---------- modo embutido (#embed): sem interface, para usar como fundo no app toTravel ----------
+// Parâmetros no hash: embed, x, h, span (enquadramento). Ex.: index.html#embed&x=-60&h=14&span=40
+{const P=EMB;if(EMBUTIDA){
+ const st=document.createElement('style');st.textContent='#hd,#zoom,#card,#bar{display:none!important}';document.head.append(st);
+ setTimeout(()=>{const n=[...document.querySelectorAll('#acts button')].find(b=>b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Nomes');if(n)n.click();
+  if(P.has('x'))C.flyTo(+P.get('x'),+(P.get('h')||20),+(P.get('span')||50))},60)}}
+
+}</script></body></html>

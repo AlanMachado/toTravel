@@ -3,7 +3,7 @@
 
 Cada agente grava a sua parte em viagens/<pasta>/partes/ e confere com:
     python3 scripts/viagem.py secao <tipo> viagens/<pasta> [--destino <id>]
-tipos: plano | tema | rota | pontos | roteiro | hospedagens | custos
+tipos: plano | tema | rota | pontos | roteiro | hospedagens | custos | cenas
 
 Antes de escrever, o agente vê o que precisa saber (resumo da viagem e schema da sua parte) com:
     python3 scripts/viagem.py contexto <tipo> viagens/<pasta> [--destino <id>]
@@ -19,6 +19,8 @@ Arquivos em partes/:
     hospedagens.json       {"hospedagens":[...]}                                            (agente hospedagem)
     tema.json              {"tema":{...}, "destinos":{"<id>":{cor, cor_origem, padrao}}}   (agente tema)
     custos.json            o objeto "custos" (o total é calculado aqui)                    (agente custos)
+    cena-<destino>.json    opcional: {titulo, ponto, arquivo, imagem, enquadramento, fontes}, um por cidade, com a
+                           página em viagens/<pasta>/cenas/<nome>/ (agente cenas, só depois da viagem aprovada)
     pedido.txt             o pedido original do viajante                                   (orquestrador)
     geracao.json           opcional: lista de {agente, fase, secoes, status, observacao}   (orquestrador)
 Campos derivados (cores, noites, número dos dias, trechos dos dias, sessões, total de custos) são
@@ -315,7 +317,53 @@ def v_tema(pasta, _):
     return validar.regras_tema({"tema": t["tema"], "destinos": aplicar_tema(plano, t)["destinos"]})
 
 
-VALIDADORES = {"plano": v_plano, "rota": v_rota, "pontos": v_pontos, "roteiro": v_roteiro, "hospedagens": v_hospedagens, "custos": v_custos, "tema": v_tema}
+def cidades(plano):
+    """Agrupa os destinos por cidade: a mesma cidade em duas partes da viagem ganha uma cena só."""
+    g = {}
+    for x in plano["destinos"]:
+        g.setdefault(validar.cidade(x), []).append(x)
+    return list(g.values())
+
+
+def ler_cenas(P):
+    return {f.stem[5:]: ler(f) for f in sorted(P.glob("cena-*.json"))}
+
+
+def aplicar_cenas(plano, cs):
+    """Copia a cena de cada destino para o plano. Uma cena dada a um destino vale para a cidade inteira."""
+    for grupo in cidades(plano):
+        cena = next((cs[x["id"]] for x in grupo if x["id"] in cs), None)
+        if cena:
+            for x in grupo:
+                x["cena"] = cena
+    return plano
+
+
+def v_cenas(pasta, dest):
+    plano = completar_plano(ler(pasta / "partes" / "plano.json"))
+    cs = ler_cenas(pasta / "partes")
+    if dest:
+        if dest not in cs:
+            return [f"falta partes/cena-{dest}.json"]
+        cs = {dest: cs[dest]}
+    ids = {x["id"] for x in plano["destinos"]}
+    sub = SCHEMA["properties"]["destinos"]["items"]["properties"]["cena"]
+    erros = [f"destino desconhecido: cena-{k}.json" for k in set(cs) - ids]
+    for k, y in cs.items():
+        erros += erros_schema(sub, y, f"cena-{k}")
+    for grupo in cidades(plano):
+        dadas = [x["id"] for x in grupo if x["id"] in cs]
+        if len(dadas) > 1:
+            erros.append(f"{grupo[0]['nome'].split(' (')[0]}: a mesma cidade tem {len(dadas)} cenas ({', '.join(dadas)}); deixe só uma")
+    if erros:
+        return erros
+    pts = []
+    for x in plano["destinos"]:
+        pts += [{"id": p["id"]} for p in (ler_opc(pasta / "partes" / f"pontos-{x['id']}.json") or {}).get("pontos", [])]
+    return validar.regras_cenas({"destinos": aplicar_cenas(plano, cs)["destinos"], "pontos": pts}, pasta)
+
+
+VALIDADORES = {"plano": v_plano, "rota": v_rota, "pontos": v_pontos, "roteiro": v_roteiro, "hospedagens": v_hospedagens, "custos": v_custos, "tema": v_tema, "cenas": v_cenas}
 
 
 # ---------- montagem ----------
@@ -325,6 +373,7 @@ def montar(pasta):
     tema = ler(P / "tema.json") if (P / "tema.json").exists() else None
     if tema:
         aplicar_tema(plano, tema)
+    aplicar_cenas(plano, ler_cenas(P))
     trajeto = ler(P / "rota.json") if (P / "rota.json").exists() else {"resumo": "", "trechos": []}
     pontos, dias = [], []
     for k, x in enumerate(plano["destinos"]):
@@ -392,17 +441,18 @@ def montar(pasta):
 
 
 # ---------- contexto para cada agente ----------
-SECAO_SCHEMA = {"tema": None, "plano": None, "rota": "trajeto", "pontos": "pontos", "roteiro": "dias", "hospedagens": "hospedagens", "custos": "custos"}
+SECAO_SCHEMA = {"cenas": None, "tema": None, "plano": None, "rota": "trajeto", "pontos": "pontos", "roteiro": "dias", "hospedagens": "hospedagens", "custos": "custos"}
 
 
-FORMATO = {"tema": 'partes/tema.json = {"tema":{...},"destinos":{"<id>":{"cor","cor_origem","padrao"}}}',
+FORMATO = {"cenas": "partes/cena-<destino>.json = o objeto cena, um arquivo por cidade (use o primeiro destino da cidade)",
+           "tema": 'partes/tema.json = {"tema":{...},"destinos":{"<id>":{"cor","cor_origem","padrao"}}}',
            "plano": 'partes/plano.json = {"meta":{"titulo","subtitulo"},"perfil":{...},"destinos":[...]}',
            "rota": "partes/rota.json = o objeto trajeto",
            "pontos": 'partes/pontos-<destino>.json = {"pontos":[...]}',
            "roteiro": 'partes/roteiro-<destino>.json = {"base":{...},"dias":[...]}',
            "hospedagens": 'partes/hospedagens.json = {"hospedagens":[{"destino","opcoes":[...]}]}',
            "custos": "partes/custos.json = o objeto custos"}
-OMITIR = {"tema": [],
+OMITIR = {"cenas": ["imagem", "enquadramento", "ponto", "fontes"], "tema": [],
           "plano": ["perfil.datas.dias", "perfil.datas.noites", "destinos[].noites", "destinos[].cor", "destinos[].base.status"],
           "rota": [], "pontos": ["pontos[].destino"],
           "roteiro": ["dias[].numero", "dias[].destino", "dias[].trecho", "base.status"],
@@ -466,6 +516,21 @@ def contexto(pasta, tipo, dest):
                 "regras_de_contraste": ["tinta sobre fundo e cartão: 7 ou mais", "suave, acento e destaque sobre fundo e cartão: 4,5 ou mais",
                                         "texto branco sobre o acento claro e sobre a cor de cada destino: 4,5 ou mais",
                                         "cor do fundo escuro sobre o acento escuro: 4,5 ou mais"]}
+    elif tipo == "cenas":
+        out["cidades"] = []
+        for grupo in cidades(plano):
+            pts = []
+            for x in grupo:
+                pts += (ler_opc(P / f"pontos-{x['id']}.json") or {}).get("pontos", [])
+            out["cidades"].append({"cidade": grupo[0]["nome"].split(" (")[0], "destinos": [x["id"] for x in grupo], "pais": grupo[0].get("pais"),
+                                   "nome_local": grupo[0].get("nome_local"), "cor": grupo[0].get("cor"),
+                                   "lugares": [{c: p.get(c) for c in ("id", "nome", "nome_local", "categoria", "por_que") if p.get(c)} for p in pts]})
+        out["schema"] = schema_de(SCHEMA["properties"]["destinos"]["items"]["properties"]["cena"])
+        if dest:
+            out["cidades"] = [c for c in out["cidades"] if dest in c["destinos"]]
+        out["regras"] = ["Uma cena por cidade: grave partes/cena-<primeiro destino da cidade>.json; os outros destinos da mesma cidade a herdam.",
+                         "A página fica em cenas/<nome>/index.html dentro da pasta da viagem, feita com a skill cena-em-corte.",
+                         "A cena precisa aceitar #embed&x=..&h=..&span=.. (sem interface, câmera parada no ponto) para o topo da página."]
     elif tipo == "custos":
         rota = ler_opc(P / "rota.json") or {"trechos": []}
         h = (ler_opc(P / "hospedagens.json") or {}).get("hospedagens", [])
