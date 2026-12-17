@@ -1,6 +1,6 @@
 # toTravel
 
-Roteirista de viagens: a partir de um prompt livre ("19 dias no Japão, compras nos primeiros dias, depois comida e vida noturna"), um orquestrador e agentes especialistas montam um documento de viagem, e um app com navegação por cards (artifact no Claude) mostra esse documento.
+Roteirista de viagens: a partir de um prompt livre ("19 dias no Japão, compras nos primeiros dias, depois comida e vida noturna"), um orquestrador e agentes especialistas montam um documento de viagem, no Claude Code, e um app com navegação por cards mostra esse documento.
 
 ## Arquitetura
 
@@ -15,6 +15,8 @@ Tudo gira em torno de um único contrato: o **documento da viagem** ([`schema/vi
 | 3 | Hospedagem | `hospedagens` | fase 2 |
 | 3 | Custos | `custos` | fases 1 a 3 |
 | — | Orquestrador | `sessoes` (ordem dos cards) e `meta.geracao` | tudo |
+
+**Onde roda:** o orquestrador é a skill `planejar-viagem` e cada agente é um subagente do Claude Code (`.claude/agents/`). Eles trocam dados por arquivos em `viagens/<pasta>/partes/`, um por agente, e `scripts/viagem.py` valida cada parte e monta `viagem.json`. O app (`app/`) só mostra a viagem pronta: não gera nem edita nada.
 
 Cada item com dado do mundo real (preço, horário) traz `fonte` com `tipo` (`modelo`, `web`, `api`, `manual`) e `verificado`. O app pode destacar o que ainda não foi verificado.
 
