@@ -16,7 +16,7 @@ Tudo gira em torno de um único contrato: o **documento da viagem** ([`schema/vi
 | 3 | Hospedagem | `hospedagens` | fase 2 |
 | 3 | Custos | `custos` | fases 1 a 3 |
 | — | Orquestrador | `sessoes` (ordem dos cards) e `meta.geracao` | tudo |
-| 4 | Cenas (uma por cidade, opcional) | `destinos[].cena`: cena em corte do ponto principal, no topo da página da cidade (skill `cena-em-corte`) | viagem aprovada e sim da pessoa |
+| 4 | Cenas (uma por cidade, opcional) | `destinos[].cena`: cena em corte do ponto principal, no topo da página da cidade (skill `.claude/skills/cena-em-corte`) | viagem aprovada e sim da pessoa |
 
 **Onde roda:** o orquestrador é a skill `planejar-viagem` e cada agente é um subagente do Claude Code (`.claude/agents/`). Eles trocam dados por arquivos em `viagens/<pasta>/partes/`, um por agente, e `scripts/viagem.py` valida cada parte e monta `viagem.json`. O app (`app/`) só mostra a viagem pronta: não gera nem edita nada.
 
@@ -30,6 +30,7 @@ As regras de ritmo do perfil viram checagens no validador: depois de noite longa
 schema/viagem.schema.json   contrato (JSON Schema 2020-12)
 exemplos/japao-2027.json    viagem de exemplo, montada à mão
 exemplos/cenas/             cena em corte do Toshogu (Nikko) usada pelo exemplo
+.claude/skills/cena-em-corte  skill que cria as cenas em corte (motor, modelo, teste); usada pelo agente viagem-cenas
 scripts/validar.py          valida schema + referências + regras de ritmo
 scripts/gerar_contornos.py  gera app/geo/ a partir do world-atlas (Natural Earth)
 app/                        visualizador da viagem (template, app.js, build.py)
