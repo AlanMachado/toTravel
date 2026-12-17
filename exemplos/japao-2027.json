@@ -224,7 +224,31 @@
       "cor": "#1f3a5f",
       "cor_origem": "Índigo aizome, o azul dos tecidos tingidos de Edo, como as noites de Shinjuku.",
       "padrao": "asanoha",
-      "imagem_query": "Shinjuku night neon"
+      "imagem_query": "Shinjuku night neon",
+      "cena": {
+        "titulo": "Shibuya Scramble Square e Shibuya Sky",
+        "ponto": "shibuya-sky",
+        "arquivo": "cenas/toquio-shibuya/index.html",
+        "imagem": "cenas/toquio-shibuya/capa.jpg",
+        "enquadramento": {
+          "x": -40,
+          "h": 160,
+          "span": 150,
+          "celular": {
+            "x": 0,
+            "h": 200,
+            "span": 60
+          }
+        },
+        "fontes": [
+          {
+            "tipo": "web",
+            "verificado": true,
+            "url": "https://www.nippon.com/en/guide-to-japan/gu900265/",
+            "em": "2026-12-17"
+          }
+        ]
+      }
     },
     {
       "id": "nikko",
@@ -345,7 +369,37 @@
       "cor": "#3f5e3a",
       "cor_origem": "Verde dos cedros que cercam o Zenko-ji e o caminho até Jigokudani.",
       "padrao": "seigaiha",
-      "imagem_query": "Jigokudani snow monkeys"
+      "imagem_query": "Jigokudani snow monkeys",
+      "cena": {
+        "titulo": "Templo Zenko-ji",
+        "ponto": "zenkoji",
+        "arquivo": "cenas/nagano-zenkoji/index.html",
+        "imagem": "cenas/nagano-zenkoji/capa.jpg",
+        "enquadramento": {
+          "x": 12,
+          "h": 16,
+          "span": 40,
+          "celular": {
+            "x": 33,
+            "h": 15,
+            "span": 34
+          }
+        },
+        "fontes": [
+          {
+            "tipo": "web",
+            "verificado": true,
+            "url": "https://www.jeepe.jp/ja/articles/zenkoji-temple-guide-1163",
+            "em": "2026-12-17"
+          },
+          {
+            "tipo": "web",
+            "verificado": true,
+            "url": "https://www.ancient-history-sites.com/sites/zenko-ji-temple/",
+            "em": "2026-12-17"
+          }
+        ]
+      }
     },
     {
       "id": "kawaguchiko",
@@ -391,7 +445,37 @@
       "cor": "#b4471f",
       "cor_origem": "Laranja dos bordos do corredor do lago Kawaguchi, no fim do outono.",
       "padrao": "shippo",
-      "imagem_query": "Chureito pagoda Mount Fuji autumn"
+      "imagem_query": "Chureito pagoda Mount Fuji autumn",
+      "cena": {
+        "titulo": "Pagode Chureito",
+        "ponto": "chureito",
+        "arquivo": "cenas/fuji-chureito/index.html",
+        "imagem": "cenas/fuji-chureito/capa.jpg",
+        "enquadramento": {
+          "x": 74,
+          "h": 69,
+          "span": 46,
+          "celular": {
+            "x": 108,
+            "h": 71,
+            "span": 40
+          }
+        },
+        "fontes": [
+          {
+            "tipo": "web",
+            "verificado": true,
+            "url": "https://tabi-mag.jp/yn0253/",
+            "em": "2026-12-17"
+          },
+          {
+            "tipo": "web",
+            "verificado": true,
+            "url": "https://japan-guide.com/e/e6917.html",
+            "em": "2026-12-17"
+          }
+        ]
+      }
     },
     {
       "id": "tokyo-shibuya",
@@ -438,7 +522,31 @@
       "cor": "#6a4a7d",
       "cor_origem": "Edo-murasaki, o roxo clássico de Tóquio, para as noites finais.",
       "padrao": "ichimatsu",
-      "imagem_query": "Shibuya crossing night"
+      "imagem_query": "Shibuya crossing night",
+      "cena": {
+        "titulo": "Shibuya Scramble Square e Shibuya Sky",
+        "ponto": "shibuya-sky",
+        "arquivo": "cenas/toquio-shibuya/index.html",
+        "imagem": "cenas/toquio-shibuya/capa.jpg",
+        "enquadramento": {
+          "x": -40,
+          "h": 160,
+          "span": 150,
+          "celular": {
+            "x": 0,
+            "h": 200,
+            "span": 60
+          }
+        },
+        "fontes": [
+          {
+            "tipo": "web",
+            "verificado": true,
+            "url": "https://www.nippon.com/en/guide-to-japan/gu900265/",
+            "em": "2026-12-17"
+          }
+        ]
+      }
     }
   ],
   "trajeto": {
