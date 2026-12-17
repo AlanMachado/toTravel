@@ -48,8 +48,9 @@ function decodeGeo(g) {
 }
 function carregarGeo(nivel) {
   const k = 'p' + nivel;
-  if (!GEO[k]) GEO[k] = fetch(nivel === 'd' ? 'geo/contorno-detalhe.json' : 'geo/contorno-media.json')
-    .then(r => r.ok ? r.json() : null).then(t => t && decodeGeo(t)).catch(() => null)
+  const embutido = document.getElementById('geo-' + nivel);
+  if (!GEO[k]) GEO[k] = (embutido ? Promise.resolve(JSON.parse(embutido.textContent)) : fetch(nivel === 'd' ? 'geo/contorno-detalhe.json' : 'geo/contorno-media.json').then(r => r.ok ? r.json() : null))
+    .then(t => t && decodeGeo(t)).catch(() => null)
     .then(x => { GEO[nivel] = x; if (x) requestAnimationFrame(pintar); return x; });
   return GEO[k];
 }
@@ -339,7 +340,7 @@ function viagens() {
   <div><h2>Salvas</h2><div class="trips" id="trips" style="margin-top:16px"><p class="mute">Carregando…</p></div></div></div></section>`;
 }
 function linhaViagem(t, exemplo) {
-  return `<div class="trip"><div><a href="#" data-abrir="${E(t.id)}">${E(t.titulo)}</a><div class="small mute">${t.chegada ? dm(t.chegada) + ' a ' + dm(t.partida) + ' de ' + ymd(t.partida).getUTCFullYear() : ''}${exemplo ? ' · exemplo montado à mão' : ''}${V.meta.id === t.id ? ' · aberta agora' : ''}</div></div>${exemplo ? '' : `<button class="linkbtn" type="button" data-excluir="${E(t.id)}">Excluir</button>`}</div>`;
+  return `<div class="trip"><div><a href="#" data-abrir="${E(t.id)}">${E(t.titulo)}</a><div class="small mute">${t.chegada ? dm(t.chegada) + ' a ' + dm(t.partida) + ' de ' + ymd(t.partida).getUTCFullYear() : ''}${exemplo ? (t.id === 'japao-2027' ? ' · exemplo montado à mão' : ' · viagem deste arquivo') : ''}${V.meta.id === t.id ? ' · aberta agora' : ''}</div></div>${exemplo ? '' : `<button class="linkbtn" type="button" data-excluir="${E(t.id)}">Excluir</button>`}</div>`;
 }
 async function preencherViagens() {
   const el = $('#trips'); if (!el) return;

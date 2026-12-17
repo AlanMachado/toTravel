@@ -35,6 +35,15 @@ Os mapas usam o contorno de países do [Natural Earth](https://www.naturalearthd
 
 Para gerar o app: `python3 app/build.py` (gera `app/dist/index.html` e `app/dist/geo/`).
 
+## Usar no Claude Code
+
+1. Abra o repositório no Claude Code (terminal ou desktop) e peça, por exemplo: "planeje uma viagem ao Japão por 19 dias, chegada 15/11/2027...". A skill `planejar-viagem` (`.claude/skills/`) assume o papel de orquestrador.
+2. Ela grava o plano em `viagens/<pasta>/partes/` e chama os agentes de `.claude/agents/` (rota, lugares, roteiro, hospedagem, custos), em paralelo quando possível. Cada agente vê o que precisa com `python3 scripts/viagem.py contexto ...` e confere a sua parte com `python3 scripts/viagem.py secao ...`.
+3. No fim, `python3 scripts/viagem.py montar viagens/<pasta>` junta as partes em `viagem.json` e `python3 app/build.py viagens/<pasta>/viagem.json --saida viagens/<pasta>/app --um-arquivo` gera um `index.html` que abre direto no navegador.
+4. Para ajustar, peça em texto ("troque a base de Nikko por Kinugawa", "refaça os dias de Tóquio com mais lojas de tênis"): a skill roda só os agentes afetados.
+
+Requisitos: Python 3 com `jsonschema` (`pip install jsonschema`).
+
 ## Validar
 
 ```

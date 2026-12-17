@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Gera app/dist/index.html embutindo um documento de viagem e o contorno do mapa.
+"""Gera o app embutindo um documento de viagem.
 
-Uso: python3 app/build.py [exemplos/japao-2027.json]
+Uso:
+    python3 app/build.py [viagem.json] [--saida PASTA] [--um-arquivo]
+
+Sem --um-arquivo: PASTA/index.html + PASTA/geo/*.json (para publicar como artifact, com os arquivos).
+Com --um-arquivo: só PASTA/index.html, com o contorno do mundo embutido (~4 MB), para abrir direto no navegador.
 """
+import argparse
 import json
 import shutil
-import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+GEO = {"m": "contorno-media.json", "d": "contorno-detalhe.json"}
 
 
 def inline(obj):
@@ -16,22 +21,31 @@ def inline(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
-def main(caminho):
-    viagem = json.loads(Path(caminho).read_text(encoding="utf-8"))
-    html = (RAIZ / "app" / "index.template.html").read_text(encoding="utf-8")
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("viagem", nargs="?", default=str(RAIZ / "exemplos" / "japao-2027.json"))
+    ap.add_argument("--saida", default=str(RAIZ / "app" / "dist"))
+    ap.add_argument("--um-arquivo", action="store_true")
+    a = ap.parse_args()
+    viagem = json.loads(Path(a.viagem).read_text(encoding="utf-8"))
     schema = json.loads((RAIZ / "schema" / "viagem.schema.json").read_text(encoding="utf-8"))
     js = lambda n: (RAIZ / "app" / n).read_text(encoding="utf-8")
-    html = (html.replace("__VIAGEM__", inline(viagem)).replace("__SCHEMA__", inline(schema))
+    html = (RAIZ / "app" / "index.template.html").read_text(encoding="utf-8")
+    geo = ""
+    if a.um_arquivo:
+        geo = "".join(f'<script type="application/json" id="geo-{k}">{(RAIZ / "app" / "geo" / f).read_text(encoding="utf-8")}</script>\n' for k, f in GEO.items())
+    html = (html.replace("__VIAGEM__", inline(viagem)).replace("__SCHEMA__", inline(schema)).replace("__GEO_INLINE__", geo)
             .replace("__AGENTES_JS__", js("agentes.js")).replace("__APP_JS__", js("app.js")))
-    saida = RAIZ / "app" / "dist" / "index.html"
-    saida.parent.mkdir(exist_ok=True)
-    saida.write_text(html, encoding="utf-8")
-    # Contorno do mundo: arquivos servidos ao lado da página (o artifact só lê arquivos próprios).
-    (saida.parent / "geo").mkdir(exist_ok=True)
-    for f in ("contorno-media.json", "contorno-detalhe.json"):
-        shutil.copyfile(RAIZ / "app" / "geo" / f, saida.parent / "geo" / f)
-    print(f"{saida} ({len(html) // 1024} KB)")
+    saida = Path(a.saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    (saida / "index.html").write_text(html, encoding="utf-8")
+    if not a.um_arquivo:
+        # Contorno do mundo: arquivos servidos ao lado da página (o artifact só lê arquivos próprios).
+        (saida / "geo").mkdir(exist_ok=True)
+        for f in GEO.values():
+            shutil.copyfile(RAIZ / "app" / "geo" / f, saida / "geo" / f)
+    print(f"{saida / 'index.html'} ({len(html) // 1024} KB){'' if a.um_arquivo else ' + geo/'}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else RAIZ / "exemplos" / "japao-2027.json")
+    main()

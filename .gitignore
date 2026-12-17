@@ -1,2 +1,4 @@
 app/dist/
 __pycache__/
+viagens/*/app/
+viagens/*/artifact/
