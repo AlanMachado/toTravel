@@ -50,7 +50,7 @@ main{animation:in .28s ease-out}
 .card:hover{transform:translateY(-3px)}.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 .card .sw{height:74px;background:var(--c,var(--ind));position:relative}
-.card .sw small{position:absolute;left:14px;bottom:8px;color:#fff;font-weight:700;font-size:14px}
+.card .sw small{z-index:1;position:absolute;left:14px;bottom:8px;color:#fff;font-weight:700;font-size:14px}
 .card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card .go{margin-top:auto;font-weight:700;font-size:14px;color:var(--acc)}
 .head{background:var(--c,var(--ind));color:#fff}
@@ -129,6 +129,21 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .linkbtn{background:none;border:0;color:var(--mute);cursor:pointer;min-height:44px;padding:0 8px;text-decoration:underline}
 .err{color:#b3261e;font-weight:700}
 .src a{color:var(--ind)}
+/* tema */
+:root[data-tema] body{font-family:var(--fb)}
+:root[data-tema] h1,:root[data-tema] h2{font-family:var(--ft);font-weight:800;letter-spacing:-.01em}
+:root[data-tema] .top a.home{font-family:var(--ft)}
+.card .sw,.head{background-color:var(--c,var(--ind));background-repeat:repeat;position:relative;overflow:hidden}
+:root[data-tema] .card .sw{height:104px}
+.marca{position:absolute;right:-.06em;bottom:-.22em;font:800 clamp(64px,9vw,120px)/1 var(--ft,serif);color:#fff;opacity:.2;white-space:nowrap;pointer-events:none;letter-spacing:-.04em}
+.card .marca{font-size:64px;right:auto;left:auto;right:58px}
+.head .wrap{position:relative}
+.hanko{position:absolute;top:10px;right:12px;writing-mode:vertical-rl;font:800 15px/1 var(--ft,serif);color:var(--acc);border:2px solid var(--acc);border-radius:4px;padding:6px 4px;background:var(--card);transform:rotate(4deg);letter-spacing:.1em}
+.paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+.paleta .cor{display:flex;gap:12px;align-items:flex-start}
+.paleta .cor span{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background-color:var(--c)}
+.paleta .cor p{margin:2px 0 0}
+.btn.pri{color:var(--on-acc,#fff)}
 </style>
 </head>
 <body>

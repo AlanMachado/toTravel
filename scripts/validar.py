@@ -20,6 +20,38 @@ def d(s):
     return date.fromisoformat(s)
 
 
+
+def _lum(h):
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contraste(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def regras_tema(v):
+    """Legibilidade do tema: texto sobre fundo e cartão, e texto branco sobre a cor de cada destino."""
+    erros, t = [], v.get("tema")
+    if t:
+        for modo, p in t["paleta"].items():
+            for cor, sobre, minimo in (("tinta", "fundo", 7), ("tinta", "cartao", 7), ("suave", "fundo", 4.5), ("suave", "cartao", 4.5),
+                                       ("acento", "fundo", 4.5), ("acento", "cartao", 4.5), ("destaque", "fundo", 4.5), ("destaque", "cartao", 4.5)):
+                r = contraste(p[cor], p[sobre])
+                if r < minimo:
+                    erros.append(f"tema {modo}: contraste de {cor} sobre {sobre} é {r:.1f}, mínimo {minimo}")
+            sobre = "#ffffff" if modo == "claro" else p["fundo"]
+            r = contraste(sobre, p["acento"])
+            if r < 4.5:
+                erros.append(f"tema {modo}: texto {'branco' if modo == 'claro' else 'da cor do fundo'} sobre o acento tem contraste {r:.1f}, mínimo 4.5")
+    for x in (v["destinos"] if t else []):
+        r = contraste("#ffffff", x["cor"])
+        if r < 4.5:
+            erros.append(f"destino {x['id']}: texto branco sobre a cor {x['cor']} tem contraste {r:.1f}, mínimo 4.5")
+    return erros
+
 def regras(v):
     """Integridade entre seções e regras de ritmo. Retorna lista de erros."""
     erros = []
@@ -129,7 +161,7 @@ def main(caminhos):
         v = json.loads(Path(caminho).read_text(encoding="utf-8"))
         erros = [f"schema: /{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in validador.iter_errors(v)]
         if not erros:
-            erros = regras(v)
+            erros = regras(v) + regras_tema(v)
         if erros:
             falhou = True
             print(f"✗ {caminho}")
