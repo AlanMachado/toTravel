@@ -48,8 +48,9 @@ function decodeGeo(g) {
 }
 function carregarGeo(nivel) {
   const k = 'p' + nivel;
-  if (!GEO[k]) GEO[k] = fetch(nivel === 'd' ? 'geo/contorno-detalhe.json' : 'geo/contorno-media.json')
-    .then(r => r.ok ? r.json() : null).then(t => t && decodeGeo(t)).catch(() => null)
+  const embutido = document.getElementById('geo-' + nivel);
+  if (!GEO[k]) GEO[k] = (embutido ? Promise.resolve(JSON.parse(embutido.textContent)) : fetch(nivel === 'd' ? 'geo/contorno-detalhe.json' : 'geo/contorno-media.json').then(r => r.ok ? r.json() : null))
+    .then(t => t && decodeGeo(t)).catch(() => null)
     .then(x => { GEO[nivel] = x; if (x) requestAnimationFrame(pintar); return x; });
   return GEO[k];
 }
@@ -111,11 +112,15 @@ function map({pts, lines = [], pad = 0.18, min = 0.12, labels = true}) {
 }
 /* Links para ruas e rotas fora do app */
 const cidadeDe = d => d ? d.nome.replace(/ \(.*\)/, '') : '';
-const gmLugar = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([p.nome, p.bairro, cidadeDe(dest[p.destino])].filter(Boolean).join(', '));
+const cidadeLocal = d => d ? d.nome_local || cidadeDe(d) : '';
+// Busca na língua local quando houver: nome e endereço locais funcionam melhor no Google Maps do que nomes traduzidos.
+const qLugar = p => p.endereco_local ? [p.nome_local || p.nome, p.endereco_local].join(' ') : [p.nome_local || p.nome, p.nome_local ? '' : p.bairro, cidadeLocal(dest[p.destino])].filter(Boolean).join(', ');
+const qBase = d => d.base.nome_local ? [d.base.nome_local, cidadeLocal(d)].join(' ') : `${d.base.coordenadas.lat},${d.base.coordenadas.lng}`;
+const gmLugar = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(qLugar(p));
 function gmRota(d, ps) {
   if (!ps.length) return '';
-  const q = p => [p.nome, cidadeDe(d)].join(', ');
-  const o = [d.base.nome, cidadeDe(d)].join(', '), fim = ps[ps.length - 1], meio = ps.slice(0, -1).slice(0, 8);
+  const q = qLugar;
+  const o = qBase(d), fim = ps[ps.length - 1], meio = ps.slice(0, -1).slice(0, 8);
   return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(q(fim)) + (meio.length ? '&waypoints=' + encodeURIComponent(meio.map(q).join('|')) : '');
 }
 
@@ -123,7 +128,7 @@ function card(s) {
   const d = s.ref && dest[s.ref];
   const cor = d ? d.cor : {visao_geral: '#1c1b1f', rota: '#e0401f', calendario: '#233a6e', hospedagem: '#6b4f3a', custos: '#0d7680'}[s.tipo];
   const tag = d ? `${d.noites} noites` : {visao_geral: 'Comece aqui', rota: `${V.trajeto.trechos.length} trechos`, calendario: `${V.dias.length} dias`, hospedagem: `${V.hospedagens.length} bases`, custos: V.custos ? moneyK(V.custos.total.min, V.custos.moeda) + ' a ' + moneyK(V.custos.total.max, V.custos.moeda) : 'Estimativa'}[s.tipo];
-  const on = pronta(s.id);
+  const on = true;
   return `<a class="card${on ? '' : ' off'}" href="#${E(s.id)}" ${on ? '' : 'aria-disabled="true" tabindex="-1"'} style="--c:${C(cor)}"><div class="sw"><small>${E(tag)}</small></div><div class="bd"><h3>${E(s.titulo)}</h3><span class="mute small">${E(s.subtitulo || '')}</span><span class="go">${on ? 'Abrir' : 'Gerando…'}</span></div></a>`;
 }
 
@@ -134,8 +139,7 @@ function home() {
   const longas = V.dias.filter(d => d.noite_longa).length;
   const p = V.perfil.datas;
   return `<section class="band"><div class="wrap hero">
-    <div><p class="mute">${dm(p.chegada)} a ${dm(p.partida)} de ${ymd(p.partida).getUTCFullYear()}</p><h1>${E(V.meta.titulo)}</h1><p style="font-size:18px">${E(V.meta.subtitulo || '')}</p>
-    ${GEN.rodando && V === GEN.trip ? `<p class="note">Os agentes ainda estão montando esta viagem. <a href="#gerando">Ver progresso</a></p>` : ''}<div class="actions"><a class="btn pri" href="#viagens">Nova viagem</a><a class="btn" href="#viagens">Minhas viagens</a><a class="btn" href="#agentes">Agentes</a></div><div class="facts"><div><b>${p.dias}</b><span>dias</span></div><div><b>${V.destinos.length}</b><span>bases</span></div><div><b>${V.pontos.length}</b><span>lugares</span></div><div><b>${longas}</b><span>noites longas</span></div></div></div>
+    <div><p class="mute">${dm(p.chegada)} a ${dm(p.partida)} de ${ymd(p.partida).getUTCFullYear()}</p><h1>${E(V.meta.titulo)}</h1><p style="font-size:18px">${E(V.meta.subtitulo || '')}</p><div class="facts"><div><b>${p.dias}</b><span>dias</span></div><div><b>${V.destinos.length}</b><span>bases</span></div><div><b>${V.pontos.length}</b><span>lugares</span></div><div><b>${longas}</b><span>noites longas</span></div></div></div>
     <div>${map({pts, lines, pad: .3, labels: true})}<p class="mute small">Toque numa cidade para abrir.</p></div>
   </div></section>
   <section class="band" style="padding-top:0"><div class="wrap cards">${V.sessoes.map(card).join('')}</div></section>`;
@@ -147,17 +151,13 @@ function head(t, sub, cor, extra = '') {
 
 function visao() {
   const P = V.perfil;
-  const fases = ['Entende o pedido', 'Rota e lugares', 'Roteiro dia a dia', 'Hospedagem e custos'];
-  return head('Por que este roteiro', 'Objetivos, ritmo e premissas', '#1c1b1f', `<p style="font-size:18px;margin-top:14px">${E(P.viajantes.adultos)} adultos · ritmo ${E(P.ritmo.tipo)} · orçamento ${E(P.orcamento?.nivel || 'não informado')}</p>`) +
+  return head('Por que este roteiro', 'Objetivos, ritmo e premissas', '#1c1b1f', `<p style="font-size:18px;margin-top:14px">${E(P.viajantes.adultos)} adultos · ritmo ${E(P.ritmo.tipo)} · orçamento ${E(P.orcamento?.nivel || 'não informado')}</p>${V.meta.prompt_original ? `<p class="small" style="margin-top:10px;opacity:.85">Pedido: “${E(V.meta.prompt_original)}”</p>` : ''}`) +
   `<section class="band"><div class="wrap grid2">
     <div><h2>Objetivos</h2><div class="leg" style="margin-top:16px">${P.objetivos.map(o => `<div class="t"><header><h3>${E(o.descricao)}</h3><span class="mute small">${o.peso === 3 ? 'essencial' : o.peso === 2 ? 'importante' : 'desejável'}${o.quando ? ' · ' + E(o.quando) : ''}</span></header><div class="w"><i style="width:${o.peso / 3 * 100}%"></i></div></div>`).join('')}</div></div>
     <div><h2>Ritmo</h2><ul class="plain">${P.ritmo.regras.map(r => `<li>${E(r)}</li>`).join('')}</ul>
     <h2 class="sec" style="margin-bottom:8px">O que foi assumido</h2><ul class="plain">${P.premissas.map(r => `<li>${E(r)}</li>`).join('')}</ul></div>
   </div>
-  <div class="wrap sec"><h2>Como foi montado</h2><p><a class="btn" href="#agentes">Ver o histórico dos agentes</a></p><div class="steps">${fases.map((f, i) => {
-    const g = V.meta.geracao.filter(x => x.fase === i);
-    return `<div class="step"><small>Fase ${i}</small><h3>${f}</h3><p class="mute small">${E(g.map(x => x.agente).filter((x, j, a) => a.indexOf(x) === j).join(', '))}</p></div>`;
-  }).join('')}</div></div></section>`;
+</section>`;
 }
 
 function rota() {
@@ -194,14 +194,7 @@ function destino(s) {
   </div>
   <div class="wrap sec"><h2>Lugares</h2><div class="filters" id="flt">${['todos', ...GROUPS.filter(g => ps.some(p => grp(p.categoria) === g)).map(g => g.id)].map((g, i) => `<button type="button" data-g="${g}" aria-pressed="${i === 0}">${g === 'todos' ? 'Todos' : GROUPS.find(x => x.id === g).nome}</button>`).join('')}</div>
   <div class="grid2"><div id="pmap"></div><ol class="list" id="plist"></ol></div></div>
-  <div class="wrap sec"><h2>Ajustar este destino</h2><p class="mute">Só os agentes afetados rodam de novo. O resto da viagem fica como está.</p>
-  <div class="leg" id="ajustes" style="margin-top:12px">${[
-    ['base', 'Trocar a base', 'Novo bairro ou cidade-base', `Ex.: ${d.base.alternativas?.[0]?.nome || 'outro bairro'}`, 'Refaz o roteiro, as hospedagens e os custos.'],
-    ['dias', 'Refazer os dias', 'O que mudar nos dias', 'Ex.: mais tranquilo, mais vida noturna, incluir um dia de praia', 'Refaz o roteiro e os custos.'],
-    ['cidade', 'Trocar a cidade', 'O que colocar no lugar', 'Ex.: trocar por Kyoto, ou uma cidade com mais natureza', 'Refaz a rota, os lugares, o roteiro, as hospedagens e os custos.']
-  ].map(([t, tit, lab, ph, ef]) => `<details class="t"><summary>${tit}</summary><form data-aj="${t}"><label class="small mute" for="aj-${t}">${lab}</label>
-    <input id="aj-${t}" type="text" placeholder="${E(ph)}" autocomplete="off"><div class="actions"><button class="btn pri" type="submit">Aplicar</button><span class="small mute">${ef}</span></div></form></details>`).join('')}</div>
-  <p class="small err" id="ajerr"></p></div></section>`;
+</section>`;
 }
 
 function destPois(d, g) {
@@ -266,174 +259,19 @@ function nomeAgente(g) {
   const ref = String(g.secoes[0] || '').split(':')[1], dn = ref && dest[ref]?.nome;
   return {orquestrador: g.fase === 0 ? 'Orquestrador: entender o pedido, destinos e bases' : 'Orquestrador: montagem final', rota: 'Rota entre as bases', pontos: `Lugares em ${dn || ref}`, roteiro: `Roteiro de ${dn || ref}`, hospedagem: 'Hospedagens', custos: 'Custos', manual: 'Feito à mão'}[g.agente] || g.agente;
 }
-function agentesPag() {
-  const G = V.meta.geracao || [];
-  const fases = ['Fase 0 · entender o pedido', 'Fase 1 · rota e lugares', 'Fase 2 · roteiro', 'Fase 3 · hospedagem, custos e montagem'];
-  return head('Histórico dos agentes', `Gerado em ${new Date(V.meta.gerado_em).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}`, '#1c1b1f',
-    `<p style="margin-top:14px">“${E(V.meta.prompt_original)}”</p>`) +
-  `<section class="band"><div class="wrap">${fases.map((f, i) => { const L = G.filter(g => g.fase === i); return L.length ? `<h2 class="sec" style="font-size:24px">${f}</h2><ol class="prog" style="margin-top:12px">${L.map(g => `<li class="${E(g.status)}"><span class="st"></span><div><b>${E(nomeAgente(g))}</b>${g.observacao ? `<div class="small mute">${E(g.observacao)}</div>` : ''}</div><span class="small mute">${E(ST_NOME[g.status] || g.status)}</span></li>`).join('')}</ol>` : ''; }).join('')}
-  ${G.some(g => g.agente === 'manual' || /à mão/.test(g.observacao || '')) ? '<p class="note">Esta viagem é o exemplo montado à mão: o histórico simula o que cada agente faria.</p>' : ''}</div></section>`;
-}
-
 function notFound() { return `<section class="band"><div class="wrap"><h2>Página não encontrada</h2><p><a href="#">Voltar à capa</a></p></div></section>`; }
 
-
-/* ===== Viagens salvas ===== */
-const use = n => window.claude?.use ? window.claude.use(n) : Promise.resolve(null);
-const LS = {get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }};
-let CONN = null;
-function conexao() {
-  if (!CONN) CONN = (async () => {
-    try {
-      const t = new Promise(r => setTimeout(() => r(null), 10000));
-      const db = await Promise.race([use('db'), t]), u = await Promise.race([use('user'), t]);
-      if (!db || !u) return null;
-      const id = await u.id();
-      return id ? {db, base: 'data/users/' + id} : null;
-    } catch { return null; }
-  })();
-  return CONN;
-}
-const resumo = T => ({id: T.meta.id, titulo: T.meta.titulo, subtitulo: T.meta.subtitulo || '', chegada: T.perfil.datas.chegada, partida: T.perfil.datas.partida, criado: T.meta.gerado_em});
-async function salvarViagem(T) {
-  const cache = LS.get('totravel.cache', {}); cache[T.meta.id] = T;
-  if (!LS.set('totravel.cache', cache)) { const c2 = {[T.meta.id]: T}; LS.set('totravel.cache', c2); }
-  LS.set('totravel.atual', T.meta.id);
-  const c = await conexao();
-  if (c) try { await c.db.doc(`${c.base}/${T.meta.id}`).set({...resumo(T), dados: JSON.stringify(T)}); return true; } catch (e) { console.warn('db', e); }
-  return false;
-}
-async function listarViagens() {
-  const m = new Map(Object.values(LS.get('totravel.cache', {})).map(T => [T.meta.id, resumo(T)]));
-  const c = await conexao();
-  if (c) try { const q = await c.db.collection(c.base).get(); for (const d of q.docs) { const x = d.data(); if (x && x.id) m.set(x.id, {id: x.id, titulo: x.titulo, subtitulo: x.subtitulo, chegada: x.chegada, partida: x.partida, criado: x.criado}); } } catch (e) { console.warn('db', e); }
-  return [...m.values()].sort((a, b) => String(b.criado).localeCompare(String(a.criado)));
-}
-async function carregarViagem(id) {
-  if (id === EXEMPLO.meta.id) return EXEMPLO;
-  const t = LS.get('totravel.cache', {})[id]; if (t) return t;
-  const c = await conexao();
-  if (c) try { const d = await c.db.doc(`${c.base}/${id}`).get(); if (d.exists) { const T = JSON.parse(d.data().dados); return T; } } catch (e) { console.warn('db', e); }
-  return null;
-}
-async function excluirViagem(id) {
-  const cache = LS.get('totravel.cache', {}); delete cache[id]; LS.set('totravel.cache', cache);
-  const c = await conexao(); if (c) try { await c.db.doc(`${c.base}/${id}`).delete(); } catch (e) { console.warn('db', e); }
-}
-async function abrir(id) {
-  const T = await carregarViagem(id);
-  if (!T) return false;
-  setTrip(T); LS.set('totravel.atual', id);
-  if (location.hash) location.hash = ''; else route();
-  return true;
-}
-
-/* ===== Páginas: nova viagem e progresso ===== */
-const pronta = id => !(GEN.rodando && V === GEN.trip) || GEN.prontas.has(id);
-function viagens() {
-  return head('Minhas viagens', 'Descreva a viagem e os agentes montam o roteiro', '#e0401f') + `<section class="band"><div class="wrap grid2">
-  <form id="nova"><h2>Nova viagem</h2><p class="mute">Conte o destino ou a região, as datas, quem vai, o que querem fazer e o ritmo. Os agentes escolhem cidades, bases, lugares, dias, hospedagem e custos.</p>
-  <label for="pedido" class="small mute">Pedido</label><textarea id="pedido" placeholder="Ex.: 10 dias em Portugal em maio de 2027, casal, foco em vinhos, praias e comida, ritmo tranquilo."></textarea>
-  <div class="actions"><button class="btn pri" id="gerar" type="submit">Montar roteiro</button><span id="aviso" class="small mute"></span></div>
-  <p class="small mute">Leva alguns minutos: são cerca de dez chamadas ao Claude, com busca na web quando disponível.</p></form>
-  <div><h2>Salvas</h2><div class="trips" id="trips" style="margin-top:16px"><p class="mute">Carregando…</p></div></div></div></section>`;
-}
-function linhaViagem(t, exemplo) {
-  return `<div class="trip"><div><a href="#" data-abrir="${E(t.id)}">${E(t.titulo)}</a><div class="small mute">${t.chegada ? dm(t.chegada) + ' a ' + dm(t.partida) + ' de ' + ymd(t.partida).getUTCFullYear() : ''}${exemplo ? ' · exemplo montado à mão' : ''}${V.meta.id === t.id ? ' · aberta agora' : ''}</div></div>${exemplo ? '' : `<button class="linkbtn" type="button" data-excluir="${E(t.id)}">Excluir</button>`}</div>`;
-}
-async function preencherViagens() {
-  const el = $('#trips'); if (!el) return;
-  const L = (await listarViagens()).filter(t => t.id !== EXEMPLO.meta.id);
-  if (!$('#trips')) return;
-  el.innerHTML = linhaViagem(resumo(EXEMPLO), true) + L.map(t => linhaViagem(t)).join('') + (L.length ? '' : '<p class="small mute">As viagens que você gerar aparecem aqui.</p>');
-}
-function ligarViagens() {
-  const ta = $('#pedido'); ta.value = LS.get('totravel.rascunho', '');
-  ta.addEventListener('input', () => LS.set('totravel.rascunho', ta.value));
-  if (GEN.rodando) { $('#gerar').disabled = true; $('#aviso').innerHTML = 'Já existe uma viagem sendo montada. <a href="#gerando">Ver progresso</a>'; }
-  $('#nova').addEventListener('submit', async e => {
-    e.preventDefault();
-    const pedido = ta.value.trim();
-    if (pedido.length < 15) { $('#aviso').textContent = 'Descreva um pouco mais a viagem.'; return; }
-    $('#gerar').disabled = true; $('#aviso').textContent = 'Conectando ao Claude…';
-    const sample = await use('sample');
-    if (!sample) { $('#gerar').disabled = false; $('#aviso').textContent = 'Não foi possível falar com o Claude aqui. Abra o app dentro do Claude, logado.'; return; }
-    iniciar(pedido);
-  });
-  $('#trips').addEventListener('click', async e => {
-    const a = e.target.closest('[data-abrir]');
-    if (a) { e.preventDefault(); if (!(await abrir(a.dataset.abrir))) a.after(Object.assign(document.createElement('div'), {className: 'small err', textContent: 'Não foi possível abrir esta viagem.'})); return; }
-    const x = e.target.closest('[data-excluir]');
-    if (x) {
-      if (x.dataset.ok !== '1') { x.dataset.ok = '1'; x.textContent = 'Confirmar exclusão'; return; }
-      await excluirViagem(x.dataset.excluir);
-      if (V.meta.id === x.dataset.excluir) { setTrip(EXEMPLO); LS.set('totravel.atual', EXEMPLO.meta.id); }
-      preencherViagens();
-    }
-  });
-  preencherViagens();
-}
-async function iniciar(pedido) {
-  location.hash = 'gerando';
-  const T = await gerar(pedido);
-  if (T) { LS.set('totravel.rascunho', ''); setTrip(T); if (location.hash === '#gerando' || (!location.hash && V === T)) { location.hash = ''; route(); } else desenharProgresso(); }
-}
-const NOME_ST = {pendente: 'na fila', rodando: 'rodando', ok: 'pronto', parcial: 'parcial', erro: 'falhou'};
-function gerando() {
-  return head(GEN.ajuste ? 'Ajustando a viagem' : 'Montando a viagem', GEN.pedido ? '“' + GEN.pedido.slice(0, 160) + (GEN.pedido.length > 160 ? '…' : '') + '”' : 'Nenhuma viagem em andamento', '#1c1b1f') +
-  `<section class="band"><div class="wrap grid2"><div><h2>Agentes</h2><ol class="prog sec" id="prog" style="margin-top:16px"></ol><div class="actions" id="gact"></div></div>
-  <div><h2>Sessões</h2><p class="small mute">Cada sessão abre assim que os agentes dela terminam.</p><div class="cards" id="gcards" style="margin-top:12px"></div></div></div></section>`;
-}
-function desenharProgresso() {
-  const p = $('#prog'); if (!p) return;
-  p.innerHTML = GEN.passos.map(x => `<li class="${x.status}"><span class="st"></span><div><b>${E(x.nome)}</b>${x.nota ? `<div class="small mute">${E(x.nota.slice(0, 220))}</div>` : ''}</div><span class="small mute">${NOME_ST[x.status]}</span></li>`).join('') || '<li><span class="st"></span><div>Nada em andamento.</div><span></span></li>';
-  const T = GEN.trip;
-  $('#gcards').innerHTML = T ? T.sessoes.map(s => { const on = !GEN.rodando || GEN.prontas.has(s.id); return `<a class="card${on ? '' : ' off'}" href="#${E(s.id)}" data-parcial="1" style="--c:${C(s.ref ? dest[s.ref]?.cor || T.destinos.find(d => d.id === s.ref)?.cor : '#233a6e')}"><div class="sw"></div><div class="bd"><h3>${E(s.titulo)}</h3><span class="mute small">${E(s.subtitulo || '')}</span><span class="go">${on ? 'Abrir' : 'Gerando…'}</span></div></a>`; }).join('') : '<p class="small mute">Aparecem depois que o orquestrador decidir os destinos.</p>';
-  $('#gact').innerHTML = GEN.rodando ? '<button class="btn" type="button" id="cancelar">Cancelar</button>'
-    : GEN.erro ? `<p class="err">${E(GEN.erro)}</p><button class="btn pri" type="button" id="denovo">Tentar de novo</button>`
-    : T ? '<a class="btn pri" href="#">Abrir a viagem</a>' : '<a class="btn pri" href="#viagens">Nova viagem</a>';
-}
-function ligarAjustes(d) {
-  $('#ajustes').addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = e.target, txt = f.querySelector('input').value.trim();
-    if (txt.length < 2) { $('#ajerr').textContent = 'Escreva o que você quer mudar.'; return; }
-    if (GEN.rodando) { $('#ajerr').textContent = 'Já existe uma geração em andamento.'; return; }
-    if (!(await use('sample'))) { $('#ajerr').textContent = 'Não foi possível falar com o Claude aqui. Abra o app dentro do Claude, logado.'; return; }
-    rodarAjuste(f.dataset.aj, d.id, txt);
-  });
-}
-async function rodarAjuste(tipo, destId, txt) {
-  const k = V.destinos.findIndex(x => x.id === destId);
-  location.hash = 'gerando';
-  const T = await ajustar(tipo, destId, txt);
-  if (T) { setTrip(T); if (location.hash === '#gerando') location.hash = 's-' + T.destinos[k].id; else desenharProgresso(); }
-}
-function ligarGerando() {
-  desenharProgresso();
-  $('#gcards').addEventListener('click', e => { if (e.target.closest('[data-parcial]') && GEN.trip) setTrip(GEN.trip); });
-  $('#gact').addEventListener('click', e => {
-    if (e.target.id === 'cancelar') { GEN.ctrl.abort(); }
-    if (e.target.id === 'denovo') { if (GEN.ajuste) { const [t, d, x] = GEN.ajuste; if (V.destinos.some(y => y.id === d)) rodarAjuste(t, d, x); } else iniciar(GEN.pedido); }
-  });
-}
 
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let html, trail = [], after;
-  if (GEN.trip && V !== GEN.trip && V.meta.id === GEN.trip.meta.id) setTrip(GEN.trip);
-  if (V === GEN.trip) setTrip(GEN.trip);
   if (!h) html = home();
-  else if (h === 'viagens') { html = viagens(); trail = [[h, 'Minhas viagens']]; after = ligarViagens; }
-  else if (h === 'agentes') { html = agentesPag(); trail = [['visao-geral', sess['visao-geral']?.titulo || 'Por que este roteiro'], [h, 'Agentes']]; }
-  else if (h === 'gerando') { html = gerando(); trail = [[h, GEN.ajuste ? 'Ajustando a viagem' : 'Montando a viagem']]; after = ligarGerando; }
   else if (/^dia-\d+$/.test(h)) { const n = +h.slice(4); html = dia(n); const x = V.dias.find(d => d.numero === n); if (x) { const sid = sessOfDest[x.destino]; trail = [[sid, sess[sid].titulo], [h, `Dia ${n}`]]; } }
   else if (sess[h]) {
     const s = sess[h]; trail = [[h, s.titulo]];
     html = {visao_geral: visao, rota, calendario, hospedagem, custos}[s.tipo]?.() ?? (s.tipo === 'destino' ? destino(s) : notFound());
     if (s.tipo === 'destino' && dest[s.ref]) after = () => {
       const d = dest[s.ref]; destPois(d, 'todos');
-      ligarAjustes(d);
       $('#flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); destPois(d, b.dataset.g); });
     };
   } else if (h.startsWith('p-') && poi[h.slice(2)]) {
@@ -456,5 +294,3 @@ setTrip(EXEMPLO);
 carregarGeo('m');
 window.addEventListener('hashchange', route);
 route();
-const atual = LS.get('totravel.atual', null);
-if (atual && atual !== EXEMPLO.meta.id) carregarViagem(atual).then(T => { if (T && !GEN.rodando) { setTrip(T); route(); } });
