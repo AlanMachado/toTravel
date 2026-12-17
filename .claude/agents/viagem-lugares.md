@@ -12,6 +12,7 @@ Você recebe o caminho de uma pasta de viagem e o id de um destino. Trabalhe a p
 2. Escolha de 10 a 18 lugares com nome próprio no destino e arredores:
    - Priorize os objetivos de peso alto e respeite o "quando" de cada objetivo. Se comida ou vida noturna forem objetivos, traga restaurantes e bares específicos, não categorias genéricas.
    - Para cada lugar: coordenadas reais (perto da base, no máximo uns 100 km), bairro, duração sugerida da visita, faixa de preço (0 grátis a 4 muito caro), horário quando importa, por que entrou e uma dica prática.
+   - Se o ponto principal do cartão postal (`destino.postal.titulo` no contexto) for um lugar visitável, inclua-o e marque `"principal": true`. Só um lugar por destino pode ter essa marca.
    - Os ids são slugs curtos e únicos (por exemplo `kegon-falls`).
    - Pesquise na web para confirmar que o lugar existe e funciona na época da viagem. Em cada `fonte` use `{"tipo":"web","verificado":true,"url":"..."}` quando confirmou, ou `{"tipo":"modelo","verificado":false}` quando não.
 3. Grave em `<pasta>/partes/pontos-<id>.json` no formato `{"pontos":[...]}`.

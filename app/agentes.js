@@ -82,7 +82,8 @@ function fixPlano(v) {
       objetivos: (d.objetivos || []).map(slug).filter(x => objIds.has(x)),
       base: {nome: String(d.base?.nome || ''), coordenadas: d.base?.coordenadas, motivo: String(d.base?.motivo || ''), status: 'proposta',
         alternativas: (d.base?.alternativas || []).filter(a => a && a.nome).map(a => ({nome: String(a.nome), quando_escolher: String(a.quando_escolher || '')}))},
-      ...(d.clima ? {clima: String(d.clima)} : {}), sazonal: (d.sazonal || []).map(String), cor: PALETA[i % PALETA.length], imagem_query: String(d.imagem_query || d.nome || '')};
+      ...(d.clima ? {clima: String(d.clima)} : {}), sazonal: (d.sazonal || []).map(String), cor: PALETA[i % PALETA.length], imagem_query: String(d.imagem_query || d.nome || ''),
+      ...(d.postal?.titulo ? {postal: {titulo: String(d.postal.titulo), silhueta: ['torre','templo','pagode','montanha','arranha_ceu','castelo','catedral','ponte','generico'].includes(d.postal.silhueta) ? d.postal.silhueta : 'generico', ...(isCoord(d.postal.coordenadas) ? {coordenadas: d.postal.coordenadas} : {})}} : {})};
   });
   if (fim !== dt.partida) erros.push(`o último destino termina em ${fim}, mas a partida é ${dt.partida}`);
   if (erros.length) return {erros};
@@ -104,6 +105,7 @@ Pedido do viajante:
 O que fazer:
 - Extraia datas (YYYY-MM-DD; se faltar o ano, use a próxima ocorrência futura), viajantes, objetivos com peso de 1 a 3 e categorias, o ritmo como regras concretas para o agente de roteiro, e o orçamento.
 - Escolha os destinos (cidades ou regiões) na ordem que evita idas e voltas, distribua as noites e, para cada um, escolha a base ideal (bairro ou cidade) justificada pelos objetivos e pela logística, com alternativas. Uma cidade pode aparecer duas vezes se fizer sentido (por exemplo, voltar à cidade do aeroporto no fim).
+- Para cada destino, o cartão postal em "postal": o ponto principal mais reconhecível (titulo), a silhueta que melhor o desenha e as coordenadas dele.
 - Os destinos são contíguos: o primeiro começa na chegada, cada um começa no dia em que o anterior termina e o último termina na partida.
 - Quando o pedido não disser algo, decida e registre em "premissas". Não faça perguntas.
 

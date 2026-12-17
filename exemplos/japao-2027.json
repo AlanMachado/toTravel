@@ -220,7 +220,15 @@
         "Iluminações de Natal começam em meados de novembro."
       ],
       "cor": "#E4572E",
-      "imagem_query": "Shinjuku night neon"
+      "imagem_query": "Shinjuku night neon",
+      "postal": {
+        "titulo": "Torre de Tóquio",
+        "silhueta": "torre",
+        "coordenadas": {
+          "lat": 35.6586,
+          "lng": 139.7454
+        }
+      }
     },
     {
       "id": "nikko",
@@ -262,7 +270,12 @@
         "23/11 é feriado (Dia do Trabalho): mais movimento."
       ],
       "cor": "#7A5195",
-      "imagem_query": "Nikko Toshogu shrine"
+      "imagem_query": "Nikko Toshogu shrine",
+      "postal": {
+        "titulo": "Santuário Toshogu",
+        "silhueta": "templo",
+        "ponto": "toshogu"
+      }
     },
     {
       "id": "nagano",
@@ -303,7 +316,12 @@
         "Fim de novembro costuma ter as primeiras neves nas montanhas."
       ],
       "cor": "#2E86AB",
-      "imagem_query": "Jigokudani snow monkeys"
+      "imagem_query": "Jigokudani snow monkeys",
+      "postal": {
+        "titulo": "Templo Zenko-ji",
+        "silhueta": "templo",
+        "ponto": "zenkoji"
+      }
     },
     {
       "id": "kawaguchiko",
@@ -345,7 +363,12 @@
         "Corredor de bordos do lago Kawaguchi pode estar no fim."
       ],
       "cor": "#3BB273",
-      "imagem_query": "Chureito pagoda Mount Fuji autumn"
+      "imagem_query": "Chureito pagoda Mount Fuji autumn",
+      "postal": {
+        "titulo": "Pagode Chureito e o Fuji",
+        "silhueta": "pagode",
+        "ponto": "chureito"
+      }
     },
     {
       "id": "tokyo-shibuya",
@@ -388,7 +411,15 @@
         "Folhagem dos ginkgos no auge no início de dezembro."
       ],
       "cor": "#F18F01",
-      "imagem_query": "Shibuya crossing night"
+      "imagem_query": "Shibuya crossing night",
+      "postal": {
+        "titulo": "Cruzamento de Shibuya",
+        "silhueta": "arranha_ceu",
+        "coordenadas": {
+          "lat": 35.6595,
+          "lng": 139.7005
+        }
+      }
     }
   ],
   "trajeto": {
@@ -1257,7 +1288,8 @@
       "fonte": {
         "tipo": "modelo",
         "verificado": false
-      }
+      },
+      "principal": true
     },
     {
       "id": "shinkyo",
@@ -1405,7 +1437,8 @@
       "fonte": {
         "tipo": "modelo",
         "verificado": false
-      }
+      },
+      "principal": true
     },
     {
       "id": "gondo",
@@ -1536,7 +1569,8 @@
       "fonte": {
         "tipo": "modelo",
         "verificado": false
-      }
+      },
+      "principal": true
     },
     {
       "id": "oishi-park",

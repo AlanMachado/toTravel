@@ -160,7 +160,21 @@
           "clima": { "type": "string" },
           "sazonal": { "type": "array", "items": { "type": "string" }, "description": "Eventos ou fenômenos da época (folhagem, festivais)." },
           "cor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Cor do card e dos marcadores no mapa." },
-          "imagem_query": { "type": "string", "description": "Termo para buscar imagem de capa." }
+          "imagem_query": { "type": "string", "description": "Termo para buscar imagem de capa." },
+          "postal": {
+            "type": "object",
+            "description": "Cartão postal do destino: o ponto principal, a ilustração do card e, se houver, a cena em corte desse ponto.",
+            "required": ["titulo", "silhueta"],
+            "additionalProperties": false,
+            "properties": {
+              "titulo": { "type": "string", "description": "Nome do ponto principal, como aparece no cartão." },
+              "silhueta": { "enum": ["torre", "templo", "pagode", "montanha", "arranha_ceu", "castelo", "catedral", "ponte", "generico"], "description": "Forma da ilustração provisória, usada enquanto não há imagem." },
+              "ponto": { "$ref": "#/$defs/id", "description": "id do ponto em 'pontos', quando o ponto principal está na lista." },
+              "coordenadas": { "$ref": "#/$defs/coordenadas" },
+              "imagem": { "type": "string", "description": "Caminho relativo de uma imagem do ponto principal (por exemplo, a captura da cena)." },
+              "cena": { "type": "string", "description": "Caminho relativo do index.html da cena em corte desse ponto." }
+            }
+          }
         }
       }
     },
@@ -257,6 +271,7 @@
           "preco": { "type": "integer", "minimum": 0, "maximum": 4, "description": "0 = grátis, 4 = muito caro." },
           "por_que": { "type": "string" },
           "dica": { "type": "string" },
+          "principal": { "type": "boolean", "description": "Marca o ponto principal do destino, usado no cartão postal." },
           "fonte": { "$ref": "#/$defs/fonte" }
         }
       }

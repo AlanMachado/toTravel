@@ -6,7 +6,7 @@
 <title>toTravel</title>
 <meta name="claude:search" content="Um planejador de viagens em forma de app: você descreve a viagem em texto e agentes de IA montam o roteiro. A capa mostra o mapa da rota e cards de seções, e cada card abre uma página com detalhes. Há páginas por cidade com mapa dos lugares, roteiro dia a dia com horários, calendário do ritmo da viagem, hospedagens sugeridas e estimativa de custos. Parece um guia de viagem navegável, como um app de itinerário.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Fraunces:ital,opsz,wght@1,9..144,600&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfaf7,#131317);--ink:light-dark(#1c1b1f,#ecebe6);--mute:light-dark(#5d5a60,#a7a4ab);
@@ -122,6 +122,24 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .prog .rodando .st{background:var(--acc);animation:pulse 1s infinite alternate}
 .prog .ok .st{background:#0d7680}.prog .parcial .st{background:#c77800}.prog .erro .st{background:#b3261e}
 @keyframes pulse{to{opacity:.3}}@media(prefers-reduced-motion:reduce){.prog .rodando .st{animation:none}}
+.card.postal{background:#fffdf7;border-color:light-dark(#e4e1da,#3a3a42);padding:8px 8px 0}
+.card.postal .bd{padding:12px 8px 14px;color:#1c1b1f}.card.postal .bd .mute{color:#5d5a60}.card.postal .go{color:#c23417}
+.pc-front{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:var(--c)}
+.pc-art{display:block;width:100%;height:100%;object-fit:cover}
+.pc-stamp{position:absolute;top:8px;right:8px;width:54px;height:60px;background:#fffdf7;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--c);line-height:1;
+ border:2px dotted #fffdf7;outline:2px solid var(--c);outline-offset:-6px;box-shadow:0 1px 3px #0003}
+.pc-stamp b{font:600 italic 22px Fraunces,Georgia,serif}.pc-stamp small{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pc-mark{position:absolute;top:26px;right:50px;width:58px;height:58px;border-radius:50%;border:2px solid #1c1b1f99;color:#1c1b1fcc;display:grid;place-items:center;font-size:10px;font-weight:700;transform:rotate(-14deg);
+ background:repeating-linear-gradient(0deg,transparent 0 6px,#1c1b1f22 6px 7px)}
+.pc-cap{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(#0000,#0008);color:#fff;display:flex;flex-direction:column;line-height:1}
+.pc-cap small{font:600 italic 13px Fraunces,Georgia,serif;opacity:.9}.pc-cap strong{font:600 italic clamp(26px,3vw,34px) Fraunces,Georgia,serif;text-shadow:0 1px 6px #0006}
+.card.postal:hover{transform:translateY(-3px) rotate(-.6deg)}
+.postal-hero{max-width:460px;background:#fffdf7;padding:10px 10px 0;border-radius:6px;box-shadow:0 8px 24px #0003;transform:rotate(1.2deg)}
+.postal-hero figcaption{padding:10px 4px 12px;color:#1c1b1f;font-size:14px}
+.postal-hero figcaption b{font:600 italic 18px Fraunces,Georgia,serif}
+.cena{width:100%;aspect-ratio:16/10;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+@media(max-width:700px){.cena{aspect-ratio:3/4}}
+@media(prefers-reduced-motion:reduce){.card.postal:hover{transform:none}.postal-hero{transform:none}}
 .card.off{opacity:.45;pointer-events:none}
 .trips{display:grid;gap:10px}
 .trip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:8px;padding:12px 16px}

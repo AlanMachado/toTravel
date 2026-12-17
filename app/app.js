@@ -120,11 +120,92 @@ function gmRota(d, ps) {
   return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(q(fim)) + (meio.length ? '&waypoints=' + encodeURIComponent(meio.map(q).join('|')) : '');
 }
 
+/* ---------- cartão postal ---------- */
+const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const SIL = {
+  torre: (k, f) => { // torre treliçada com dois mirantes
+    const base = 262, top = 34, pts = [[150, base], [184, 200], [192, 150], [196, 96], [200, top], [204, 96], [208, 150], [216, 200], [250, base]];
+    let s = `<path d="M${pts.map(p => p.join(' ')).join('L')}Z" fill="${f}"/>`;
+    s += `<path d="M171 ${base}Q200 214 229 ${base}Z" fill="${k}"/>`;
+    s += `<rect x="178" y="146" width="44" height="12" rx="2" fill="${f}"/><rect x="188" y="92" width="24" height="8" rx="2" fill="${f}"/>`;
+    for (let y = 108; y < 250; y += 16) { const w = 4 + (y - 60) * .23; s += `<path d="M${200 - w} ${y}L${200 + w} ${y + 14}M${200 + w} ${y}L${200 - w} ${y + 14}" stroke="${k}" stroke-width="1.4" opacity=".55"/>`; }
+    return s;
+  },
+  templo: (k, f) => {
+    let s = `<path d="M96 168Q200 128 304 168L292 176Q200 146 108 176Z" fill="${f}"/><rect x="122" y="174" width="156" height="12" fill="${f}"/>`;
+    s += `<path d="M112 196Q200 170 288 196L280 202H120Z" fill="${f}"/><rect x="128" y="200" width="144" height="62" fill="${f}"/>`;
+    for (let x = 140; x < 270; x += 22) s += `<rect x="${x}" y="212" width="12" height="50" fill="${k}" opacity=".35"/>`;
+    s += `<path d="M30 206Q70 198 110 206L108 214H32Z" fill="${f}"/><rect x="40" y="216" width="64" height="7" fill="${f}"/><rect x="46" y="214" width="8" height="50" fill="${f}"/><rect x="82" y="214" width="8" height="50" fill="${f}"/>`;
+    return s;
+  },
+  pagode: (k, f, n) => {
+    let s = `<path d="M60 262L232 64Q244 52 256 64L400 220V262Z" fill="${n}" opacity=".9"/><path d="M222 76Q244 50 266 76L282 98Q262 88 252 100Q240 88 230 102Q218 92 206 96Z" fill="#fff" opacity=".95"/>`;
+    for (let i = 0; i < 5; i++) { const y = 120 + i * 26, w = 26 + i * 6; s += `<path d="M${120 - w} ${y + 10}Q120 ${y - 6} ${120 + w} ${y + 10}L${120 + w - 6} ${y + 14}H${120 - w + 6}Z" fill="${f}"/><rect x="${120 - w + 12}" y="${y + 14}" width="${(w - 12) * 2}" height="12" fill="${f}"/>`; }
+    s += `<rect x="117" y="96" width="6" height="26" fill="${f}"/><path d="M0 262Q60 244 120 250T260 262Z" fill="${f}"/>`;
+    return s;
+  },
+  montanha: (k, f, n) => `<path d="M0 262L180 70Q200 54 220 70L400 262Z" fill="${n}"/><path d="M162 92Q200 46 238 92L252 112Q226 100 214 114Q200 98 188 116Q172 100 150 108Z" fill="#fff" opacity=".95"/><path d="M0 248Q100 236 200 248T400 248V262H0Z" fill="${f}"/>`,
+  arranha_ceu: (k, f) => {
+    const B = [[40, 150, 46], [92, 96, 40], [138, 128, 50], [194, 60, 44], [244, 118, 52], [302, 82, 40], [348, 160, 40]];
+    let s = '';
+    for (const [x, y, w] of B) { s += `<rect x="${x}" y="${y}" width="${w}" height="${262 - y}" fill="${f}"/>`; for (let yy = y + 10; yy < 250; yy += 14) for (let xx = x + 6; xx < x + w - 6; xx += 10) if ((xx * 7 + yy * 3) % 5 < 2) s += `<rect x="${xx}" y="${yy}" width="4" height="6" fill="#ffd98a" opacity=".85"/>`; }
+    return s + `<rect x="212" y="40" width="4" height="22" fill="${f}"/>`;
+  },
+  castelo: (k, f) => {
+    let s = `<rect x="110" y="150" width="180" height="112" fill="${f}"/><rect x="170" y="96" width="60" height="166" fill="${f}"/>`;
+    for (const x of [96, 276]) s += `<rect x="${x}" y="124" width="28" height="138" fill="${f}"/><path d="M${x - 4} 126L${x + 14} 92L${x + 32} 126Z" fill="${f}"/>`;
+    for (let x = 112; x < 290; x += 14) s += `<rect x="${x}" y="142" width="8" height="10" fill="${f}"/>`;
+    for (let x = 172; x < 230; x += 12) s += `<rect x="${x}" y="88" width="7" height="10" fill="${f}"/>`;
+    return s + `<path d="M186 262V220Q200 204 214 220V262Z" fill="${k}" opacity=".5"/>`;
+  },
+  catedral: (k, f) => {
+    let s = `<rect x="140" y="150" width="120" height="112" fill="${f}"/><path d="M140 152L200 112L260 152Z" fill="${f}"/>`;
+    for (const x of [112, 262]) s += `<rect x="${x}" y="110" width="26" height="152" fill="${f}"/><path d="M${x} 112L${x + 13} 40L${x + 26} 112Z" fill="${f}"/>`;
+    return s + `<circle cx="200" cy="168" r="14" fill="${k}" opacity=".45"/><path d="M188 262V214Q200 196 212 214V262Z" fill="${k}" opacity=".5"/>`;
+  },
+  ponte: (k, f) => {
+    let s = `<rect x="0" y="206" width="400" height="10" fill="${f}"/>`;
+    for (const x of [120, 280]) s += `<rect x="${x - 8}" y="96" width="16" height="166" fill="${f}"/>`;
+    s += `<path d="M0 120Q60 196 120 100Q200 200 280 100Q340 196 400 120" fill="none" stroke="${f}" stroke-width="4"/>`;
+    for (let x = 20; x < 400; x += 20) s += `<path d="M${x} 206V${200 - Math.abs(Math.sin((x - 120) / 160 * Math.PI)) * 70}" stroke="${f}" stroke-width="1.2" opacity=".7"/>`;
+    return s;
+  },
+  generico: (k, f) => {
+    let s = '', x = 20;
+    for (const [w, h, r] of [[50, 70, 0], [40, 104, 1], [60, 60, 0], [36, 130, 2], [54, 84, 1], [44, 66, 0], [60, 96, 1]]) { s += `<rect x="${x}" y="${262 - h}" width="${w}" height="${h}" fill="${f}"/>` + (r ? `<path d="M${x - 4} ${262 - h}L${x + w / 2} ${262 - h - (r === 2 ? 40 : 18)}L${x + w + 4} ${262 - h}Z" fill="${f}"/>` : ''); x += w + 6; }
+    return s;
+  }
+};
+function postalArte(d, id) {
+  const P = d.postal || {silhueta: 'generico'}, cor = C(d.cor);
+  const ceuA = mix(cor, '#ffffff', .55), ceuB = mix(cor, '#ffe2b8', .78), sil = mix(cor, '#16141c', .72), monte = mix(cor, '#8fa3c7', .55);
+  const desenho = (SIL[P.silhueta] || SIL.generico)(cor, sil, monte);
+  return `<svg class="pc-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${E(P.titulo || d.nome)}, ilustração">
+  <defs><linearGradient id="ceu-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ceuA}"/><stop offset="1" stop-color="${ceuB}"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#ceu-${id})"/><circle cx="318" cy="92" r="30" fill="#fff6e2" opacity=".9"/>
+  <path d="M0 230Q80 196 160 222T320 210T400 218V300H0Z" fill="${mix(cor, '#ffffff', .25)}" opacity=".55"/>
+  ${desenho}<rect y="262" width="400" height="38" fill="${sil}"/></svg>`;
+}
+function postalImg(d, id) {
+  const P = d.postal || {};
+  return P.imagem ? `<img class="pc-art" src="${E(P.imagem)}" alt="${E(P.titulo || d.nome)}" loading="lazy">` : postalArte(d, id);
+}
+function postalCard(s, d, on) {
+  const P = d.postal || {}, nome = d.nome.replace(/ \(.*\)/, '');
+  return `<a class="card postal${on ? '' : ' off'}" href="#${E(s.id)}" ${on ? '' : 'aria-disabled="true" tabindex="-1"'} style="--c:${C(d.cor)}">
+  <div class="pc-front">${postalImg(d, s.id)}
+    <span class="pc-stamp" aria-hidden="true"><b>${d.noites}</b><small>noites</small></span>
+    <span class="pc-mark" aria-hidden="true">${E(dm(d.periodo.inicio))}</span>
+    <span class="pc-cap"><small>Saudações de</small><strong>${E(nome)}</strong></span></div>
+  <div class="bd"><h3>${E(P.titulo || s.titulo)}</h3><span class="mute small">${E(s.subtitulo || '')}</span><span class="go">${on ? 'Abrir' : 'Gerando…'}</span></div></a>`;
+}
+
 function card(s) {
   const d = s.ref && dest[s.ref];
   const cor = d ? d.cor : {visao_geral: '#1c1b1f', rota: '#e0401f', calendario: '#233a6e', hospedagem: '#6b4f3a', custos: '#0d7680'}[s.tipo];
   const tag = d ? `${d.noites} noites` : {visao_geral: 'Comece aqui', rota: `${V.trajeto.trechos.length} trechos`, calendario: `${V.dias.length} dias`, hospedagem: `${V.hospedagens.length} bases`, custos: V.custos ? moneyK(V.custos.total.min, V.custos.moeda) + ' a ' + moneyK(V.custos.total.max, V.custos.moeda) : 'Estimativa'}[s.tipo];
   const on = pronta(s.id);
+  if (d) return postalCard(s, d, on);
   return `<a class="card${on ? '' : ' off'}" href="#${E(s.id)}" ${on ? '' : 'aria-disabled="true" tabindex="-1"'} style="--c:${C(cor)}"><div class="sw"><small>${E(tag)}</small></div><div class="bd"><h3>${E(s.titulo)}</h3><span class="mute small">${E(s.subtitulo || '')}</span><span class="go">${on ? 'Abrir' : 'Gerando…'}</span></div></a>`;
 }
 
@@ -189,7 +270,7 @@ function destino(s) {
   const st = {proposta: 'proposta', confirmada: 'confirmada pelo roteiro', ajustada: 'ajustada pelo roteiro'}[b.status];
   return head(d.nome, `${dm(d.periodo.inicio)} a ${dm(d.periodo.fim)} · ${d.noites} noites`, d.cor,
     `<p style="font-size:18px;margin-top:14px">${E(d.motivo)}</p><div class="chips">${d.clima ? `<span class="chip">${E(d.clima)}</span>` : ''}${(d.sazonal || []).map(x => `<span class="chip">${E(x)}</span>`).join('')}</div>`) +
-  `<section class="band"><div class="wrap grid2">
+  postalHero(d) + `<section class="band"><div class="wrap grid2">
     <div><h2>Base: ${E(b.nome)}</h2><p class="mute small">Base ${E(st)}</p><p>${E(b.motivo)}</p>${(b.alternativas || []).map(a => `<p class="small"><b>${E(a.nome)}:</b> ${E(a.quando_escolher)}</p>`).join('')}</div>
     <div><h2>Dias aqui</h2><div class="days" style="margin-top:16px">${ds.map(x => `<a class="day" href="#dia-${x.numero}" style="--c:${C(d.cor)}"><span class="mute small">Dia ${x.numero} · ${wd(x.data)}, ${dm(x.data)}</span><b>${E(x.titulo)}</b><span class="small mute">${E(x.intensidade)}${x.noite_longa ? ' · noite longa' : ''}</span></a>`).join('')}</div></div>
   </div>
@@ -205,6 +286,13 @@ function destino(s) {
   <p class="small err" id="ajerr"></p></div></section>`;
 }
 
+function postalHero(d) {
+  const P = d.postal; if (!P) return '';
+  const pp = P.ponto && V.pontos.find(p => p.id === P.ponto);
+  const cena = P.cena ? `<div class="wrap sec"><h2>${E(P.titulo)} por dentro</h2><p class="mute">Cena em corte: arraste para explorar e use o zoom.</p><iframe class="cena" src="${E(P.cena)}" title="Cena em corte de ${E(P.titulo)}" loading="lazy"></iframe></div>` : '';
+  return `<section class="band" style="padding-bottom:0"><div class="wrap"><figure class="postal-hero" style="--c:${C(d.cor)};margin:0"><div class="pc-front">${postalImg(d, 'hero-' + d.id)}<span class="pc-stamp" aria-hidden="true"><b>${d.noites}</b><small>noites</small></span></div>
+  <figcaption><b>${E(P.titulo)}</b>${` · <a href="${E(pp ? gmLugar(pp) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(P.titulo + ', ' + cidadeDe(d)))}" target="_blank" rel="noopener">Abrir no Google Maps</a>`}${P.imagem ? '' : '<br><span style="color:#5d5a60">Ilustração provisória.</span>'}</figcaption></figure></div>${cena}</section>`;
+}
 function destPois(d, g) {
   const ps = V.pontos.filter(p => p.destino === d.id);
   const show = ps.map((p, i) => ({p, n: i + 1})).filter(x => g === 'todos' || grp(x.p.categoria).id === g);

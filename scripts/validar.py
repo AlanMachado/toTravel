@@ -26,6 +26,12 @@ def regras(v):
     destinos = {x["id"]: x for x in v["destinos"]}
     pontos = {x["id"]: x for x in v["pontos"]}
     trechos = {x["id"]: x for x in v["trajeto"]["trechos"]}
+    for x in v["destinos"]:
+        pp = x.get("postal", {}).get("ponto")
+        if pp and (pp not in pontos or pontos[pp]["destino"] != x["id"]):
+            erros.append(f"destino {x['id']}: postal.ponto '{pp}' não é um ponto deste destino")
+        if sum(1 for q in v["pontos"] if q["destino"] == x["id"] and q.get("principal")) > 1:
+            erros.append(f"destino {x['id']}: mais de um ponto marcado como principal")
     objetivos = {x["id"] for x in v["perfil"]["objetivos"]}
     datas = v["perfil"]["datas"]
 

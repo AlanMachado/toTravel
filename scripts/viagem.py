@@ -290,6 +290,9 @@ def montar(pasta):
         for p in (ler(fp).get("pontos", []) if fp.exists() else []):
             p["destino"] = x["id"]
             pontos.append(p)
+        pr = next((p for p in pontos if p["destino"] == x["id"] and p.get("principal")), None)
+        if pr and "postal" in x and "ponto" not in x["postal"]:
+            x["postal"]["ponto"] = pr["id"]
         fr = P / f"roteiro-{x['id']}.json"
         if fr.exists():
             r = ler(fr)
@@ -387,7 +390,7 @@ def contexto(pasta, tipo, dest):
         out["destinos"] = resumo
     elif tipo == "pontos":
         x = plano["destinos"][destino_k(plano, dest)]
-        out |= {"objetivos": pf["objetivos"], "destino": {k: x[k] for k in ("id", "nome", "periodo", "noites", "motivo", "coordenadas")} | {"base": x["base"]}}
+        out |= {"objetivos": pf["objetivos"], "destino": {k: x[k] for k in ("id", "nome", "periodo", "noites", "motivo", "coordenadas", "postal") if k in x} | {"base": x["base"]}}
     elif tipo == "roteiro":
         k = destino_k(plano, dest)
         x = plano["destinos"][k]
