@@ -27,7 +27,6 @@ Cada viagem fica em `viagens/<pasta>/`, com as partes em `viagens/<pasta>/partes
    - Viajantes, orçamento e objetivos com peso de 1 a 3, categorias e "quando" (por exemplo, compras nos 2 primeiros dias).
    - O ritmo, escrito como regras concretas que o agente de roteiro consegue seguir.
    - Os destinos na ordem que evita idas e voltas, com as noites distribuídas. Para cada um, a base ideal (bairro ou cidade) justificada pelos objetivos e pela logística, com alternativas. Uma cidade pode aparecer duas vezes, por exemplo para voltar à cidade do aeroporto no fim.
-   - Para cada destino, o cartão postal em `postal`: o ponto principal mais reconhecível (`titulo`), a `silhueta` que melhor o desenha e as `coordenadas` dele. Esse ponto vira a imagem do card da cidade e, depois, a cena em corte.
    - Os destinos são contíguos: o primeiro começa na chegada, cada um começa no dia em que o anterior termina e o último termina na partida.
    - O que o pedido não disser, decida e registre em `premissas`. Não faça perguntas, a menos que falte o destino ou as datas.
 4. Confira com `python3 scripts/viagem.py secao plano <pasta>` e corrija até passar.
