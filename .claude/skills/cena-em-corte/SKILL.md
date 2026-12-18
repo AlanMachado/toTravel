@@ -39,6 +39,19 @@ Gera um único `index.html` com uma cena em escala real. O motor já resolve câ
 - **Honestidade nos textos.** Interior imaginado é dito como imaginado. Não invente estatísticas.
 - **Idioma da pessoa** em toda a interface. Para outra língua, passe `ui` e `lang` (ver API).
 
+## Cena embutida em outra página
+
+Quando a cena vai servir de fundo em outra página (por exemplo, o topo de uma cidade no toTravel), ela precisa aceitar `index.html#embed&x=..&h=..&span=..`: sem interface, sem nomes e com a câmera parada no ponto pedido (`span` é a altura visível em metros). Acrescente ao fim do `cena.js`, com `C` sendo o retorno de `Cena.start(...)`:
+
+```js
+{const P=new URLSearchParams(location.hash.slice(1));if(P.has('embed')){
+ const st=document.createElement('style');st.textContent='#hd,#zoom,#card,#bar{display:none!important}';document.head.append(st);
+ setTimeout(()=>{const n=[...document.querySelectorAll('#acts button')].find(b=>b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Nomes');if(n)n.click();
+  if(P.has('x'))C.flyTo(+P.get('x'),+(P.get('h')||20),+(P.get('span')||50))},60)}}
+```
+
+No `Cena.start`, esconda a régua quando embutida: `rulerMax: new URLSearchParams(location.hash.slice(1)).has('embed') ? -1e9 : <valor normal>`. Confira o enquadramento abrindo o endereço com `#embed` no tamanho em que a cena vai aparecer.
+
 ## Mudar uma cena existente
 
 Edite `cena.js` e `cena.json`, nunca o `index.html` gerado, e refaça os passos 5 a 7. Se só houver o HTML, a cena está no último `<script>`, depois do motor.
