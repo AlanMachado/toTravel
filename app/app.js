@@ -244,9 +244,7 @@ function headCena(d, sub, extra) {
 }
 function cena(d) {
   const c = d.cena;
-  return `<section class="band cena-pg"><div class="wrap"><p class="mute small">${E(d.nome)} · cena em corte</p><h1 style="font-size:clamp(26px,4vw,40px)">${E(c.titulo)}</h1>
-    <p class="small mute">Arraste para andar pela cena, toque nas pessoas e nos lugares. Medidas reais; interiores e pessoas são ilustrativos.${(c.fontes || []).filter(f => f.url).map((f, i) => ` <a href="${E(f.url)}" rel="noopener">Fonte ${i + 1}</a>`).join('')}</p></div>
-    <iframe class="cena-cheia" src="${cenaUrl(c, false)}" title="${E(c.titulo)} em corte"></iframe></section>`;
+  return `<section class="cena-pg"><iframe class="cena-cheia" src="${cenaUrl(c, false)}" title="${E(c.titulo)} em corte"></iframe></section>`;
 }
 
 function visao() {
