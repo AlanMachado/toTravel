@@ -28,6 +28,7 @@ Cada viagem fica em `viagens/<pasta>/`, com as partes em `viagens/<pasta>/partes
    - O ritmo, escrito como regras concretas que o agente de roteiro consegue seguir.
    - Os destinos na ordem que evita idas e voltas, com as noites distribuídas. Para cada um, a base ideal (bairro ou cidade) justificada pelos objetivos e pela logística, com alternativas. Uma cidade pode aparecer duas vezes, por exemplo para voltar à cidade do aeroporto no fim.
    - Em cada destino e em cada base, `nome_local` na língua e escrita locais (por exemplo 日光 e 東武日光駅). Os links do Google Maps usam esses nomes.
+   - Em cada destino, `clima` e `sazonal` aparecem no topo da página como ícones com balão. Escreva cada item como uma frase curta com um fato só (por exemplo "Folhagem dos ginkgos no auge no início de dezembro"). O ícone sai das palavras: clima vira termômetro; iluminação ou luzes, lâmpada; folhagem, bordo, ginkgo ou outono, folha; neve ou geada, floco; feriado, festival ou data, calendário; cerejeira ou flor, flor; o resto, um "i".
    - Os destinos são contíguos: o primeiro começa na chegada, cada um começa no dia em que o anterior termina e o último termina na partida.
    - O que o pedido não disser, decida e registre em `premissas`. Não faça perguntas, a menos que falte o destino ou as datas.
 4. Confira com `python3 scripts/viagem.py secao plano <pasta>` e corrija até passar.

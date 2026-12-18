@@ -190,8 +190,8 @@
               }
             }
           },
-          "clima": { "type": "string" },
-          "sazonal": { "type": "array", "items": { "type": "string" }, "description": "Eventos ou fenômenos da época (folhagem, festivais)." },
+          "clima": { "type": "string", "description": "Uma frase curta (temperatura e tempo da época). Aparece como ícone de termômetro com balão." },
+          "sazonal": { "type": "array", "items": { "type": "string" }, "description": "Eventos ou fenômenos da época (folhagem, festivais), uma frase curta cada. Cada item vira um ícone com balão; o ícone sai das palavras (iluminação, folhagem, neve, feriado, cerejeira)." },
           "cor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Cor do card e dos marcadores no mapa." },
           "imagem_query": { "type": "string", "description": "Termo para buscar imagem de capa." }
         }
