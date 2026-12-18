@@ -240,7 +240,7 @@ function headCena(d, sub, extra) {
   return `<section class="band head comcena" style="--c:${C(d.cor)}${c.imagem ? `;background-image:url('${E(c.imagem)}')` : ''}">
     <iframe class="cena-fundo" src="${cenaUrl(c, true)}" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>
     <div class="veu"></div><div class="wrap"><p class="mute">${E(sub)}</p><h1>${E(d.nome)}</h1>${extra}
-    <p style="margin-top:16px"><a class="explorar" href="#cena-${E(d.id)}">Explorar a cena: ${E(c.titulo)} →</a></p></div></section>`;
+    <p style="margin-top:16px"><a class="explorar" href="#cena-${E(d.id)}" aria-label="Explorar a cena: ${E(c.titulo)}">Explorar</a></p></div></section>`;
 }
 function cena(d) {
   const c = d.cena;
@@ -289,16 +289,40 @@ function destino(s) {
   const b = d.base;
   const st = {proposta: 'proposta', confirmada: 'confirmada pelo roteiro', ajustada: 'ajustada pelo roteiro'}[b.status];
   const sub = `${dm(d.periodo.inicio)} a ${dm(d.periodo.fim)} · ${d.noites} noites`;
-  const extra = `<p style="font-size:18px;margin-top:14px">${E(d.motivo)}</p><div class="chips">${d.clima ? `<span class="chip">${E(d.clima)}</span>` : ''}${(d.sazonal || []).map(x => `<span class="chip">${E(x)}</span>`).join('')}</div>${d.cor_origem && V.tema && !d.cena ? `<p class="small" style="margin-top:12px;opacity:.85">A cor: ${E(d.cor_origem)}</p>` : ''}`;
+  const extra = `<p style="font-size:18px;margin-top:14px">${E(d.motivo)}</p><div class="dicas">${d.clima ? dica(d.clima, 'clima') : ''}${(d.sazonal || []).map(x => dica(x)).join('')}</div>${d.cor_origem && V.tema && !d.cena ? `<p class="small" style="margin-top:12px;opacity:.85">A cor: ${E(d.cor_origem)}</p>` : ''}`;
   return (d.cena ? headCena(d, sub, extra) : head(d.nome, sub, d.cor, extra, d)) +
   `<section class="band"><div class="wrap grid2">
     <div><h2>Base: ${E(b.nome)}</h2><p class="mute small">Base ${E(st)}</p><p>${E(b.motivo)}</p>${(b.alternativas || []).map(a => `<p class="small"><b>${E(a.nome)}:</b> ${E(a.quando_escolher)}</p>`).join('')}</div>
-    <div><h2>Dias aqui</h2><div class="days" style="margin-top:16px">${ds.map(x => `<a class="day" href="#dia-${x.numero}" style="--c:${C(d.cor)}"><span class="mute small">Dia ${x.numero} · ${wd(x.data)}, ${dm(x.data)}</span><b>${E(x.titulo)}</b><span class="small mute">${E(x.intensidade)}${x.noite_longa ? ' · noite longa' : ''}</span></a>`).join('')}</div></div>
+    <div class="abrir"><button type="button" class="abrir-b" data-dlg="dlg-dias" style="--c:${C(d.cor)}"><b>Dias aqui</b><span class="mute small">${ds.length} ${ds.length === 1 ? 'dia' : 'dias'} · ${dm(ds[0]?.data || d.periodo.inicio)} a ${dm(ds[ds.length - 1]?.data || d.periodo.fim)}</span></button>
+    <button type="button" class="abrir-b" data-dlg="dlg-lug" style="--c:${C(d.cor)}"><b>Lugares</b><span class="mute small">${ps.length} lugares, com mapa e filtros</span></button></div>
   </div>
-  <div class="wrap sec"><h2>Lugares</h2><div class="filters" id="flt">${['todos', ...GROUPS.filter(g => ps.some(p => grp(p.categoria) === g)).map(g => g.id)].map((g, i) => `<button type="button" data-g="${g}" aria-pressed="${i === 0}">${g === 'todos' ? 'Todos' : GROUPS.find(x => x.id === g).nome}</button>`).join('')}</div>
-  <div class="grid2"><div id="pmap"></div><ol class="list" id="plist"></ol></div></div>
+  <dialog class="janela" id="dlg-dias" aria-labelledby="dlg-dias-t"><header><h2 id="dlg-dias-t">Dias em ${E(d.nome)}</h2><button type="button" class="fechar" aria-label="Fechar">×</button></header>
+    <div class="days">${ds.map(x => `<a class="day" href="#dia-${x.numero}" style="--c:${C(d.cor)}"><span class="mute small">Dia ${x.numero} · ${wd(x.data)}, ${dm(x.data)}</span><b>${E(x.titulo)}</b><span class="small mute">${E(x.intensidade)}${x.noite_longa ? ' · noite longa' : ''}</span></a>`).join('')}</div></dialog>
+  <dialog class="janela larga" id="dlg-lug" aria-labelledby="dlg-lug-t"><header><h2 id="dlg-lug-t">Lugares em ${E(d.nome)}</h2><button type="button" class="fechar" aria-label="Fechar">×</button></header>
+    <div class="filters" id="flt">${['todos', ...GROUPS.filter(g => ps.some(p => grp(p.categoria) === g)).map(g => g.id)].map((g, i) => `<button type="button" data-g="${g}" aria-pressed="${i === 0}">${g === 'todos' ? 'Todos' : GROUPS.find(x => x.id === g).nome}</button>`).join('')}</div>
+    <div class="grid2"><div id="pmap"></div><ol class="list" id="plist"></ol></div></dialog>
 </section>`;
 }
+
+/* Ícone com balão (clima e destaques da estação). O texto aparece ao passar o mouse ou tocar. */
+const ICONES = {
+  clima: '<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+  luz: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  folha: '<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z"/><path d="M5 19l8-8"/>',
+  neve: '<path d="M12 2v20M4 7l16 10M20 7L4 17"/>',
+  data: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  flor: '<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 5 14 5 12 9.5zM14.5 12c4.5-2 4.5 2 0 0zM12 14.5c2 4.5-2 4.5 0 0zM9.5 12c-4.5 2-4.5-2 0 0z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
+function iconeDe(t) {
+  t = t.toLowerCase();
+  if (/ilumina|luz|luzes|natal|festival de luz/.test(t)) return 'luz';
+  if (/folh|bordo|momiji|ginkgo|outono|cores/.test(t)) return 'folha';
+  if (/neve|gelo|geada/.test(t)) return 'neve';
+  if (/feriado|festival|festa|evento|\d{1,2}\/\d{1,2}/.test(t)) return 'data';
+  if (/cerejeira|sakura|flor/.test(t)) return 'flor';
+  return 'info';
+}
+const dica = (t, k) => `<button type="button" class="dica" data-tip="${E(t)}" aria-label="${E(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[k || iconeDe(t)]}</svg></button>`;
 
 function destPois(d, g) {
   const ps = V.pontos.filter(p => p.destino === d.id);
@@ -365,6 +389,7 @@ function nomeAgente(g) {
 function notFound() { return `<section class="band"><div class="wrap"><h2>Página não encontrada</h2><p><a href="#">Voltar à capa</a></p></div></section>`; }
 
 
+let lugarPendente = null;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let html, trail = [], after;
@@ -376,12 +401,18 @@ function route() {
     html = {visao_geral: visao, rota, calendario, hospedagem, custos}[s.tipo]?.() ?? (s.tipo === 'destino' ? destino(s) : notFound());
     if (s.tipo === 'destino' && dest[s.ref]) after = () => {
       const d = dest[s.ref]; destPois(d, 'todos');
+      document.querySelectorAll('[data-dlg]').forEach(b => b.addEventListener('click', () => $('#' + b.dataset.dlg).showModal()));
+      document.querySelectorAll('dialog.janela').forEach(dl => {
+        dl.querySelector('.fechar').addEventListener('click', () => dl.close());
+        dl.addEventListener('click', e => { if (e.target === dl) dl.close(); });
+      });
+      if (lugarPendente) { const id = lugarPendente; lugarPendente = null; $('#dlg-lug').showModal(); document.getElementById(id)?.scrollIntoView({block: 'center'}); }
       $('#flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); destPois(d, b.dataset.g); });
     };
   } else if (h.startsWith('p-') && poi[h.slice(2)]) {
-    if (document.getElementById(h)) return;
-    const p = poi[h.slice(2)]; location.replace('#' + sessOfDest[p.destino]);
-    return setTimeout(() => document.getElementById(h)?.scrollIntoView(), 50);
+    const el = document.getElementById(h);
+    if (el) { const dl = el.closest('dialog'); if (dl && !dl.open) dl.showModal(); el.scrollIntoView({block: 'center'}); history.replaceState(null, '', '#' + sessOfDest[poi[h.slice(2)].destino]); return; }
+    lugarPendente = h; location.replace('#' + sessOfDest[poi[h.slice(2)].destino]); return;
   }
   else html = notFound();
   const app = $('#app');
